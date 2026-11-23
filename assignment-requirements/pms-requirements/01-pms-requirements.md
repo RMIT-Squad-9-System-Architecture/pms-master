@@ -5,7 +5,7 @@ aliases: [PMS Requirements, Yêu cầu PMS]
 # Yêu cầu chính thức về PMS và các câu trả lời đã nhận
 
 > [!abstract] Tóm tắt
-> Note này gom nguyên văn mọi đoạn trong tài liệu chính thức nói về Property Management System (PMS) dùng chung, cùng câu trả lời nhận ngày 2026-11-22 rằng PMS làm chung giữa squad với squad, không phải giữa team với team. Các đoạn trích giữ nguyên tiếng Anh của tài liệu gốc. Cuối note là danh sách những điểm tài liệu yêu cầu các squad tự thống nhất và những câu hỏi chưa có trả lời.
+> Note này gom nguyên văn mọi đoạn trong tài liệu chính thức nói về Property Management System (PMS) dùng chung, cùng câu trả lời nhận ngày 2026-11-22 rằng PMS làm chung giữa squad với squad, không phải giữa team với team, và câu trả lời của thầy trên Project Discussion ngày 2026-11-23 (mục 1.1). Các đoạn trích giữ nguyên tiếng Anh của tài liệu gốc. Cuối note là danh sách những điểm tài liệu yêu cầu các squad tự thống nhất và những câu hỏi chưa có trả lời.
 
 **Điều hướng:** ⬆ [[assignment-requirements/pms-requirements/00-index|PMS Requirements]] · [[AGENTS|Project Rules]]
 
@@ -14,10 +14,25 @@ aliases: [PMS Requirements, Yêu cầu PMS]
 | Ngày nhận | Câu hỏi | Câu trả lời |
 |---|---|---|
 | 2026-11-22 | Câu 4 trong email hỏi lecturer về Milestone 1: PMS bắt buộc hay nâng cao, squad nào xây và host, Squad 9 đã có squad đối tác chưa | "PMS là làm chung giữa squad & squad (not team & team)" |
+| 2026-11-23 | Câu hỏi chung của team PP và team CP trên Project Discussion (thread 3) | Mục 1.1: hai squad cùng xây; cả bốn team phải đóng góp và nối PMS; contract PMS riêng là bằng chứng ở M1; có mock khi squad đối tác trễ |
 
 Lead Team 18 chuyển lại câu trả lời này ngày 2026-11-22. Nguyên văn email trả lời chưa được lưu trong vault; khi có, dán vào mục này.
 
 Cách hiểu hiện tại: hợp tác về PMS diễn ra giữa các squad. PMS không phải phần việc riêng của một team, và cũng không phải thỏa thuận giữa một team của squad này với một team của squad kia.
+
+### 1.1. Trả lời trên Project Discussion ngày 2026-11-23
+
+Thread 3 của bảng Project Discussion trên Canvas: team PP và team CP của Squad 9 hỏi chung, thầy trả lời lúc 16:51. Nguyên văn các đoạn về PMS:
+
+| Câu hỏi | Câu trả lời |
+|---|---|
+| Ai xây PMS, có bắt buộc hai squad tích hợp với nhau không | "Two squad will team up to build it. It is compulsory to have all 4 teams in the 2 squads contribute to the development of the PMS. However, if you develop a PMS supporting the requested features on the data of the other squad, e.g., your user can see the rooms of other squads and successfully book it. The team that develops the feature will earn the grade." |
+| Team nào nối với PMS (BE-U09) | "The PMS would require every team in the participating Squads to contribute and connect to this PMS. For example, the Customer Portal needs to get the rooms provided by the other Squad from your PMS; the Provider Portal team must publish a room created in its platform to the PMS, so the customers in both squads can access that room. If the feature is missing in any Portal System, the team owns that feature will not get the grade." |
+| PMS giữ bản sao dữ liệu phòng hay chỉ chuyển request | "Since this is an Ultra HD feature, you need to develop review the PMS requirements and draft a plan first, then we can discuss your solution, but I will not give the answer." |
+| Squad đối tác trễ thì sao | "Every squad has the option to build a mock application for simulating your partner squad system. In case the partner team cannot finish the integration on time, you should build that mock application to prove your system can send/receive data to/from your squad application, but the integration is not finished. In this case, your team will earn the point. However, if you have no mock application to demo the integration, you will get partial points on that feature." |
+| Chứng minh ở Milestone 1 rằng hai squad dùng chung PMS | "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository." |
+
+Cách hiểu sau ngày 2026-11-23: cả bốn team của hai squad đều phải đóng góp vào PMS và nối với nó; Customer Portal lấy phòng của squad kia từ PMS, Provider Portal đăng phòng của mình lên PMS. Việc PMS lưu gì do hai squad tự đề xuất trong kế hoạch rồi mang tới bàn với thầy.
 
 ## 2. Nguyên văn yêu cầu
 
@@ -93,13 +108,14 @@ Mỗi dòng dưới đây là một việc mà tài liệu giao cho các squad t
 | 6 | Topic, message và cách dùng Kafka khi các ecosystem giao tiếp qua PMS | BE-U09 | Chưa thống nhất |
 | 7 | Cách đưa rating và review của khách hàng sang các platform đối tác cùng với phòng được chia sẻ | Mục 1 của hai SRS | Chưa thống nhất |
 | 8 | Cách dùng chung Machine 5 cho PMS và database/cache của PMS | DEP-U05 | Chưa thống nhất |
-| 9 | Nơi lưu contract PMS giữa các squad | PP-PMS-S01 (Required evidence nhắc tới "two-squad contract") | Chưa thống nhất |
+| 9 | Nơi lưu contract PMS giữa các squad | PP-PMS-S01 (Required evidence nhắc tới "two-squad contract") | Thầy trả lời 2026-11-23: mỗi squad giữ một bản trong repo của mình (mục 1.1). Còn chốt folder cụ thể |
 
 ## 4. Câu hỏi chưa có trả lời
 
+Câu 1 cũ (PMS bắt buộc hay chỉ là yêu cầu nâng cao) đã có trả lời ngày 2026-11-23: cả bốn team phải đóng góp, và team nào thiếu tính năng thì không có điểm tính năng đó (mục 1.1).
+
 | # | Câu hỏi | Vì sao chưa rõ |
 |---|---|---|
-| 1 | PMS bắt buộc hay chỉ là yêu cầu nâng cao? | Common mục 1 và mục 1 của hai SRS gọi PMS là "advanced requirement", còn trang Milestone 2 viết "Collaboration between Squads are required to develop a Property Management System" |
 | 2 | Squad đối tác của Squad 9 là squad nào? | Câu trả lời ngày 2026-11-22 chỉ nói PMS làm chung giữa các squad, chưa nêu squad đối tác |
 
 ## 🔗 Liên kết kiến thức
