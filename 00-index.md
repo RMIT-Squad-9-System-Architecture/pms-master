@@ -18,7 +18,7 @@ aliases: [PMS Project Index, PMS Vault Home]
 | 03 | [[documents/00-index\|Documents]] | Tài liệu phi kỹ thuật |
 | 04 | [[group-contract/00-index\|Group Contract]] | Cam kết giữa các squad và theo dõi đóng góp |
 | 05 | [[knowledge/00-index\|Knowledge]] | Kiến thức cần vận dụng/cân nhắc |
-| 06 | [[meeting-minutes/00-index\|Meeting Minutes]] | Biên bản họp Markdown |
+| 06 | [[meeting-minutes/00-index\|Meeting Minutes]] | Không dùng: biên bản nằm trên GitHub Project của từng team |
 | 07 | [[obsidian-skills/00-index\|Obsidian Skills]] | Chuẩn tài liệu bắt buộc |
 | 08 | [[sandbox/00-index\|Sandbox]] | Planning và handoffs |
 | 09 | [[technical-documents/00-index\|Technical Documents]] | Tài liệu kỹ thuật và DevOps |

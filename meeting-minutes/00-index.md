@@ -5,7 +5,7 @@ aliases: [Meeting Minutes]
 # Meeting Minutes — Mục lục
 
 > [!abstract] Phạm vi
-> Biên bản các cuộc họp về PMS, lưu dưới dạng Markdown raw và giữ nguyên nội dung ghi nhận. Mọi biên bản mới phải tạo từ [[templates/01-meeting-minutes/01-meeting-minutes-template|Meeting Minutes Template]].
+> Folder này không còn dùng để lưu biên bản. Theo câu trả lời của thầy ngày 23/11, biên bản họp PMS nằm trong issue ở cột Documentation trên GitHub Project của team ghi biên bản. Khung biên bản vẫn theo [[templates/01-meeting-minutes/01-meeting-minutes-template|Meeting Minutes Template]], bỏ phần frontmatter.
 
 **Điều hướng:** ⬆ [[00-index|🏠 Project Index]]
 
