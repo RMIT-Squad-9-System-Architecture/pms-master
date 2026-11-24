@@ -116,7 +116,7 @@ Câu 1 cũ (PMS bắt buộc hay chỉ là yêu cầu nâng cao) đã có trả 
 
 | # | Câu hỏi | Vì sao chưa rõ |
 |---|---|---|
-| 2 | Squad đối tác của Squad 9 là squad nào? | Câu trả lời ngày 2026-11-22 chỉ nói PMS làm chung giữa các squad, chưa nêu squad đối tác |
+| 2 | Squad đối tác của Squad 9 là squad nào? | Câu trả lời ngày 2026-11-22 chỉ nói PMS làm chung giữa các squad, chưa nêu squad đối tác. Ngày 2026-11-24 lead Team 18 báo squad đối tác ở sub-region Đông Á, bán phòng ở Hàn Quốc và Nhật Bản, còn Squad 9 ở Đông Nam Á với Việt Nam và Thái Lan; cả hai thuộc region APAC. Số squad đối tác vẫn chưa được ghi nhận |
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/00-index|Assignment Requirements]]
