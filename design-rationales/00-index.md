@@ -11,10 +11,9 @@ aliases: [Design Rationales, Technical Decisions]
 
 ## 📚 Danh sách
 
-Chưa có rationale nào được ghi nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [[design-rationales/01-pms-plan\|PMS Plan]] | Kế hoạch PMS của Squad 9 gửi Squad 10 (draft 0.1): PMS lưu gì, thao tác và topic, team nào xây module nào, host Máy 5, thanh toán phòng của squad kia, mock. Squad 9 đề xuất, chờ Squad 10 xác nhận |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/00-index|Technical Documents]]
