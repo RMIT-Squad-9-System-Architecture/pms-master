@@ -111,6 +111,8 @@ flowchart LR
 
 The search and rating topics mirror `rs.search.providers`, `rs.search.rooms`, `rs.rating.summaries` and `rs.rating.reviews` of the Squad 9 contract, so each Customer Portal can reuse its request and response types.
 
+**Searches without dates (Team 18 K70).** The copy has no availability (section 3), so Listing Search answers without dates. A Customer Portal sends `pms.search.*` requests without `checkIn`, `checkOut` and `rooms`, and the PMS ignores them if they are sent. In the answer, `availableQuantity` is the listing's total number of rooms and prices are the base price, which is how the Squad 9 contract answers a search without dates: "the listed quantity when no dates are given". Squad 9's Customer Portal shows "Availability is checked when you book" next to partner results. The real check is the quote, which goes to the owning Provider Portal (PM6) before the customer pays. Example: a Squad 9 customer searching Tokyo for 24 to 27 December sees "10 Double rooms, from 120 USD a night"; if 9 of them are booked for those nights, the quote for 2 rooms fails and nothing has been paid.
+
 ## 6. Hosting (PM1, PM2)
 
 - Squad 9 hosts Machine 5 (DEP-U05). The PMS runs there as one modular monolith with one PostgreSQL database.
@@ -143,8 +145,9 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 2. Which Squad 10 team builds Listing Publication and which builds Rating Sharing (section 4).
 3. Network access between the squads for Machine 5 and the two brokers: an IP allowlist with authentication, VPC peering or a VPN.
 4. Final topic names, and who creates each topic on each broker.
-5. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them (PM8, and the rating snapshot of the Provider Portal).
-6. Dates. Squad 9 proposes to write its parts of the PMS contract by 28 November 2026, each reviewed by a member of the other squad. The lecturer asked for a copy in each squad: "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository."
+5. Squad 10's Customer Portal reads `availableQuantity` and the prices of PMS search answers as listed quantity and base price, not as availability for a stay (section 5, searches without dates).
+6. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them (PM8, and the rating snapshot of the Provider Portal).
+7. Dates. Squad 9 proposes to write its parts of the PMS contract by 28 November 2026, each reviewed by a member of the other squad. The lecturer asked for a copy in each squad: "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository."
 
 ## 11. Alternatives considered
 
