@@ -19,6 +19,7 @@ aliases: [Technical Documents, Technical Updates]
 | 04 | [[technical-documents/devops/00-index\|DevOps]] | Registry biến/cấu hình kiểm soát build và deploy |
 | 05 | [[technical-documents/external-systems/00-index\|External Systems]] | Các RoomScanner ecosystem kết nối với PMS và các phụ thuộc bên ngoài |
 | 06 | [[technical-documents/sdd/00-index\|SDD]] | Software Design Description và tài liệu thiết kế |
+| 07 | [[technical-documents/pms-contract/00-index\|PMS Contract]] | API contract của PMS giữa hai squad, mỗi squad giữ một bản |
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/00-index|Design Rationales]]
