@@ -7,7 +7,7 @@ created: 2026-11-25
 # PMS plan, Squad 9 and Squad 10 (draft 0.1)
 
 > [!abstract] Summary
-> Squad 9's proposal for the shared Property Management System (PMS): what the PMS stores, its operations and Kafka topics, which team of which squad builds which part, who hosts Machine 5, how a room of the other squad is paid for, and the mock used when a squad is late. Team 17 (Provider Portal) proposed it on 25 November 2026 and Team 18 (Customer Portal) accepted it with the conditions in sections 5 and 7. Every point stays **Proposed by Squad 9** until Squad 10 (Teams 19 and 20) confirms it.
+> Squad 9's proposal for the shared Property Management System (PMS): what the PMS stores, its operations and Kafka topics, which team of which squad builds which part, who hosts Machine 5, how a room of the other squad is paid for, and the mock used when a squad is late. Team 17 (Provider Portal) proposed it on 25 November 2026, Team 18 (Customer Portal) accepted it with three conditions in sections 4, 5 and 7, and Team 17 confirmed those conditions on 29 November 2026, so both teams of Squad 9 accept PM1 to PM13. Every point stays **Proposed by Squad 9** until Squad 10 (Teams 19 and 20) confirms it.
 
 **Điều hướng:** ⬆ [[design-rationales/00-index|Design Rationales]] · [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]] · [[AGENTS|Project Rules]]
 
@@ -29,8 +29,9 @@ The full answers of the lecturer are in [[assignment-requirements/pms-requiremen
 
 | Squad | Team | Position | Date |
 |---|---|---|---|
-| Squad 9 | Team 17, Provider Portal | Proposed PM1 to PM13, and confirms Team 18's conditions in the review of this plan | 2026-11-25 |
-| Squad 9 | Team 18, Customer Portal | Accepted PM1 to PM13, with the conditions in sections 5 and 7 | 2026-11-25 |
+| Squad 9 | Team 17, Provider Portal | Proposed PM1 to PM13 | 2026-11-25 |
+| Squad 9 | Team 18, Customer Portal | Accepted PM1 to PM13, with three conditions in sections 4, 5 and 7 | 2026-11-25 |
+| Squad 9 | Team 17, Provider Portal | Confirmed Team 18's three conditions in its review of this plan, quoted on PR #3 of this repository | 2026-11-29 |
 | Squad 10 | Teams 19 and 20 | Not yet reviewed | - |
 
 PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Team 18's Decisions Log. A point becomes **Agreed** only when Squad 10 confirms it ([[AGENTS|Project Rules]], section 3).
@@ -59,7 +60,7 @@ PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Tea
 | Publisher in each Provider Portal: rooms, subscription check, booking decisions | Each Provider Portal team |
 | Mock of the other squad's portals, for tests and the demo | Each squad |
 
-**Fallback.** If a Squad 10 module is not ready, Squad 9 adds a minimal version of it to its mock, so that Squad 9 can still show the integration. Team 17 already plans this for Listing Publication, and Team 18 covers Rating Sharing.
+**Fallback.** If a Squad 10 module is not ready, Squad 9 adds a minimal version of it to its mock, so that Squad 9 can still show the integration. Team 17 builds the minimal Listing Publication and Team 18 the minimal Rating Sharing; both teams confirmed this split.
 
 ## 5. Kafka and topics (PM4, PM5)
 
@@ -90,7 +91,7 @@ flowchart LR
     PP10 --- K10
 ```
 
-**Access (Team 18 condition).** On each broker the PMS has its own SASL/SCRAM user. Its topic ACLs cover only `pms.*` topics, never the squad's `rs.*`, `cp.*` or `pp.*` topics, and the broker accepts that user only from Machine 5's address. This follows the squad contract's rule that each subsystem connects with its own SASL/SCRAM user and topic ACLs (Squad 9 contract, `00-conventions.md`, section 3).
+**Access (Team 18 condition, confirmed by Team 17).** On each broker the PMS has its own SASL/SCRAM user. Its topic ACLs cover only `pms.*` topics, never the squad's `rs.*`, `cp.*` or `pp.*` topics, and the broker accepts that user only from Machine 5's address. The Squad 9 contract has the same rule for its own services: each connects to Kafka with its own SASL/SCRAM user over TLS, with topic ACLs (`00-conventions.md`, section 3). Squad 9's broker listens on `SASL_SSL` port 9093 with a certificate signed by Team 17's internal CA (Team 18 K78), so the PMS keeps that CA in its truststore. How the PMS connects to Squad 10's broker is open point 3 in section 10.
 
 **Messages.** Request and response topics are named `pms.<domain>.<action>.request` and `.response`, and a one-way event uses one topic. Every message reuses the envelope of the squad contracts and adds `squadCode`. The `correlationId` stays the same across both hops (PM4).
 
@@ -101,20 +102,21 @@ flowchart LR
 - The PMS resends `pms.reservation.create` with the same idempotency key every minute for 30 minutes, then about every 10 minutes until the owning Provider Portal answers. The owning Provider Portal returns the stored result, or `NOT_FOUND` if it never created the booking. Cancellations are reconciled the same way. There is no status lookup topic: the requester waits for `pms.booking.outcome`.
 - The final result on `pms.booking.outcome` is `CREATED` or `FAILED`. `FAILED` comes only when the owning Provider Portal answered `NOT_FOUND` after the deadline, or when the requester's fourth attempt expired before the PMS forwarded any attempt.
 - While the result is unknown, the customer may cancel by key with `pms.booking.cancel`. The owning Provider Portal records the cancelled key, so a late create makes no booking. The Customer Portal never cancels by itself.
+- These rules go into the Booking part of the PMS contract (Team 18) and the Provider Portals part (Team 17).
 - Every attempt has its own deadline: `deadlineAt` (UTC) is the `sentAt` of the attempt the PMS handles plus 10 seconds. The PMS passes it unchanged to the owning Provider Portal, which creates nothing after `deadlineAt`, with 2 seconds of tolerance for clock skew. The PMS forwards one attempt that is still in time and does not answer an attempt that has already expired; later attempts with the same `correlationId` get the current result. Customer Portals therefore make at most four attempts, and every machine synchronises its clock over NTP.
 
 **Operations and topics.** Names are provisional; the PMS contract fixes them. Every row is a request and response pair unless it says one-way.
 
 | Operation | From | To | Topics | Squad 9 container | PMS contract part |
 |---|---|---|---|---|---|
-| Publish or withdraw a shared room | Provider Portal | PMS, Listing Publication | `pms.listing.publish`, `pms.listing.withdraw` | Provider Portal (Team 17) | Provider Portals |
+| Publish or withdraw a shared room | Provider Portal | PMS, Listing Publication | `pms.listing.publish`, `pms.listing.withdraw` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 | Search providers of the other squad and their rooms | Customer Portal | PMS, Listing Search | `pms.search.providers`, `pms.search.rooms` | Search Service (Team 18) | Search (Team 18) |
 | Quote, book or cancel a room of the other squad | Customer Portal | PMS, Booking Relay | `pms.booking.quote`, `pms.booking.create`, `pms.booking.cancel` | Order Service (Team 18) | Booking (Team 18) |
 | Booking outcome for the customer, one-way | PMS, Booking Relay | Customer Portal | `pms.booking.outcome` | Order Service (Team 18) | Booking (Team 18) |
-| Forward a quote, booking or cancellation to the owning squad | PMS, Booking Relay | Provider Portal | `pms.reservation.quote`, `pms.reservation.create`, `pms.reservation.cancel` | Provider Portal (Team 17) | Provider Portals |
-| Receptionist decision, one-way | Provider Portal | PMS, Booking Relay | `pms.reservation.outcome` | Provider Portal (Team 17) | Provider Portals |
+| Forward a quote, booking or cancellation to the owning squad | PMS, Booking Relay | Provider Portal | `pms.reservation.quote`, `pms.reservation.create`, `pms.reservation.cancel` | Provider Portal (Team 17) | Provider Portals (Team 17) |
+| Receptionist decision, one-way | Provider Portal | PMS, Booking Relay | `pms.reservation.outcome` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 | Rating summaries and reviews of the owning squad's providers | PMS, Rating Sharing | Customer Portal | `pms.rating.summaries`, `pms.rating.reviews` | Review Service (Team 18) | Ratings (Team 18) |
-| Rating summary from the partner platforms, one-way | PMS, Rating Sharing | Provider Portal | `pms.rating.snapshot` | Provider Portal (Team 17) | Provider Portals |
+| Rating summary from the partner platforms, one-way | PMS, Rating Sharing | Provider Portal | `pms.rating.snapshot` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 
 The search and rating topics mirror `rs.search.providers`, `rs.search.rooms`, `rs.rating.summaries` and `rs.rating.reviews` of the Squad 9 contract, so each Customer Portal can reuse its request and response types.
 
@@ -128,8 +130,8 @@ The search and rating topics mirror `rs.search.providers`, `rs.search.rooms`, `r
 ## 7. Paying for a room of the other squad (PP PQ-13, PM13)
 
 - The customer pays on their own portal, into the PayPal platform account of their own squad.
-- The owning squad's Provider Portal records the booking with the payment mode `PARTNER_COLLECTED`, holds no escrow and moves no money. The value is defined in the PMS contract, not in the squad contracts.
-- When the owning squad rejects or cancels the booking, the squad that collected the payment refunds its own capture. In Squad 9 this is the Customer Portal's Order Service (Team 18 condition). It is an exception to the Squad 9 contract, where the Provider Portal owns escrow release and refund, and Team 18 adds it to that contract.
+- The owning squad's Provider Portal records the booking with the payment mode `PARTNER_COLLECTED`, holds no escrow and calls no PayPal API. The value is defined in the PMS contract, not in the squad contracts.
+- When the owning squad rejects or cancels the booking, the squad that collected the payment refunds its own capture. In Squad 9 this is the Customer Portal's Order Service (Team 18 condition, confirmed by Team 17, which closes Team 17's PQ-41). It is an exception to the Squad 9 contract, where the Provider Portal owns escrow release and refund, and Team 18 added it to that contract in its version 1.0.0 (PR #3 of the Squad 9 contract).
 - Cancellation follows the rules of the squad that collected the payment (PQ-13).
 - No money reaches the owning squad's provider inside the system, because the PMS never carries PayPal accounts (PM6). The two squads settle outside the sandbox. This is a known limitation.
 
@@ -150,7 +152,7 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 
 1. Squad 10 confirms or changes each point of sections 3 to 9.
 2. Which Squad 10 team builds Listing Publication and which builds Rating Sharing (section 4).
-3. Network access between the squads for Machine 5 and the two brokers: an IP allowlist with authentication, VPC peering or a VPN.
+3. Network access between the squads for Machine 5 and the two brokers: an IP allowlist with authentication, VPC peering or a VPN. Squad 10 also says how the PMS connects to its broker: the protocol and port, and which CA signs the broker's certificate, so that the PMS can trust it as it trusts Squad 9's (section 5).
 4. Final topic names, and who creates each topic on each broker.
 5. Squad 10's Customer Portal reads `availableQuantity` and the prices of PMS search answers as listed quantity and base price, not as availability for a stay (section 5, searches without dates).
 6. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them (PM8, and the rating snapshot of the Provider Portal).
@@ -177,7 +179,7 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 | Risk | Quality | Mitigation |
 |---|---|---|
 | Squad 10 is late with its modules | Resilience of the demo | Fallback modules in Squad 9's mock (section 4) |
-| Machine 5 must reach the brokers of both squads | Security | Own PMS user, ACLs on `pms.*` only, address restriction (section 5) |
+| Machine 5 must reach the brokers of both squads | Security | Own PMS user over TLS, ACLs on `pms.*` only, address restriction (section 5) |
 | A customer sees that a room is full only at the quote step | Usability | Accepted: the owning Provider Portal decides, so no room is sold twice |
 | A Customer Portal is down | Resilience | The PMS shows the latest copy of the ratings |
 | The 3-second wait for the Provider Portal is an estimate | Performance | Measure in Milestone 2 |
