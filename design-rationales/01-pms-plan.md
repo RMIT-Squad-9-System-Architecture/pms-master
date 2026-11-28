@@ -21,9 +21,12 @@ created: 2026-11-25
 | DEP-U04 | "Use Machine 4 for Kafka, the API Gateway, and Service Discovery together. The two teams may share this machine." |
 | DEP-U05 | "Use Machine 5 for the Property Management System and, where applicable, its supporting database and/or cache. The two teams and partner squad(s) must share this machine." |
 | PP SRS, section 2.9 | "The two integrating squads agree PMS fields, identifiers, authorized operations and implementation responsibility in their contract; shared technical integration requirements still apply." |
-| Lecturer, Project Discussion, 23 November 2026, 16:51 | "It is compulsory to have all 4 teams in the 2 squads contribute to the development of the PMS." "The team that develops the feature will earn the grade." "you need to develop review the PMS requirements and draft a plan first, then we can discuss your solution, but I will not give the answer." |
+| Lecturer, Project Discussion thread 3, 23 November 2026, 16:51 | "It is compulsory to have all 4 teams in the 2 squads contribute to the development of the PMS." "The team that develops the feature will earn the grade." "you need to develop review the PMS requirements and draft a plan first, then we can discuss your solution, but I will not give the answer." |
+| Lecturer, Project Discussion thread 5, 25 November 2026, 21:57 | "The 200 USD year is the fee an accommodation provider pays to have their rooms accessible to any platform participating in the PMS. It is different from the 100 USD subscription of a Customer. Therefore, as you said, the customer subscription does not affect their access right to rooms in the PMS, only when an accommodation provider's subscription ends, their rooms are no longer accessible to all platforms joining the PMS." |
+| Lecturer, Project Discussion thread 6, 25 November 2026, 22:33, answering a student of another squad | "PMS is a mandatory features for Ultimo, that's why it is an "advanced requirements"" |
+| Lecturer, Project Discussion thread 8, 26 November 2026, 13:49, on holding a room before payment | "You have found the hidden flow in this feature, indeed, you need to find a way to reserve the room while booking (depending on your business model)." On paying first and refunding when the room is gone: "This is also an option, and it has tradeoffs as well ;) either way is acceptable, but note that some banking services would refund the money into the customer's bank account after a day or a few hours." |
 
-The full answers of the lecturer are in [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]]. Squad 9 sells rooms in Vietnam and Thailand (South-eastern Asia). Squad 10 sells rooms in Korea and Japan (Eastern Asia).
+The full PMS answers of the lecturer (threads 3, 5 and 6) are in [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]]. Thread 8 is about the booking flow inside a squad, and section 7 applies it to partner bookings. Squad 9 sells rooms in Vietnam and Thailand (South-eastern Asia). Squad 10 sells rooms in Korea and Japan (Eastern Asia).
 
 ## 2. Status
 
@@ -42,10 +45,11 @@ PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Tea
 |---|---|---|
 | Shared listings, static data only: room ID, name, type, description, city, address, public image URLs, amenities, base price in USD, total number of rooms, `squadCode`, `listingVersion` | The Provider Portal of the owning squad, only for providers whose PMS subscription is active (PP-PMS-S02) | The room is withdrawn or the subscription ends |
 | Latest rating summaries and reviews of shared providers | The Customer Portal of the owning squad, which answers the PMS directly (PM8, CP K57) | Replaced by the next answer |
-| Booking routing records: PMS booking reference, owning squad, requesting squad, status | The PMS | One year, then deleted |
+| Booking routing records: PMS booking reference, owning squad, requesting squad, status, and the settlement fields of section 7 (`providerId`, `total`, `currency`, settlement status) | The PMS, Booking Relay | While the booking is open, then in an archive table; never deleted |
 
-- Availability and the final price never come from the copy: every quote goes to the owning Provider Portal (PM6). A customer may therefore learn that a room is full only at the quote step.
-- A booking carries only `fullName`, `email`, `phone`, `countryCode`, guest counts and dates (PM7). The routing record keeps references and status only, and the customer fields go on to the owning Provider Portal.
+- Availability and the final price never come from the copy: every quote goes to the owning Provider Portal (PM6). A customer may therefore learn that a room is full only at the quote step, or, if the last room goes while they pay, when the booking reaches the owning Provider Portal (section 7).
+- A booking carries only `fullName`, `email`, `phone`, `countryCode`, guest counts and dates (PM7). The routing record keeps references, status and the settlement fields only, and the customer fields go on to the owning Provider Portal.
+- A routing record moves to an archive table when its booking ends: after the check-out date, or when the booking is rejected, or cancelled and refunded. It is never deleted, because the squads settle from its amounts (section 7) and it holds no customer personal data. Both SRSs keep business records the same way: PP-ROOM-M02 asks for records "archived from the active workflow while preserving authoritative data and references".
 - The PMS never receives passwords, passports, birthdays, card data, PayPal accounts or Premium discounts.
 
 ## 4. Who builds what (PM3)
@@ -132,14 +136,15 @@ The search and rating topics mirror `rs.search.providers`, `rs.search.rooms`, `r
 - The customer pays on their own portal, into the PayPal platform account of their own squad.
 - The owning squad's Provider Portal records the booking with the payment mode `PARTNER_COLLECTED`, holds no escrow and calls no PayPal API. The value is defined in the PMS contract, not in the squad contracts.
 - When the owning squad rejects or cancels the booking, the squad that collected the payment refunds its own capture. In Squad 9 this is the Customer Portal's Order Service (Team 18 condition, confirmed by Team 17, which closes Team 17's PQ-41). It is an exception to the Squad 9 contract, where the Provider Portal owns escrow release and refund, and Team 18 added it to that contract in its version 1.0.0 (PR #3 of the Squad 9 contract).
+- The quote holds no room, as inside Squad 9 (Team 18 K67). The customer pays first, and the owning Provider Portal checks the rooms when the booking arrives. If the last room has gone in the meantime, it answers `NOT_ENOUGH_ROOMS` (or `QUOTE_EXPIRED`), and the squad that collected the payment refunds it. The lecturer accepts this flow as well as a short hold, with the warning that the bank may take "a day or a few hours" to return the money (thread 8, section 1).
 - Cancellation follows the rules of the squad that collected the payment (PQ-13).
-- No money reaches the owning squad's provider inside the system, because the PMS never carries PayPal accounts (PM6). The two squads settle outside the sandbox. This is a known limitation.
+- No money reaches the owning squad's provider inside the system, because the PMS never carries PayPal accounts (PM6). Squad 9 proposes a settlement record instead (open point 8 in section 10): Booking Relay keeps the provider ID, the booking's `total` and `currency`, and a settlement status in the routing record. The status becomes `DUE` on the check-in day, the day escrow is released inside Squad 9 (Squad 9 contract 1.0.0), and `NOT_DUE` when the booking is rejected, or cancelled and refunded. The two squads pay what is due outside the sandbox from these records, so only the transfer itself remains a known limitation. Names are provisional; the PMS contract fixes them.
 
 ## 8. Subscription and cities (PM9 to PM12)
 
-- Each Provider Portal collects the $200 annual PMS subscription of its own providers (PM9, PP-PMS-S01).
-- The PMS checks the subscription's `valid_to` on every cross-platform operation, and a job runs every minute to withdraw the rooms whose subscription has ended (PM10).
-- When a subscription ends, new cross-platform bookings are blocked, and pending and approved bookings continue until they finish. Benefits are judged when the booking is created (PM11). This is Squad 9's reading of PP-PMS-S02 ("Permit the agreed cross-platform customer/room operations only while the premium membership is active") and still needs the lecturer's confirmation.
+- Each Provider Portal collects the $200 annual PMS subscription of its own providers (PM9, PP-PMS-S01). The lecturer confirmed on 25 November 2026 that this is "the fee an accommodation provider pays to have their rooms accessible to any platform participating in the PMS", separate from the customer's 100 USD subscription (thread 5, section 1).
+- The PMS checks the subscription's `valid_to` on every cross-platform operation, and a job runs every minute to withdraw the rooms whose subscription has ended (PM10). The same answer confirms this: when the subscription ends, the provider's rooms "are no longer accessible to all platforms joining the PMS".
+- When a subscription ends, new cross-platform bookings are blocked, and pending and approved bookings continue until they finish. Benefits are judged when the booking is created (PM11). The lecturer's answer covers access to the rooms, not bookings made before the subscription ended, so this part alone is Squad 9's reading of PP-PMS-S02 ("Permit the agreed cross-platform customer/room operations only while the premium membership is active"). The question for the lecturer is narrowed to it (section 12).
 - `cityCode` follows `^[A-Z]{2}-[A-Z]{3}$` in both squads, for example `VN-HAN`, `KR-SEL` and `JP-TYO`, and every listing also carries the city's `name`, `countryCode` and `timeZone` (PM12). Squad 9's twelve cities are listed in its squad contract.
 
 ## 9. Mock when a squad is late
@@ -157,6 +162,7 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 5. Squad 10's Customer Portal reads `availableQuantity` and the prices of PMS search answers as listed quantity and base price, not as availability for a stay (section 5, searches without dates).
 6. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them (PM8, and the rating snapshot of the Provider Portal).
 7. Dates. Squad 9 proposes to write its parts of the PMS contract by 28 November 2026, each reviewed by a member of the other squad. The lecturer asked for a copy in each squad: "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository."
+8. Settlement for partner bookings: Squad 10 confirms the settlement record of section 7, or proposes another way for the owning squad's provider to be paid, and the squads agree how often they pay what is due.
 
 ## 11. Alternatives considered
 
@@ -171,6 +177,9 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 | Ratings | The Provider Portal relays the Customer Portal's summary (Squad 9 contract draft 0.2.1) | Carries no individual reviews, and the Provider Portal would relay data it does not own |
 | Payment | The owning squad collects | The customer would pay through another squad's gateway |
 | Payment | Split the payment | Needs settlement between the squads inside the system |
+| Room hold | The quote holds the room until `expiresAt` | Inside Squad 9 the quote holds nothing (Team 18 K67), so the owning Provider Portal would need a hold only for partner quotes, plus a rule against holding and abandoning rooms, which the lecturer asked about: "how many times can a customer clicking the Book button to reserve the room" (thread 8) |
+| Settlement | Pay the owning squad's provider inside the system, with a PayPal payout across the squads | The PMS would carry the provider's PayPal account, which PM6 rules out |
+| Routing records | Keep them one year, then delete them | No requirement gives a period, both SRSs archive business records instead, and the squads would lose the amounts they settle from |
 | Search topics | One `pms.listing.search` topic | The Customer Portal would need a separate flow for partner rooms and could not reuse its request and response types |
 | Expired subscription | Cancel every booking of the provider | Guests would lose their rooms through no fault of their own |
 
@@ -181,10 +190,11 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 | Squad 10 is late with its modules | Resilience of the demo | Fallback modules in Squad 9's mock (section 4) |
 | Machine 5 must reach the brokers of both squads | Security | Own PMS user over TLS, ACLs on `pms.*` only, address restriction (section 5) |
 | A customer sees that a room is full only at the quote step | Usability | Accepted: the owning Provider Portal decides, so no room is sold twice |
+| A partner customer pays and the last room goes before the booking reaches the owning Provider Portal | Usability, Business | Automatic refund by the squad that collected the payment (section 7). The bank may take "a day or a few hours" (thread 8), and Squad 9 loses the PayPal fee on the refunded capture, about 4 USD per 100 USD booking (Team 18 K67) |
 | A Customer Portal is down | Resilience | The PMS shows the latest copy of the ratings |
 | The 3-second wait for the Provider Portal is an estimate | Performance | Measure in Milestone 2 |
-| Money from partner bookings stays with the collecting squad | Business | Settlement between the squads outside the sandbox, stated as a limitation |
-| The lecturer may read PP-PMS-S02 more strictly than PM11 | Requirements | Ask at the Progress Meeting |
+| Money from partner bookings stays with the collecting squad | Business | Settlement record per booking (section 7, open point 8); the transfer itself happens outside the sandbox, stated as a limitation |
+| The lecturer may read PP-PMS-S02 more strictly than PM11 for bookings made before the subscription ended | Requirements | Ask the lecturer for a confirmation that quotes his answer of 25 November (thread 5), which already settles access to the rooms (PM10) |
 
 Each squad's broker carries only its own traffic, so a broker failure in one squad does not stop the other squad's use of the PMS. The PMS reuses the envelope and message types of the squad contracts, and each module has one owning team, which keeps the PMS maintainable by four teams.
 

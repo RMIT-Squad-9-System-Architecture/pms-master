@@ -5,7 +5,7 @@ aliases: [PMS Requirements, Yêu cầu PMS]
 # Yêu cầu chính thức về PMS và các câu trả lời đã nhận
 
 > [!abstract] Tóm tắt
-> Note này gom nguyên văn mọi đoạn trong tài liệu chính thức nói về Property Management System (PMS) dùng chung, cùng câu trả lời nhận ngày 2026-11-22 rằng PMS làm chung giữa squad với squad, không phải giữa team với team, và câu trả lời của thầy trên Project Discussion ngày 2026-11-23 (mục 1.1). Các đoạn trích giữ nguyên tiếng Anh của tài liệu gốc. Cuối note là danh sách những điểm tài liệu yêu cầu các squad tự thống nhất và những câu hỏi chưa có trả lời.
+> Note này gom nguyên văn mọi đoạn trong tài liệu chính thức nói về Property Management System (PMS) dùng chung, cùng câu trả lời nhận ngày 2026-11-22 rằng PMS làm chung giữa squad với squad, không phải giữa team với team, và câu trả lời của thầy trên Project Discussion ngày 2026-11-23 (mục 1.1) và ngày 2026-11-25 (mục 1.2). Các đoạn trích giữ nguyên tiếng Anh của tài liệu gốc. Cuối note là danh sách những điểm tài liệu yêu cầu các squad tự thống nhất và những câu hỏi chưa có trả lời.
 
 **Điều hướng:** ⬆ [[assignment-requirements/pms-requirements/00-index|PMS Requirements]] · [[AGENTS|Project Rules]]
 
@@ -15,6 +15,8 @@ aliases: [PMS Requirements, Yêu cầu PMS]
 |---|---|---|
 | 2026-11-22 | Câu 4 trong email hỏi lecturer về Milestone 1: PMS bắt buộc hay nâng cao, squad nào xây và host, Squad 9 đã có squad đối tác chưa | "PMS là làm chung giữa squad & squad (not team & team)" |
 | 2026-11-23 | Câu hỏi chung của team PP và team CP trên Project Discussion (thread 3) | Mục 1.1: hai squad cùng xây; cả bốn team phải đóng góp và nối PMS; contract PMS riêng là bằng chứng ở M1; có mock khi squad đối tác trễ |
+| 2026-11-25 | Câu hỏi của team PP Squad 9 về PP-PMS-S02 trên Project Discussion (thread 5) | Mục 1.2: gói 200 USD mỗi năm do provider trả; hết gói thì phòng của provider không còn truy cập được trên các platform của PMS |
+| 2026-11-25 | Câu hỏi của một sinh viên Squad 2 trên Project Discussion (thread 6) | Mục 1.2: PMS là tính năng bắt buộc ở Ultimo |
 
 Lead Team 18 chuyển lại câu trả lời này ngày 2026-11-22. Nguyên văn email trả lời chưa được lưu trong vault; khi có, dán vào mục này.
 
@@ -33,6 +35,17 @@ Thread 3 của bảng Project Discussion trên Canvas: team PP và team CP của
 | Chứng minh ở Milestone 1 rằng hai squad dùng chung PMS | "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository." |
 
 Cách hiểu sau ngày 2026-11-23: cả bốn team của hai squad đều phải đóng góp vào PMS và nối với nó; Customer Portal lấy phòng của squad kia từ PMS, Provider Portal đăng phòng của mình lên PMS. Việc PMS lưu gì do hai squad tự đề xuất trong kế hoạch rồi mang tới bàn với thầy.
+
+### 1.2. Trả lời trên Project Discussion ngày 2026-11-25
+
+Nguyên văn các đoạn về PMS:
+
+| Thread | Câu hỏi | Câu trả lời |
+|---|---|---|
+| 5: team PP Squad 9 hỏi, thầy trả lời lúc 21:57 | "premium membership" trong PP-PMS-S02 có phải gói PMS 200 USD mỗi năm của provider, không phải gói Premium của khách hàng | "The 200 USD year is the fee an accommodation provider pays to have their rooms accessible to any platform participating in the PMS. It is different from the 100 USD subscription of a Customer. Therefore, as you said, the customer subscription does not affect their access right to rooms in the PMS, only when an accommodation provider's subscription ends, their rooms are no longer accessible to all platforms joining the PMS." |
+| 6: một sinh viên Squad 2 hỏi, thầy trả lời lúc 22:33 | PMS là yêu cầu nâng cao nhưng có cả mức Simplex và Ultimo, vậy là tính năng thưởng hay thiếu thì bị trừ điểm | "PMS is a mandatory features for Ultimo, that's why it is an "advanced requirements", I think AI can help you build microservice, but a solid PMS, we will see ;)" |
+
+Cách hiểu sau ngày 2026-11-25: gói PMS của provider quyết định phòng của provider có được chia sẻ qua PMS hay không, còn gói của khách hàng không ảnh hưởng. Hết gói thì phòng không còn truy cập được trên mọi platform của PMS. Câu trả lời chưa nói tới booking đã tạo trước khi hết gói. PMS là tính năng bắt buộc khi làm Ultimo.
 
 ## 2. Nguyên văn yêu cầu
 
