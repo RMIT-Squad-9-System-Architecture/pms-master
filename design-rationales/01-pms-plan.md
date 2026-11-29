@@ -114,7 +114,7 @@ flowchart LR
 | Operation | From | To | Topics | Squad 9 container | PMS contract part |
 |---|---|---|---|---|---|
 | Publish or withdraw a shared room | Provider Portal | PMS, Listing Publication | `pms.listing.publish`, `pms.listing.withdraw` | Provider Portal (Team 17) | Provider Portals (Team 17) |
-| Search providers of the other squad and their rooms | Customer Portal | PMS, Listing Search | `pms.search.providers`, `pms.search.rooms` | Search Service (Team 18) | Search (Team 18) |
+| List the other squad's cities, search its providers and their rooms | Customer Portal | PMS, Listing Search | `pms.search.cities`, `pms.search.providers`, `pms.search.rooms` | Search Service (Team 18) | Search (Team 18), PR #5 |
 | Quote, book or cancel a room of the other squad | Customer Portal | PMS, Booking Relay | `pms.booking.quote`, `pms.booking.create`, `pms.booking.cancel` | Order Service (Team 18) | Booking (Team 18) |
 | Booking outcome for the customer, one-way | PMS, Booking Relay | Customer Portal | `pms.booking.outcome` | Order Service (Team 18) | Booking (Team 18) |
 | Forward a quote, booking or cancellation to the owning squad | PMS, Booking Relay | Provider Portal | `pms.reservation.quote`, `pms.reservation.create`, `pms.reservation.cancel` | Provider Portal (Team 17) | Provider Portals (Team 17) |
