@@ -116,7 +116,7 @@ Câu 1 cũ (PMS bắt buộc hay chỉ là yêu cầu nâng cao) đã có trả 
 
 Câu 2 cũ (squad đối tác của Squad 9 là squad nào) đã có trả lời ngày 2026-11-24, do lead Team 18 báo: squad đối tác là Squad 10, gồm Team 19 và Team 20. Squad 10 ở sub-region Đông Á và bán phòng ở Hàn Quốc và Nhật Bản, còn Squad 9 ở Đông Nam Á với Việt Nam và Thái Lan; cả hai thuộc region APAC.
 
-Còn một điểm chờ, không phải câu hỏi cho giáo viên: Squad 10 chưa xác nhận hai nước Hàn Quốc và Nhật Bản. Lead Team 18 đã hỏi trên PR #2 ngày 2026-11-24 và đưa điểm này vào buổi họp PMS với Squad 10 (T64).
+Squad 10 xác nhận hai nước Hàn Quốc và Nhật Bản qua tin nhắn riêng với lead Team 18 ngày 2026-11-29. Hiện không còn câu hỏi nào chưa có trả lời.
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/00-index|Assignment Requirements]]

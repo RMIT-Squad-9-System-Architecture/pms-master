@@ -14,7 +14,7 @@ aliases: [PMS Project Rules, PMS Agent Instructions]
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
 | Cách tổ chức | PMS làm chung giữa squad với squad, không phải giữa hai team trong một squad. Câu trả lời nhận ngày 2026-11-22, chi tiết tại [[assignment-requirements/pms-requirements/01-pms-requirements\|PMS Requirements]] |
-| Squad tham gia | Hai squad cùng thuộc region APAC nhưng khác sub-region. Mục 1 của hai SRS viết: "the RoomScanner squad collaborates with another squad serving a different subregion". Squad 9 (RoomScanner): Team 17 Provider Portal và Team 18 Customer Portal, sub-region Đông Nam Á, bán phòng ở Việt Nam và Thái Lan. Squad đối tác: Squad 10, gồm Team 19 và Team 20, sub-region Đông Á, bán phòng ở Hàn Quốc và Nhật Bản (lead Team 18 ghi ngày 2026-11-24, chờ Squad 10 xác nhận) |
+| Squad tham gia | Hai squad cùng thuộc region APAC nhưng khác sub-region. Mục 1 của hai SRS viết: "the RoomScanner squad collaborates with another squad serving a different subregion". Squad 9 (RoomScanner): Team 17 Provider Portal và Team 18 Customer Portal, sub-region Đông Nam Á, bán phòng ở Việt Nam và Thái Lan. Squad đối tác: Squad 10, gồm Team 19 và Team 20, sub-region Đông Á, bán phòng ở Hàn Quốc và Nhật Bản (lead Team 18 ghi ngày 2026-11-24; Squad 10 xác nhận qua tin nhắn riêng với lead Team 18 ngày 2026-11-29) |
 | Contract PMS giữa các squad | Chưa có. Provider Portal SRS mục 2.9 yêu cầu các squad thống nhất field, identifier, operation được phép và trách nhiệm triển khai |
 | Milestone 1 | Active |
 | Milestone 2 | N/A |
