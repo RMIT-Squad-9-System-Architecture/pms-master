@@ -20,7 +20,7 @@ created: 2026-11-28
 | Requesters | The Customer Portal of each squad. In Squad 9 this is Search Service |
 | Responder | The PMS, module Listing Search, on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. Not yet agreed |
+| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Not yet agreed: Group 19 has not answered |
 | Other parts | Booking (T66, Team 18), ratings, and the Provider Portal part with Listing Publication. They use the envelope and the rules of section 3 |
 
 | Source | Text |
@@ -61,15 +61,15 @@ Example: a Squad 9 customer searches Tokyo for 24 to 27 December 2026 and sees "
 
 **Caching (Team 18 K70).** An answer does not depend on the stay, so customers who search the same criteria for different stays can share one cached answer. Squad 9's Search Service keys provider pages and room pages by `listingHash`: the SHA-256 of the normalised criteria without `checkIn`, `checkOut` and `rooms` (`cityCode`, `q` trimmed and in lower case, sorted `roomTypes`, `providerCategories` and `amenities`, `matchMode`, `limit`). It keeps pages, provider details and room details for 60 seconds, and the city list for 24 hours. A room that its provider withdraws, or whose subscription ends, therefore leaves Squad 9's pages within 60 seconds: the PMS stops answering it at once (next paragraph), and a page cached just before may still show it until the page expires. Quotes and bookings are never cached, so in that time the room can be seen but not quoted or paid for. Squad 10 chooses its own cache, within the same rule: an answer may be shared across stays.
 
-**Subscription end (PM10).** A listing is shared only while its provider's PMS subscription is active. Listing Search compares the listing's `subscriptionValidTo` (section 10) with the time it reads each request, and leaves out a listing whose subscription has ended, even when the PMS job that withdraws such listings every minute has not run yet. PMS-API-02 then no longer returns the provider, and PMS-API-03 to PMS-API-05 answer `PROVIDER_NOT_FOUND` or `ROOM_NOT_FOUND`, as for a withdrawn listing. Booking Relay checks the quote and the booking the same way (part 2, PMS-API-06 and PMS-API-07), so nobody can quote or pay for the room once the subscription has ended.
+**Subscription end (PM10).** A listing is shared only while its provider's PMS subscription is active. `subscriptionValidTo` (section 10) is the last day of the subscription, a date read in the time zone of the listing's branch (`branch.city.timeZone`), as Squad 9's contract reads every date (conventions, section 4: "ISO-8601 local date `YYYY-MM-DD`, in the time zone of the branch or event city"). The subscription covers that whole day and ends at 00:00 on the next day in that time zone. Listing Search compares this end with the time it reads each request, and leaves out a listing whose subscription has ended, even when the PMS job that withdraws such listings every minute has not run yet. PMS-API-02 then no longer returns the provider, and PMS-API-03 to PMS-API-05 answer `PROVIDER_NOT_FOUND` or `ROOM_NOT_FOUND`, as for a withdrawn listing. Booking Relay checks the quote and the booking the same way (part 2, PMS-API-06 and PMS-API-07), so nobody can quote or pay for the room once the subscription has ended.
 
-Example from Squad 10's review: Sakura Hotel's subscription ends at 10:00:00 UTC. Squad 9's Search Service cached the Tokyo results page at 09:59:40 and the page of the Standard Double Room at 09:59:50.
+Example from Squad 10's review: Sakura Hotel in Tokyo has `subscriptionValidTo` `2026-12-20`. Its subscription ends at 00:00 on 21 December in Tokyo, which is 15:00:00 UTC on 20 December. Squad 9's Search Service cached the Tokyo results page at 14:59:40 UTC and the page of the Standard Double Room at 14:59:50 UTC.
 
-| Time | The customer | What happens |
+| Time (UTC, 20 December) | The customer | What happens |
 |---|---|---|
-| 10:00:01 | Searches Tokyo with the same criteria | The cached page still lists Sakura Hotel until 10:00:40. A search with other criteria reaches the PMS, which leaves Sakura Hotel out |
-| 10:00:01 | Opens the link of the room | The cached page shows the room until 10:00:50. Without a cached page, PMS-API-05 answers `ROOM_NOT_FOUND` |
-| 10:00:01 | Asks for a quote | Booking Relay answers `ROOM_NOT_FOUND` (part 2). The customer cannot pay |
+| 15:00:01 | Searches Tokyo with the same criteria | The cached page still lists Sakura Hotel until 15:00:40. A search with other criteria reaches the PMS, which leaves Sakura Hotel out |
+| 15:00:01 | Opens the link of the room | The cached page shows the room until 15:00:50. Without a cached page, PMS-API-05 answers `ROOM_NOT_FOUND` |
+| 15:00:01 | Asks for a quote | Booking Relay answers `ROOM_NOT_FOUND` (part 2). The customer cannot pay |
 
 A requester tells a room that is no longer shared apart from a PMS that cannot answer. `PROVIDER_NOT_FOUND` and `ROOM_NOT_FOUND` are not retryable, and Squad 9 shows that the room is no longer available. `SEARCH_UNAVAILABLE` is retryable, and Squad 9 offers to search again.
 
@@ -586,9 +586,9 @@ Listing Search answers only from the copy that the module Listing Publication ke
 | `providerId`, provider `name`, `category` and `logoUrl` | Not in PM6 |
 | Provider `description` and `publicContact` (PMS-API-03) | Not in PM6 |
 | `rating` | From Rating Sharing, not from the listing (PM8) |
-| `subscriptionValidTo`: the instant the provider's PMS subscription ends, ISO-8601 in UTC. It is never in an answer; Listing Search filters on it (section 3) | Not in PM6 |
+| `subscriptionValidTo`: the last day of the provider's PMS subscription, an ISO-8601 date such as `2026-12-20`, read in the branch's time zone. It is never in an answer; Listing Search filters on it (section 3) | Not in PM6 |
 
-The Provider Portals part fixes how a Provider Portal turns the end date of a subscription into `subscriptionValidTo`, and the listing is sent again with the new value when the subscription is renewed. All the other missing fields are public data that each Provider Portal already sends to its own Customer Portal in search answers (PP-API-02 to PP-API-05), so publishing them adds no private data to the PMS. `subscriptionValidTo` stays inside the PMS.
+A Provider Portal sends the last day of the subscription as it stores it, so it converts nothing; Squad 10's Provider Portal stores this date (its answer of 29 November on PR #5). When the subscription is renewed, the listing is sent again with the new date (the Provider Portals part). All the other missing fields are public data that each Provider Portal already sends to its own Customer Portal in search answers (PP-API-02 to PP-API-05), so publishing them adds no private data to the PMS. `subscriptionValidTo` stays inside the PMS.
 
 ## 11. Errors
 
@@ -635,6 +635,8 @@ Example of an error response
 5. Squad 10 sets the quota of the PMS user on its own broker (section 4.4).
 6. Squad 10 confirms the `ALL` rule of section 7 (every selected amenity on one listing) and the subscription rule of section 3.
 
+On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer that stands unless Group 19 asks for a change. Points 3 and 6 and Group 19's answer are still open.
+
 ## 13. Alternatives considered
 
 | Point | Rejected option | Why |
@@ -648,6 +650,8 @@ Example of an error response
 | Amenities in `ALL` | A listing qualifies with any one of the selected amenities, as Squad 9's contract read before 29 November | One more selected amenity would show more providers, not fewer, and Squad 10 asked for every selected amenity on one listing in its review of 29 November |
 | Subscription end | Rely on the PMS job that withdraws listings every minute | A listing could be answered for up to a minute after its subscription ends, against PM10's check on every cross-platform operation |
 | Subscription end | Each result carries a `sharedUntil`, so that a requester drops it from its cache at that instant | A second added field and a filter step in every requester's cache, while the quote already refuses the room at once. A cached page of Squad 9 shows such a room for at most 60 seconds, as after a withdrawal |
+| Form of `subscriptionValidTo` | An instant in UTC that each Provider Portal works out from its end date, as this part read before 29 November | Squad 10's Provider Portal stores the end as a date, so every Provider Portal would need the same conversion rule. A date read in the branch's time zone is already how Squad 9's contract reads every date, for example `membership.validUntil` against "today in the branch time zone" (PP-API-06) |
+| Form of `subscriptionValidTo` | A date that ends at 00:00 UTC on the next day for every branch | A Tokyo room would stay shared until 09:00 on the next local day, and the rule would differ from every other date of the contracts |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/pms-contract/00-index|PMS Contract]]
