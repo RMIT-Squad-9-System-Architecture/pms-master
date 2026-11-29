@@ -21,7 +21,7 @@ created: 2026-11-29
 | Responder | The PMS, module Booking Relay, on Machine 5. Booking Relay forwards each request to the Provider Portal that owns the room and returns its answer |
 | Not in this part | The messages between Booking Relay and the owning Provider Portal (`pms.reservation.*`). They belong to the Provider Portals part (Team 17), which must carry the same fields and rules (section 12) |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-29. Team 17 reviewed it for Squad 9 on 2026-11-29 (`hai0w0` on PR #6), and this revision applies that review in sections 7, 9, 10, 11 and 12. Squad 10 has not reviewed it yet |
+| Status | Proposed by Squad 9 on 2026-11-29. Team 17 reviewed it for Squad 9 on 2026-11-29 (`hai0w0` on PR #6), and this revision applies that review in sections 7, 9, 10, 11 and 12. Section 3 also says that the requester refunds once per order. Squad 10 has not reviewed it yet |
 | Shared with part 1 | The envelope (part 1, section 4.1), the shared types (part 1, section 5) and the access rule of part 1, section 4.2 |
 
 | Source | Text |
@@ -64,6 +64,7 @@ The flow of one booking:
 - The customer pays on their own portal, into the PayPal platform account of their own squad. The requester captures the payment before it sends the booking (K67), so a booking that arrives is already paid.
 - The booking carries `payment.mode` `PARTNER_COLLECTED`. This value exists only in the PMS contract, not in the `PaymentMode` of the squad contracts. The owning Provider Portal holds no escrow, calls no payment API and never receives the payment reference, the gateway or a PayPal account.
 - When the owning squad rejects the booking, or either side cancels it, the requester refunds its own capture. No refund or payout is ever sent by the owning squad, so every outcome carries `funds.movement` `NONE` (section 9).
+- **One refund per order.** Several messages can end the same order: a rejection of the create, the answer `CANCELLED` to a cancellation, `CREATE_RESOLVED` with `FAILED`, and `BOOKING_CANCELLED`. The requester refunds its capture once per order, on the first of these messages that it reads. The later ones only update the order and never refund again. Example: a customer cancels while the result of the create is unknown, and the owning Provider Portal never made the booking. The requester may read `CANCELLED`, then `BOOKING_CANCELLED` with `bookingId` null, then `CREATE_RESOLVED` with `FAILED`, and it refunds once.
 - Cancellation follows the rules of the squad that collected the payment (PP PQ-13). The requester checks its own rules before it sends a cancellation, and the owning Provider Portal accepts every cancellation of an active booking (section 8).
 - No money reaches the owning squad's provider inside the system. Booking Relay keeps a settlement record per booking (PMS plan section 7), from which the squads pay what is due outside the sandbox.
 
@@ -316,7 +317,7 @@ A rejection is an error response (section 11), as in PP-API-07. Its `error.detai
 - `CREATED`: the owning Provider Portal holds the booking, which is in `booking`.
 - `FAILED`: the owning Provider Portal holds no booking for this order and never will. `failureCode` says why: the rejection code of section 11 when the owning Provider Portal or Booking Relay rejected the create, `NOT_CREATED` when the owning Provider Portal answered `BOOKING_NOT_FOUND` for the `pmsBookingId` after the deadline, `DEADLINE_EXPIRED` when attempt 4 had expired before Booking Relay forwarded any attempt (K83, K85), or `CANCELLED` when the customer cancelled before Booking Relay forwarded the create (section 8).
 
-The requester refunds its own capture on `FAILED` (K63, K67).
+The requester refunds its own capture on `FAILED` (K63, K67), once per order (section 3, payment).
 
 **`BOOKING_NOT_FOUND` on the two legs.** A booking crosses two legs, and both use the code `BOOKING_NOT_FOUND` when the responder holds no booking for the key, with a different key on each leg:
 
@@ -448,7 +449,7 @@ The customer cancels a booking of the other squad's room, including one whose re
 - While the result of the create is unknown, Booking Relay forwards the cancellation by key. The owning Provider Portal cancels the booking if it exists, or records the cancelled key so that a late create makes no booking.
 - If no attempt of the create has reached Booking Relay yet, it records the order as cancelled and answers `CANCELLED`. A create of that order read later is not forwarded and ends with `CREATE_RESOLVED` `FAILED`, `failureCode` `CANCELLED`.
 - A repeated request for an order already cancelled returns the stored result.
-- Every cancellation, by the customer or by the receptionist, also produces one `BOOKING_CANCELLED` outcome (section 9). The requester refunds its own capture on `CANCELLED` (K63).
+- Every cancellation, by the customer or by the receptionist, also produces one `BOOKING_CANCELLED` outcome (section 9). The requester refunds its own capture on `CANCELLED` (K63). The `BOOKING_CANCELLED` outcome of the same cancellation does not refund again (section 3, payment).
 
 **Response** `CancellationResult` on `pms.booking.cancel.response`
 
@@ -538,7 +539,7 @@ Booking Relay tells the requester what happened to a booking: the receptionist's
 | `inventory.releasedQuantity` | integer or null | Optional, as in CP-API-04: rooms released when the booking was cancelled |
 | `occurredAt` | timestamp | When the owning Provider Portal or Booking Relay recorded the event |
 
-What the requester does: on `CREATE_RESOLVED` with `CREATED` it records the booking, as for a `CREATED` answer; on `FAILED` and on `BOOKING_CANCELLED` it refunds its own capture (K63); on `BOOKING_CONFIRMED` it marks the order confirmed and tells the customer (CP-MONEY-S01).
+What the requester does: on `CREATE_RESOLVED` with `CREATED` it records the booking, as for a `CREATED` answer; on `FAILED` and on `BOOKING_CANCELLED` it refunds its own capture (K63) if it has not refunded the order yet (section 3, payment); on `BOOKING_CONFIRMED` it marks the order confirmed and tells the customer (CP-MONEY-S01).
 
 Example: the receptionist of Sakura Hotel approves the booking.
 
@@ -652,7 +653,7 @@ Example of an error response: the last room went while the customer paid. The re
 ## 12. Open points for Squad 10 and for the Provider Portals part
 
 1. Squad 10 confirms or changes the topic names, keys and creators of section 4.2, the operation IDs PMS-API-06 to PMS-API-09, and the names `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, `CREATE_RESOLVED`, `CREATED`, `FAILED` and `pmsBookingId`.
-2. Squad 10's Customer Portal follows the requester rules of sections 4.3 and 7: at most four attempts with the schedule of rule 8.3, no refund while the result is unknown, no cancellation by itself, a refund on `FAILED` and `BOOKING_CANCELLED`, and clocks synchronised over NTP.
+2. Squad 10's Customer Portal follows the requester rules of sections 4.3 and 7: at most four attempts with the schedule of rule 8.3, no refund while the result is unknown, no cancellation by itself, a refund on `FAILED` and `BOOKING_CANCELLED` at most once per order (section 3), and clocks synchronised over NTP.
 3. The Provider Portals part (Team 17 for Squad 9, and Squad 10's Provider Portal team) carries the same fields to the owning Provider Portal and adds `deadlineAt`, the answer `BOOKING_NOT_FOUND` on a resend of a create it never made (Provider Portal leg, key `pmsBookingId`; the Customer Portal leg uses the same code with the key `orderId`, section 7), the cancellation by key that is recorded even before the create, and the reconciliation schedule of section 7. Team 17 agreed on 2026-11-29 that the Provider Portals part carries these fields, including `payment.capturedAt`, and keeps the name `BOOKING_NOT_FOUND`.
 4. Squad 10 states the cancellation rule that its Customer Portal applies to its customers (section 8), and the validity of its quotes (`expiresAt`), which Squad 9 sets to 15 minutes.
 5. Squad 10 confirms the settlement record of section 10, or proposes another way to pay the owning squad's provider (PMS plan section 10, point 8).
