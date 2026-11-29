@@ -21,7 +21,7 @@ created: 2026-11-29
 | Responder | The PMS, module Booking Relay, on Machine 5. Booking Relay forwards each request to the Provider Portal that owns the room and returns its answer |
 | Not in this part | The messages between Booking Relay and the owning Provider Portal (`pms.reservation.*`). They belong to the Provider Portals part (Team 17), which must carry the same fields and rules (section 12) |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-29. Squad 10 has not reviewed it yet |
+| Status | Proposed by Squad 9 on 2026-11-29. Team 17 reviewed it for Squad 9 on 2026-11-29 (`hai0w0` on PR #6), and this revision applies that review in sections 7, 9, 10, 11 and 12. Squad 10 has not reviewed it yet |
 | Shared with part 1 | The envelope (part 1, section 4.1), the shared types (part 1, section 5) and the access rule of part 1, section 4.2 |
 
 | Source | Text |
@@ -308,15 +308,24 @@ A rejection is an error response (section 11), as in PP-API-07. Its `error.detai
 
 | Situation | What Booking Relay does | What the requester does |
 |---|---|---|
-| The owning Provider Portal has not answered after 7 seconds | Answers with envelope `status` `OK`, `result` `OUTCOME_UNKNOWN` and `booking` null. This is not an error, so it carries no `error` and the requester does not resend (K81). It then resends the create to the owning Provider Portal with the same key every minute for 30 minutes, then about every 10 minutes until it answers (K83). The owning Provider Portal returns its stored result, or `NOT_FOUND` if it never created the booking | Keeps the payment and waits for `CREATE_RESOLVED` on `pms.booking.outcome`. It does not refund (K83) |
+| The owning Provider Portal has not answered after 7 seconds | Answers with envelope `status` `OK`, `result` `OUTCOME_UNKNOWN` and `booking` null. This is not an error, so it carries no `error` and the requester does not resend (K81). It then resends the create to the owning Provider Portal every minute for 30 minutes, then about every 10 minutes until it answers (K83). On this Provider Portal leg the key is `pmsBookingId`, the same on every resend. The owning Provider Portal returns its stored result, or `BOOKING_NOT_FOUND` if it holds no booking for that `pmsBookingId` | Keeps the payment and waits for `CREATE_RESOLVED` on `pms.booking.outcome`. It does not refund (K83) |
 | The requester gets no answer to any of its four attempts, for example because the PMS is down | Reads the attempts when it is back. It forwards an attempt still in time, or sends `CREATE_RESOLVED` with `FAILED` when attempt 4 had already expired and no attempt was forwarded (K85) | Treats the result as unknown, as in the row above: it keeps the payment and waits for the outcome (K83) |
 | The customer cancels while the result is unknown | Forwards the cancellation by key (section 8). The owning Provider Portal records the cancelled key, so a create that arrives later makes no booking | Sends the cancellation only when the customer asks for it. It never cancels by itself (K84) |
 
 **Every create ends with one `CREATE_RESOLVED` outcome.** When Booking Relay knows the final result of a create, it sends `CREATE_RESOLVED` on `pms.booking.outcome` (section 9), also when it has already answered the create in time. A requester applies the first of the answer and the outcome that it reads, and ignores the other. This also settles an order whose answer was lost, for example when the requester stopped waiting after its fourth attempt.
 - `CREATED`: the owning Provider Portal holds the booking, which is in `booking`.
-- `FAILED`: the owning Provider Portal holds no booking for this order and never will. `failureCode` says why: the rejection code of section 11 when the owning Provider Portal or Booking Relay rejected the create, `NOT_CREATED` when the owning Provider Portal answered `NOT_FOUND` after the deadline, `DEADLINE_EXPIRED` when attempt 4 had expired before Booking Relay forwarded any attempt (K83, K85), or `CANCELLED` when the customer cancelled before Booking Relay forwarded the create (section 8).
+- `FAILED`: the owning Provider Portal holds no booking for this order and never will. `failureCode` says why: the rejection code of section 11 when the owning Provider Portal or Booking Relay rejected the create, `NOT_CREATED` when the owning Provider Portal answered `BOOKING_NOT_FOUND` for the `pmsBookingId` after the deadline, `DEADLINE_EXPIRED` when attempt 4 had expired before Booking Relay forwarded any attempt (K83, K85), or `CANCELLED` when the customer cancelled before Booking Relay forwarded the create (section 8).
 
 The requester refunds its own capture on `FAILED` (K63, K67).
+
+**`BOOKING_NOT_FOUND` on the two legs.** A booking crosses two legs, and both use the code `BOOKING_NOT_FOUND` when the responder holds no booking for the key, with a different key on each leg:
+
+| Leg | Between | Key | Where `BOOKING_NOT_FOUND` is used |
+|---|---|---|---|
+| Customer Portal leg | The requester and Booking Relay (this part) | `orderId`, with the envelope's `squadCode` | Booking Relay answers a cancellation of an order that the requesting squad never booked (sections 8 and 11) |
+| Provider Portal leg | Booking Relay and the owning Provider Portal (Provider Portals part) | `pmsBookingId` | The owning Provider Portal answers a resend of a create that it never made (table above) |
+
+Booking Relay never passes the Provider Portal leg's `BOOKING_NOT_FOUND` on to the requester: after the deadline of a create it ends the create with `FAILED` and `failureCode` `NOT_CREATED`.
 
 Example: the booking of the quote above. The customer paid 360.00 USD at 09:04:40.
 
@@ -497,7 +506,7 @@ Example payloads (the envelope is as in section 7, with `type` `CancellationRequ
 }
 ```
 
-Errors: `BOOKING_NOT_FOUND`, `BOOKING_ENDED` (section 11).
+Errors: `BOOKING_NOT_FOUND` (Customer Portal leg, key `orderId`), `BOOKING_ENDED` (section 11).
 
 ## 9. PMS-API-09 Booking outcome
 
@@ -561,7 +570,7 @@ Example: the receptionist of Sakura Hotel approves the booking.
 }
 ```
 
-Example: the create above got `OUTCOME_UNKNOWN`, and seven minutes later the owning Provider Portal answers Booking Relay's resend with `NOT_FOUND`. The requester refunds the 360.00 USD (payload only).
+Example: the create above got `OUTCOME_UNKNOWN`, and seven minutes later the owning Provider Portal answers Booking Relay's resend for the `pmsBookingId` with `BOOKING_NOT_FOUND` (Provider Portal leg, section 7). The requester refunds the 360.00 USD (payload only).
 
 ```json
 {
@@ -584,14 +593,14 @@ Example: the create above got `OUTCOME_UNKNOWN`, and seven minutes later the own
 
 ## 10. What Booking Relay keeps
 
-Booking Relay keeps one routing record per booking (PMS plan section 3). The record moves to an archive table when the booking ends (after the check-out date, or when it is rejected, or cancelled and refunded) and is never deleted.
+Booking Relay keeps one routing record per booking (PMS plan section 3). The record moves to an archive table when the booking ends (after the check-out date, or when it is rejected or cancelled) and is never deleted.
 
 | Data | Source in this part |
 |---|---|
 | `pmsBookingId`, requesting `squadCode`, `orderId` | The create request and its envelope |
 | Owning `squadCode`, `roomId`, `providerId`, owning squad's `bookingId` | The PMS copy and the owning Provider Portal's answer |
 | Status, and the result of the create | The answers and outcomes of the owning Provider Portal |
-| `total` and its currency, and the settlement status `DUE` or `NOT_DUE` | The quote and the outcomes; the settlement status becomes `DUE` on the check-in day and `NOT_DUE` when the booking is rejected, or cancelled and refunded (PMS plan section 7) |
+| `total` and its currency, and the settlement status `DUE` or `NOT_DUE` | The quote and the outcomes; the settlement status becomes `DUE` on the check-in day and `NOT_DUE` when the booking is rejected or cancelled (PMS plan section 7, with Team 17's change on PR #3, 2026-11-29). No message tells the PMS that a refund was made, so Booking Relay does not wait for one; the squad that collected the payment refunds on every rejection and cancellation (section 3, payment) |
 
 Booking Relay keeps the customer fields of a create only while it may still have to resend that create to the owning Provider Portal (section 7). It erases them once the owning Provider Portal has answered, so the routing record holds no customer personal data (PMS plan section 3).
 
@@ -611,7 +620,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | `QUANTITY_EXCEEDS_GUESTS` | false | `quantity > adults + children` | PMS-API-07 |
 | `PAYMENT_NOT_COMPLETED` | false | `payment.mode` is not `PARTNER_COLLECTED` or `payment.status` is not `CAPTURED` | PMS-API-07 |
 | `PAYMENT_AMOUNT_MISMATCH` | false | `payment.amount` differs from the quote `total` | PMS-API-07 |
-| `BOOKING_NOT_FOUND` | false | The requesting squad has no booking with this `orderId` | PMS-API-08 |
+| `BOOKING_NOT_FOUND` | false | Customer Portal leg: the requesting squad has no booking with this `orderId`. The owning Provider Portal uses the same code on the Provider Portal leg with the key `pmsBookingId`, which the requester never receives (section 7) | PMS-API-08 |
 | `BOOKING_ENDED` | false | The booking's `checkOut` date has passed | PMS-API-08 |
 | `BOOKING_UNAVAILABLE` | true | The owning Provider Portal has not answered a quote after 7 seconds, or the PMS cannot read its database | PMS-API-06 |
 
@@ -644,10 +653,10 @@ Example of an error response: the last room went while the customer paid. The re
 
 1. Squad 10 confirms or changes the topic names, keys and creators of section 4.2, the operation IDs PMS-API-06 to PMS-API-09, and the names `PARTNER_COLLECTED`, `OUTCOME_UNKNOWN`, `CREATE_RESOLVED`, `CREATED`, `FAILED` and `pmsBookingId`.
 2. Squad 10's Customer Portal follows the requester rules of sections 4.3 and 7: at most four attempts with the schedule of rule 8.3, no refund while the result is unknown, no cancellation by itself, a refund on `FAILED` and `BOOKING_CANCELLED`, and clocks synchronised over NTP.
-3. The Provider Portals part (Team 17 for Squad 9, and Squad 10's Provider Portal team) carries the same fields to the owning Provider Portal and adds `deadlineAt`, the answer `NOT_FOUND` on a resend of a create it never made, the cancellation by key that is recorded even before the create, and the reconciliation schedule of section 7.
+3. The Provider Portals part (Team 17 for Squad 9, and Squad 10's Provider Portal team) carries the same fields to the owning Provider Portal and adds `deadlineAt`, the answer `BOOKING_NOT_FOUND` on a resend of a create it never made (Provider Portal leg, key `pmsBookingId`; the Customer Portal leg uses the same code with the key `orderId`, section 7), the cancellation by key that is recorded even before the create, and the reconciliation schedule of section 7. Team 17 agreed on 2026-11-29 that the Provider Portals part carries these fields, including `payment.capturedAt`, and keeps the name `BOOKING_NOT_FOUND`.
 4. Squad 10 states the cancellation rule that its Customer Portal applies to its customers (section 8), and the validity of its quotes (`expiresAt`), which Squad 9 sets to 15 minutes.
 5. Squad 10 confirms the settlement record of section 10, or proposes another way to pay the owning squad's provider (PMS plan section 10, point 8).
-6. Team 17 confirms that Booking Relay erases the customer fields of a create once the owning Provider Portal has answered it (section 10).
+6. Team 17 confirms that Booking Relay erases the customer fields of a create once the owning Provider Portal has answered it (section 10). Answered: Team 17 agreed on 2026-11-29. Booking Relay keeps the fields only while it may still have to resend the create, and erases them once the final result is known.
 
 ## 13. Alternatives considered
 
