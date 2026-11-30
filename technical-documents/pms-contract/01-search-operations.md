@@ -20,7 +20,7 @@ created: 2026-11-28
 | Requesters | The Customer Portal of each squad. In Squad 9 this is Search Service |
 | Responder | The PMS, module Listing Search, on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Draft 0.1 was merged on 2026-11-30. Draft 0.2 records Group 19's answer of 30 November (`ncpz` on PR #5): it confirmed open point 3 and the `ALL` rule of open point 6, asked that the rating fields stay provisional (section 3, open point 7), and asked for an example in the other direction (section 9). Not yet agreed: `ncpz` wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", and that Group 19 does not sign off those details or the whole PMS contract |
+| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Draft 0.1 was merged on 2026-11-30. Draft 0.2 records Group 19's answer of 30 November (`ncpz` on PR #5): it confirmed open point 3 and the `ALL` rule of open point 6, asked that the rating fields stay provisional (section 3, open point 7), and asked for an example in the other direction (section 9). Draft 0.2 also requires `https://` image and logo URLs (section 3, open point 8). Not yet agreed: `ncpz` wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", and that Group 19 does not sign off those details or the whole PMS contract |
 | Other parts | Booking (T66, Team 18), ratings, and the Provider Portal part with Listing Publication. They use the envelope and the rules of section 3 |
 
 | Source | Text |
@@ -80,6 +80,8 @@ A requester tells a room that is no longer shared apart from a PMS that cannot a
 **The rating fields are provisional** until the Ratings part is reviewed (open point 7). With the rule above, a provider whose summary has not reached Rating Sharing looks the same as a provider whose Customer Portal counted zero reviews. Group 19 asked on 30 November to keep the two apart: "CP needs to distinguish 'no summary received' from a verified zero, so we don't show a false zero rating count." The Ratings part decides how an answer shows that no summary has arrived, and this paragraph changes with it.
 
 **Public data only (BE-M05).** Answers are built from the public listing data of section 10. No answer contains a provider's login email or phone, PayPal account or other private account data. No request contains customer data, because a guest may search without signing in.
+
+**Image and logo URLs.** Every URL in `imageUrls` and `logoUrl` is an absolute `https://` URL. A Customer Portal puts these URLs straight into its own pages, which are served over HTTPS, so the customer's browser loads each image from the owning squad's storage. The image does not pass through the PMS or through either squad's backend, and Squad 9 draws this on its frontend container diagram as "Loads room images [HTTPS]" from Search Components to Squad 10's Provider Portal. Browsers block or rewrite an `http://` image on an HTTPS page, so such a URL would show as a broken image. The storage therefore answers any browser without a sign-in, and does not refuse an image because the page that shows it belongs to the other squad (open point 8).
 
 **Pagination.** As section 5 of Squad 9's contract: `limit` from 1 to 50, default 20, and an opaque `cursor`. The PMS uses keyset pagination, so the next page never reads earlier rows again. A cursor never encodes dates.
 
@@ -280,7 +282,7 @@ In the same way, `roomTypes` `DOUBLE_BED` with `amenities` `FREE_WIFI` does not 
 | `providerId` | string (UUID) | The ID given by the owning Provider Portal |
 | `name` | string | Provider name |
 | `category` | ProviderCategory | |
-| `logoUrl` | string (URL) or null | Public URL in the owning squad's storage. It does not expire |
+| `logoUrl` | string (URL) or null | Public `https://` URL in the owning squad's storage (section 3). It does not expire |
 | `branches` | BranchRef[] | Branches in `cityCode` that have matching listings |
 | `roomTypes` | RoomType[] | Room types of the matching listings |
 | `amenities` | Amenity[] | Amenities of the matching listings |
@@ -457,7 +459,7 @@ Called when the customer opens a provider of the other squad (PMS-API-04) or one
 | `availableQuantity` | integer | The listed number of rooms of this listing (section 3) |
 | `pricePerNight` | Money | Base price, before any discount |
 | `premiumDiscount` | DiscountPolicy or null | Always null (section 3) |
-| `imageUrls` | string (URL)[] | 1 to 10 public images in the owning squad's storage; the first is the cover. They do not expire |
+| `imageUrls` | string (URL)[] | 1 to 10 public `https://` images in the owning squad's storage (section 3); the first is the cover. They do not expire |
 | `squadCode` | string | **Added.** The squad that owns the room |
 
 `PmsRoomDetails` (PMS-API-05) has every field of `PmsRoomListing`, plus:
@@ -704,8 +706,9 @@ Example of an error response
 5. Squad 10 sets the quota of the PMS user on its own broker (section 4.4).
 6. Squad 10 confirms the `ALL` rule of section 7 (every selected amenity on one listing) and the subscription rule of section 3. **Group 19 confirmed the `ALL` rule** (`ncpz` on PR #5, 30 November 2026): "one listing must satisfy the selected room type and all requested amenities." The subscription rule is still open.
 7. The Ratings part decides how an answer shows that Rating Sharing holds no summary for a provider yet, so that a requester can tell it apart from a provider with zero reviews (Group 19, 30 November). Until then the rating fields are provisional (section 3).
+8. Squad 10's Provider Portal publishes only `https://` image and logo URLs, and its storage serves them to any browser without a sign-in, including on Squad 9's pages (section 3). Squad 9 added this point on 30 November, when it drew where its frontend loads the images of Squad 10's rooms.
 
-On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer. On 30 November Group 19 confirmed point 3 and the `ALL` rule of point 6, and asked for point 7. Group 19 also wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", so points 1, 2, 4 and 5 stay open until they have done so. The subscription rule of point 6 and point 7 are open too.
+On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer. On 30 November Group 19 confirmed point 3 and the `ALL` rule of point 6, and asked for point 7. Group 19 also wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", so points 1, 2, 4 and 5 stay open until they have done so. The subscription rule of point 6, point 7 and point 8 are open too.
 
 ## 13. Alternatives considered
 
