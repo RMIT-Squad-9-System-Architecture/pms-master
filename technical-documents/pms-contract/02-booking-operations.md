@@ -21,7 +21,7 @@ created: 2026-11-29
 | Responder | The PMS, module Booking Relay, on Machine 5. Booking Relay forwards each request to the Provider Portal that owns the room and returns its answer |
 | Not in this part | The messages between Booking Relay and the owning Provider Portal (`pms.reservation.*`). They belong to the Provider Portals part (Team 17), which must carry the same fields and rules (section 12) |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-29. Team 17 reviewed it for Squad 9 on 2026-11-29 (`hai0w0` on PR #6), and this revision applies that review in sections 7, 9, 10, 11 and 12. Section 3 also says that the requester refunds once per order. Squad 10 has not reviewed it yet |
+| Status | Proposed by Squad 9 on 2026-11-29. Team 17 reviewed it for Squad 9 on 2026-11-29 (`hai0w0` on PR #6), and this revision applies that review in sections 7, 9, 10, 11 and 12. Section 3 also says that the requester refunds once per order. On 2026-11-30 this part followed part 1 as revised on PR #5 (9d2228d): an `OK` answer has no `error` field (section 4.1), and Booking Relay checks `subscriptionValidTo` when it reads a quote or a create (section 3). Squad 10 has not reviewed it yet |
 | Shared with part 1 | The envelope (part 1, section 4.1), the shared types (part 1, section 5) and the access rule of part 1, section 4.2 |
 
 | Source | Text |
@@ -30,7 +30,7 @@ created: 2026-11-29
 | Both SRSs, section 1 | "every room published for cross-platform sharing becomes visible and bookable on both platforms" |
 | CP SRS, section 3, Cross-ecosystem PMS | Provides "Only squad-agreed customer/order fields required by authorized PMS operations." |
 | Lecturer, Project Discussion thread 8, 26 November 2026 | "\"no automatic expiry\" applied for pending reservation that is successfully paid by the customer. We are only waiting for it to be approved/rejected by the receptionist." On paying first and refunding when the room is gone: "either way is acceptable, but note that some banking services would refund the money into the customer's bank account after a day or a few hours." |
-| PMS plan, sections 3, 5 and 7 | The booking carries only the guest's contact, guest counts and dates (PM7). Booking Relay waits 3 seconds for the owning Provider Portal and resends once after 1 second (PM5). The customer pays on their own portal, and the owning squad records `PARTNER_COLLECTED` (PM13) |
+| PMS plan, sections 3, 5, 7 and 8 | The booking carries only the guest's contact, guest counts and dates (PM7). Booking Relay waits 3 seconds for the owning Provider Portal and resends once after 1 second (PM5). The customer pays on their own portal, and the owning squad records `PARTNER_COLLECTED` (PM13). When a provider's subscription ends, "Booking Relay refuses quotes and bookings with `ROOM_NOT_FOUND`, even if the job that withdraws such rooms every minute has not run yet" (PM10) |
 | Team 18 K63, K67 | The squad that collects the payment refunds it when the owning squad rejects or cancels the booking. The quote holds no room: the customer pays first, and the owning Provider Portal checks the rooms when the booking arrives |
 | Team 18 K81 to K85 | The answer `OUTCOME_UNKNOWN`, no status lookup topic, when a booking has failed and who refunds, who cancels while the result is unknown, and the deadline of each attempt. Team 18's answers to Team 17's PQ-55, 28 November 2026 |
 
@@ -59,6 +59,19 @@ The flow of one booking:
 **Rooms of the requesting squad are refused.** The envelope's `squadCode` names the squad that asks, and the payload's `squadCode` names the squad that owns the room, as in part 1. Booking Relay refuses a room whose owner is the requesting squad, or whose `squadCode` does not match the PMS copy, with `ROOM_NOT_FOUND`. A Customer Portal books its own squad's rooms through its own Provider Portal.
 
 **Shared rooms only.** A room can be quoted and booked while it is shared: from its publication until it is withdrawn or its provider's PMS subscription ends (PM10). A booking made while the room was shared continues when the subscription ends, and can still be cancelled (PM11).
+
+**Subscription end (PM10, PMS plan section 8).** Booking Relay checks the subscription as Listing Search does (part 1, section 3). `subscriptionValidTo`, which it reads from the PMS copy (part 1, section 10), is the last day of the provider's subscription, read in the time zone of the room's branch (`branch.city.timeZone`). The subscription covers that whole day and ends at 00:00 on the next day in that time zone. Booking Relay compares this end with the time it reads each quote request and each create request, before it forwards anything to the owning Provider Portal. When the subscription has ended, it answers `ROOM_NOT_FOUND` and forwards nothing, even when the PMS job that withdraws such listings every minute has not run yet.
+- A create is checked when Booking Relay reads its first attempt that is still in time (section 4.3), not at `payment.capturedAt` and not at the quote, because benefits are judged when the booking is created (PM11). A create read after the end is refused even when the customer paid before the end. The requester refunds, as for any rejection of a create (payment, below), and a `CREATE_RESOLVED` outcome with `FAILED` and `failureCode` `ROOM_NOT_FOUND` follows (section 7). This is the same risk as a last room that goes while the customer pays (K67).
+- Only a new quote or create is checked. A later attempt of a create already handled gets the stored result (idempotency, below). Booking Relay's own resends to the owning Provider Portal during reconciliation (section 7) are not checked again, because that Provider Portal may already hold the booking, and a booking made while the room was shared continues (PM11). Cancellations (PMS-API-08) and outcomes (PMS-API-09) are not checked.
+
+Example, the Sakura Hotel of part 1, section 3: `subscriptionValidTo` `2026-12-20` and a branch in `Asia/Tokyo`, so the subscription ends at 00:00 on 21 December in Tokyo, which is `2026-12-20T15:00:00Z`.
+
+| Booking Relay reads (UTC, 20 December) | What Booking Relay does |
+|---|---|
+| A quote at 14:59:59 | Forwards it to Squad 10's Provider Portal, which prices it |
+| A quote at 15:00:01 | Answers `ROOM_NOT_FOUND` and forwards nothing. The customer cannot pay |
+| A create at 15:00:02, for a quote of 14:55:00 paid at 14:59:30 | Answers `ROOM_NOT_FOUND` and forwards nothing. The requester refunds the capture |
+| A create forwarded at 14:59:58 and answered `OUTCOME_UNKNOWN` | Keeps resending it to Squad 10's Provider Portal after 15:00:00 until it knows the result (section 7) |
 
 **Payment (PM13, Team 18 K63).**
 - The customer pays on their own portal, into the PayPal platform account of their own squad. The requester captures the payment before it sends the booking (K67), so a booking that arrives is already paid.
@@ -104,7 +117,7 @@ The flow of one booking:
 
 ### 4.1 Envelope
 
-Every message uses the envelope of part 1, section 4.1. The `type` values of this part are `QuoteRequest`, `Quote`, `BookingRequest`, `BookingResult`, `CancellationRequest`, `CancellationResult` and `BookingOutcome`. The first, second and last are the names of Squad 9's contract, so Squad 9 reuses its types with the changes marked **Changed** or **Added** below. `BookingResult` and `CancellationResult` are new, because the answer of the PMS may be `OUTCOME_UNKNOWN` (section 7). An outcome is a one-way message: its `correlationId` is the `outcomeId`, its `squadCode` is the squad that made the booking, and it has no `replyTo`, `attempt`, `status` or `error`.
+Every message uses the envelope of part 1, section 4.1. As there, `error` is an object, only when `status` is `ERROR` (rule 8.2 of Squad 9's contract). An `OK` response has no `error` field, so the `OK` examples of this part have none. The `type` values of this part are `QuoteRequest`, `Quote`, `BookingRequest`, `BookingResult`, `CancellationRequest`, `CancellationResult` and `BookingOutcome`. The first, second and last are the names of Squad 9's contract, so Squad 9 reuses its types with the changes marked **Changed** or **Added** below. `BookingResult` and `CancellationResult` are new, because the answer of the PMS may be `OUTCOME_UNKNOWN` (section 7). An outcome is a one-way message: its `correlationId` is the `outcomeId`, its `squadCode` is the squad that made the booking, and it has no `replyTo`, `attempt`, `status` or `error`.
 
 ### 4.2 Topics
 
@@ -243,7 +256,6 @@ Example: a Squad 9 customer quotes one Standard Double Room of Sakura Hotel in T
   "squadCode": "SQUAD-9",
   "sentAt": "2026-11-30T09:00:01Z",
   "status": "OK",
-  "error": null,
   "payload": {
     "quoteId": "9b4e7c2a-1f6d-4a8b-b3e5-7c0d2f9a6e14",
     "roomId": "c9e4b2a7-6f1d-4a3c-8e5b-2d7f0a9c6e31",
@@ -379,7 +391,6 @@ Answer when the owning Provider Portal created the booking in time:
   "squadCode": "SQUAD-9",
   "sentAt": "2026-11-30T09:05:02Z",
   "status": "OK",
-  "error": null,
   "payload": {
     "result": "CREATED",
     "orderId": "5d2a8f1c-7b3e-4c9d-a6f2-8e1b4c7d0a93",
@@ -611,7 +622,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 
 | Code | Retryable | When | Operations |
 |---|---|---|---|
-| `ROOM_NOT_FOUND` | false | The room is unknown, withdrawn, its provider's PMS subscription has ended, its `squadCode` does not match the PMS copy, or it belongs to the requesting squad | PMS-API-06, PMS-API-07 |
+| `ROOM_NOT_FOUND` | false | The room is unknown, withdrawn, its provider's PMS subscription has ended (`subscriptionValidTo` read in the branch's time zone, checked when Booking Relay reads the request, section 3), its `squadCode` does not match the PMS copy, or it belongs to the requesting squad | PMS-API-06, PMS-API-07 |
 | `INVALID_DATE_RANGE` | false | As PP-API-06 | PMS-API-06 |
 | `INVALID_QUANTITY` | false | `quantity` out of range | PMS-API-06 |
 | `NOT_ENOUGH_ROOMS` | false | Fewer free rooms than `quantity` for the stay, at the quote or when the booking arrives | PMS-API-06, PMS-API-07 |
@@ -658,6 +669,7 @@ Example of an error response: the last room went while the customer paid. The re
 4. Squad 10 states the cancellation rule that its Customer Portal applies to its customers (section 8), and the validity of its quotes (`expiresAt`), which Squad 9 sets to 15 minutes.
 5. Squad 10 confirms the settlement record of section 10, or proposes another way to pay the owning squad's provider (PMS plan section 10, point 8).
 6. Team 17 confirms that Booking Relay erases the customer fields of a create once the owning Provider Portal has answered it (section 10). Answered: Team 17 agreed on 2026-11-29. Booking Relay keeps the fields only while it may still have to resend the create, and erases them once the final result is known.
+7. Squad 10 confirms the subscription check of section 3: Booking Relay reads `subscriptionValidTo` in the branch's time zone when it reads a quote or a create, and refuses a create read after the end even when the customer paid before it. It follows the subscription rule of part 1, section 3, which part 1's open point 6 asks Squad 10 to confirm.
 
 ## 13. Alternatives considered
 
@@ -675,6 +687,7 @@ Example of an error response: the last room went while the customer paid. The re
 | Deadline | One deadline counted from the first attempt | A resend could then only fetch a stored result, and a PMS stop of more than 10 seconds would fail the booking (K85) |
 | Cancellation key | `bookingId`, as PP-API-08 | A booking whose result is unknown has no `bookingId` (section 8) |
 | Outcome of a create | Send `CREATE_RESOLVED` only after `OUTCOME_UNKNOWN` | A requester that stopped waiting after its fourth attempt drops a late answer as an unknown `correlationId` (rule 8.3), and its order would then wait for an outcome that never comes |
+| Subscription check of a create | Check `subscriptionValidTo` at `payment.capturedAt`, as the owning Provider Portal accepts a quote that expired after the capture (section 7) | `capturedAt` is written by the requester, while the subscription belongs to the owning squad's provider. PM11 judges benefits when the booking is created, and the PMS plan (section 8) refuses bookings from the end of the subscription. The customer who paid just before the end is refunded (section 3) |
 | Customer data | Send the customer ID of the requesting squad | Data minimisation: Booking Relay matches a cancellation by the requesting squad and `orderId` (section 3) |
 
 ## 🔗 Liên kết kiến thức
