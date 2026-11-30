@@ -35,7 +35,7 @@ The full PMS answers of the lecturer (threads 3, 5 and 6) are in [[assignment-re
 | Squad 9 | Team 17, Provider Portal | Proposed PM1 to PM13 | 2026-11-25 |
 | Squad 9 | Team 18, Customer Portal | Accepted PM1 to PM13, with three conditions in sections 4, 5 and 7 | 2026-11-25 |
 | Squad 9 | Team 17, Provider Portal | Confirmed Team 18's three conditions in its review of this plan, quoted on PR #3 of this repository | 2026-11-29 |
-| Squad 10 | Teams 19 and 20 | This plan is not reviewed yet. The search part of the PMS contract (PR #5) is under review: `ncpz` and `Vinhle1710` reviewed it, and Group 20 (`Quang6574`) agreed to its open points 1, 2, 4 and 5 as an initial answer. The booking part (PR #6) waits for Squad 10's review, asked for by 23:59 on 30/11 | 2026-11-29 |
+| Squad 10 | Teams 19 and 20 | This plan is not reviewed yet. The search part of the PMS contract is merged in this repository as a proposal on 30/11 (draft 0.1 in PR #5, draft 0.2 in PR #7). `ncpz` and `Vinhle1710` reviewed it, Group 20 (`Quang6574`) agreed to its open points 1, 2, 4 and 5 as an initial answer, and Group 19 (`ncpz`) confirmed its open point 3 and the `ALL` rule of open point 6 on 30/11. Squad 10 has not signed off the whole part. The booking part (PR #6) is under Squad 10's review: on 30/11 Group 19 (`ncpz`) accepted its refund wording for M1 at f52baf3, and full sign-off is still open | 2026-11-30 |
 
 PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Team 18's Decisions Log. A point becomes **Agreed** only when Squad 10 confirms it ([[AGENTS|Project Rules]], section 3).
 
