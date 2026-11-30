@@ -695,8 +695,8 @@ Example of an error response: the last room went while the customer paid. The re
 - [[technical-documents/pms-contract/01-search-operations|PMS contract, part 1: search operations]]
 - [[design-rationales/01-pms-plan|PMS Plan, sections 3, 5 and 7]]
 - [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]]
-- [Squad 9 API contract 1.0.0, booking and payment (PP-API-06 to PP-API-11)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/feature/contract-1.0.0/pp-provided/02-booking-payment.md)
-- [Squad 9 API contract 1.0.0, booking outcomes (CP-API-04)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/feature/contract-1.0.0/cp-provided/02-booking-outcomes.md)
-- [Squad 9 API contract 1.0.0, PMS responsibilities](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/feature/contract-1.0.0/pp-provided/04-cross-ecosystem-pms.md)
+- [Squad 9 API contract 1.0.0 at commit 7fe521c, booking and payment (PP-API-06 to PP-API-11)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/pp-provided/02-booking-payment.md)
+- [Squad 9 API contract 1.0.0 at commit 7fe521c, booking outcomes (CP-API-04)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/cp-provided/02-booking-outcomes.md)
+- [Squad 9 API contract 1.0.0 at commit 7fe521c, PMS responsibilities](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/pp-provided/04-cross-ecosystem-pms.md)
 - [Team 18 Decisions Log, K63, K67 and K81 to K85](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/design-rationales/01-decisions-log.md)
 - [Team 18 order-service data model (T02)](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/technical-documents/sdd/09-order-service-data-model.md)
