@@ -13,7 +13,7 @@ aliases: [PMS Contract, PMS API Contract]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
-| 01 | [[technical-documents/pms-contract/01-search-operations\|Search operations]] | Phần tìm phòng (draft 0.1, T65, Team 18): danh sách city của squad kia, tìm provider, chi tiết provider, danh sách phòng và chi tiết phòng qua module Listing Search; tìm không theo ngày (K70). Squad 9 đề xuất, chờ Squad 10 xác nhận |
+| 01 | [[technical-documents/pms-contract/01-search-operations\|Search operations]] | Phần tìm phòng (draft 0.2, T65, Team 18): danh sách city của squad kia, tìm provider, chi tiết provider, danh sách phòng và chi tiết phòng qua module Listing Search; tìm không theo ngày (K70). Squad 9 đề xuất, chờ Squad 10 xác nhận |
 
 ## 🔗 Liên kết kiến thức
 - [[design-rationales/01-pms-plan|PMS Plan]]
