@@ -20,7 +20,7 @@ created: 2026-11-28
 | Requesters | The Customer Portal of each squad. In Squad 9 this is Search Service |
 | Responder | The PMS, module Listing Search, on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 has not reviewed it yet |
+| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Not yet agreed: Group 19 has not answered |
 | Other parts | Booking (T66, Team 18), ratings, and the Provider Portal part with Listing Publication. They use the envelope and the rules of section 3 |
 
 | Source | Text |
@@ -59,9 +59,21 @@ The booking part continues the numbering from PMS-API-06.
 
 Example: a Squad 9 customer searches Tokyo for 24 to 27 December 2026 and sees "Sakura Hotel: 10 Double rooms, from 120 USD a night". The request carried only `cityCode` and the filters. If 9 of the 10 rooms are booked for those nights, the quote for 2 rooms fails with `NOT_ENOUGH_ROOMS`, and the customer has paid nothing.
 
-**Caching (Team 18 K70).** An answer does not depend on the stay, so customers who search the same criteria for different stays can share one cached answer. Squad 9's Search Service keys provider pages and room pages by `listingHash`: the SHA-256 of the normalised criteria without `checkIn`, `checkOut` and `rooms` (`cityCode`, `q` trimmed and in lower case, sorted `roomTypes`, `providerCategories` and `amenities`, `matchMode`, `limit`). It keeps pages, provider details and room details for 60 seconds, and the city list for 24 hours. A room that its provider withdraws therefore leaves Squad 9's pages within 60 seconds. A room whose subscription ends leaves within about two minutes, because the PMS job that withdraws those rooms runs every minute (PM10). Quotes and bookings are never cached. Squad 10 chooses its own cache, within the same rule: an answer may be shared across stays.
+**Caching (Team 18 K70).** An answer does not depend on the stay, so customers who search the same criteria for different stays can share one cached answer. Squad 9's Search Service keys a provider page by `listingHash` and the page's `cursor`, and a room page by `providerId`, `listingHash` and `cursor`: `search:pms:providers:{listingHash}:{cursor}` and `search:pms:rooms:{providerId}:{listingHash}:{cursor}` in Team 18's T25, section 2, where `cursor` is `first` for the first page. `listingHash` is the SHA-256 of the normalised criteria without `checkIn`, `checkOut` and `rooms` (`cityCode`, `q` trimmed and in lower case, sorted `roomTypes`, `providerCategories` and `amenities`, `matchMode`, `limit`). It keeps pages, provider details and room details for 60 seconds, and the city list for 24 hours. A room that its provider withdraws, or whose subscription ends, therefore leaves Squad 9's pages within 60 seconds: the PMS stops answering it at once (next paragraph), and a page cached just before may still show it until the page expires. Quotes and bookings are never cached, so in that time the room can be seen but not quoted or paid for. Squad 10 chooses its own cache, within the same rule: an answer may be shared across stays.
 
-**Squad and country of each result.** Every provider, room and city in an answer carries `squadCode`, the squad that owns it. This is the only field added to Squad 9's types. The country is already in the types: `branches[].city.countryCode` for a provider, `branch.city.countryCode` for a room. The booking part identifies a room of the other squad by its `roomId` together with this `squadCode`.
+**Subscription end (PM10).** A listing is shared only while its provider's PMS subscription is active. `subscriptionValidTo` (section 10) is the last day of the subscription, a date read in the time zone of the listing's branch (`branch.city.timeZone`), as Squad 9's contract reads every date (conventions, section 4: "ISO-8601 local date `YYYY-MM-DD`, in the time zone of the branch or event city"). The subscription covers that whole day and ends at 00:00 on the next day in that time zone. Listing Search compares this end with the time it reads each request, and leaves out a listing whose subscription has ended, even when the PMS job that withdraws such listings every minute has not run yet. PMS-API-02 then no longer returns the provider, and PMS-API-03 to PMS-API-05 answer `PROVIDER_NOT_FOUND` or `ROOM_NOT_FOUND`, as for a withdrawn listing. Booking Relay checks the quote and the booking the same way (part 2, PMS-API-06 and PMS-API-07), so nobody can quote or pay for the room once the subscription has ended.
+
+Example from Squad 10's review: Sakura Hotel in Tokyo has `subscriptionValidTo` `2026-12-20`. Its subscription ends at 00:00 on 21 December in Tokyo, which is 15:00:00 UTC on 20 December. Squad 9's Search Service cached the Tokyo results page at 14:59:40 UTC and the page of the Standard Double Room at 14:59:50 UTC.
+
+| Time (UTC, 20 December) | The customer | What happens |
+|---|---|---|
+| 15:00:01 | Searches Tokyo with the same criteria | The cached page still lists Sakura Hotel until 15:00:40. A search with other criteria reaches the PMS, which leaves Sakura Hotel out |
+| 15:00:01 | Opens the link of the room | The cached page shows the room until 15:00:50. Without a cached page, PMS-API-05 answers `ROOM_NOT_FOUND` |
+| 15:00:01 | Asks for a quote | Booking Relay answers `ROOM_NOT_FOUND` (part 2). The customer cannot pay |
+
+A requester tells a room that is no longer shared apart from a PMS that cannot answer. `PROVIDER_NOT_FOUND` and `ROOM_NOT_FOUND` are not retryable, and Squad 9 shows that the room is no longer available. `SEARCH_UNAVAILABLE` is retryable, and Squad 9 offers to search again.
+
+**Squad and country of each result.** Every provider, room and city in an answer carries `squadCode`, the squad that owns it. This is the only field added to Squad 9's types. The country is already in the types: `branches[].city.countryCode` for a provider, `branch.city.countryCode` for a room. The booking part identifies a room of the other squad by its `roomId` together with this `squadCode`. The IDs are those that the owning Provider Portal gave, never IDs made by the PMS, so the same `providerId` and `roomId` lead from a search result to the room details and to the quote of part 2, as Sakura Hotel's do in the examples of both parts. A link to a room of the other squad therefore needs only `squadCode`, `cityCode`, `providerId` and `roomId`: with them a requester calls PMS-API-05 without an earlier search.
 
 **Ratings.** `rating` is the latest summary that the PMS module Rating Sharing holds for the provider (PM8). Its values come from the Customer Portal of the provider's squad, and `asOf` is when that portal calculated them. If Rating Sharing holds no summary yet, `overallAverage` is null, `reviewCount` is 0 and `asOf` is the time of the answer.
 
@@ -87,7 +99,7 @@ Every message uses the envelope of section 8.2 of Squad 9's contract with these 
 | `attempt` | integer, requests only | 1 on the first send, increased by 1 on each resend |
 | `sentAt` | timestamp | ISO-8601 in UTC |
 | `status` | string, responses only | `OK` or `ERROR` |
-| `error` | object or null, responses only | When `status` is `ERROR`: `code`, `message`, `retryable` and optional `details`, as in section 6 of Squad 9's contract. The `correlationId` stands for its `requestId` |
+| `error` | object, only when `status` is `ERROR` | `code`, `message`, `retryable` and optional `details`, as in section 6 of Squad 9's contract. The `correlationId` stands for its `requestId`. An `OK` response has no `error` field, as in rule 8.2 |
 | `payload` | object or null | Defined with each operation; null on an error response |
 
 ### 4.2 Topics
@@ -110,8 +122,9 @@ Each topic exists on the broker of each squad (PMS plan section 5). The creator 
 - A requester follows rule 8.3 of Squad 9's contract, as the PMS plan does for every PMS request (PM5): it waits 10 seconds for an answer, resends after 2, 4 and 8 seconds with a new `messageId`, the same `correlationId` and `attempt` increased by 1, and gives up after the fourth attempt. It also resends on an `ERROR` whose `retryable` is true.
 - Rule 8.3 sets the longest a requester waits, not the shortest. A Customer Portal may stop earlier, for example to give an interactive search a shorter deadline, and then answers its own frontend with its own error. The PMS needs nothing for this: a search changes nothing, and a requester that has stopped waiting logs and drops a late answer as an unknown `correlationId` (rule 8.3). Squad 9's Search Service keeps all four attempts, because each search reads one source chosen by its city, so it has nothing else to show while it waits, and Listing Search normally answers the first attempt within 1 second.
 - Listing Search answers from the PMS database and waits for no Provider Portal, so it aims to answer within 1 second. The 3-second wait for a Provider Portal in PM5 applies to the booking part only.
-- A search changes nothing, so the PMS may answer a resend by searching again instead of storing its first answer.
+- A search changes nothing, so the PMS may answer a resend by searching again instead of storing its first answer. This is a deliberate exception to rule 8.3, under which the responder "sends the stored response again": the stored response is there so that "handling by `correlationId` stops an effect from happening twice", and a search has no effect.
 - A search has no dead-letter topic: after the fourth attempt nothing is left to reconcile, and the customer can search again. Squad 9's Search Service then answers its frontend with `503 SEARCH_UNAVAILABLE`.
+- An `OK` answer with empty `items` means that Listing Search ran the search and found no match. A requester never turns a timeout, a late answer or an error into an empty list, so the customer can tell "no room matches" from "search again". Squad 9 answers `503 SEARCH_UNAVAILABLE` in those cases, as in the previous bullet.
 
 ### 4.4 Quota of the PMS user (BE-U04)
 
@@ -208,7 +221,6 @@ Example (request from Squad 9; Squad 10's city codes are examples until Squad 10
   "squadCode": "SQUAD-9",
   "sentAt": "2026-11-28T10:00:00Z",
   "status": "OK",
-  "error": null,
   "payload": {
     "items": [
       { "cityCode": "JP-TYO", "name": "Tokyo", "countryCode": "JP", "timeZone": "Asia/Tokyo", "squadCode": "SQUAD-10" },
@@ -228,19 +240,29 @@ Errors: `SEARCH_UNAVAILABLE` (section 11).
 |---|---|---|---|
 | `cityCode` | string | yes | A city from PMS-API-01 |
 | `q` | string | no | 1 to 100 characters, trimmed; case-insensitive |
-| `roomTypes` | RoomType[] | no | Values inside one filter are alternatives |
-| `providerCategories` | ProviderCategory[] | no | |
-| `amenities` | Amenity[] | no | |
+| `roomTypes` | RoomType[] | no | A listing qualifies with any of the values |
+| `providerCategories` | ProviderCategory[] | no | The provider has any of the values |
+| `amenities` | Amenity[] | no | A listing qualifies only with every value |
 | `matchMode` | `ALL` or `ANY` | no | Default `ALL` |
 | `limit` | integer | no | 1 to 50, default 20 |
 | `cursor` | string | no | Opaque, from the previous page |
 | `checkIn`, `checkOut`, `rooms` | | not sent | Ignored by the PMS (section 3) |
 
 **Matching**, as PP-API-02 with the copy instead of live rooms:
-- A result is a provider of another squad with at least one shared listing in a branch in `cityCode`. A listing is shared from its publication until it is withdrawn or its provider's PMS subscription ends (PM10).
-- `ALL` (CP-SEARCH-S01, CP-SEARCH-S02): `q` is a case-insensitive substring of the provider name, so `sa` matches "Sakura Hotel". A result matches `q` and every given filter.
+- A result is a provider of another squad with at least one shared listing in a branch in `cityCode`. A listing is shared from its publication until it is withdrawn or its provider's PMS subscription ends (PM10, section 3).
+- `ALL` (CP-SEARCH-S01 to CP-SEARCH-S03): a provider matches when `q` is a case-insensitive substring of its name (`sa` matches "Sakura Hotel"), its category is one of `providerCategories`, and at least one of its shared listings in `cityCode` qualifies. A listing qualifies when its `roomType` is one of `roomTypes` and it has every value of `amenities`. A filter that is not sent restricts nothing. Type and amenities are checked on the same listing, so two listings never add up to a match, and the result fields `branches`, `roomTypes`, `amenities`, `availableQuantity` and `lowestPricePerNight` cover the qualifying listings only. Squad 9 proposes the same rule for PP-API-02 in its contract 1.0.0, so that a customer gets the same matches in the cities of both squads.
 - `ANY` (CP-SEARCH-M01): `q` is tokenised and searched with full-text search over provider name, provider category, room names, room types and amenities. Terms and filter values are combined with OR. Results are ordered by the number of matched terms and filters, then by `rating.overallAverage`, then by name. The synonyms of PP-API-02 apply: "single bed" and "twin bed" mean `SINGLE_TWIN_BED`, "double bed" means `DOUBLE_BED`, "bunk bed" means `BUNK_BED`, "wifi" means `FREE_WIFI`, and "hostel" and "motel" mean `MOTEL_HOSTEL`.
 - Lazy loading (CP-SEARCH-M02): keyset pagination, as section 3.
+
+Example of `ALL` in Tokyo with `roomTypes` `SINGLE_TWIN_BED` and `DOUBLE_BED`, and `amenities` `FREE_WIFI` and `KITCHEN`:
+
+| Shared listings of a provider in Tokyo | Matches | Why |
+|---|---|---|
+| A Double room with `FREE_WIFI` only | No | No listing has `KITCHEN` |
+| A Double room with `FREE_WIFI` and `KITCHEN` | Yes | One listing has an asked type and both amenities |
+| A Double room with `FREE_WIFI`, and a Twin room with `KITCHEN` | No | Neither listing has both amenities, and two listings never add up |
+
+In the same way, `roomTypes` `DOUBLE_BED` with `amenities` `FREE_WIFI` does not match a provider whose Double room has no `FREE_WIFI` and whose Twin room has it. Sakura Hotel matches that search through its Standard Double Room (section 9).
 
 **Response** `ProviderSearchResponse`
 
@@ -299,7 +321,6 @@ Example: a Squad 9 customer searches Double rooms in Tokyo for 24 to 27 December
   "squadCode": "SQUAD-9",
   "sentAt": "2026-11-28T10:15:00Z",
   "status": "OK",
-  "error": null,
   "payload": {
     "items": [
       {
@@ -397,7 +418,7 @@ Example payloads (the envelope is as in section 7)
 }
 ```
 
-Errors: `PROVIDER_NOT_FOUND`, `UNKNOWN_CITY`, `SEARCH_UNAVAILABLE` (section 11).
+Errors: `PROVIDER_NOT_FOUND`, `CITY_REQUIRED`, `UNKNOWN_CITY`, `SEARCH_UNAVAILABLE` (section 11).
 
 ## 9. PMS-API-04 and PMS-API-05 Room listings and room details
 
@@ -547,11 +568,11 @@ Example of PMS-API-05, payloads only
 }
 ```
 
-Errors: `PROVIDER_NOT_FOUND`, `ROOM_NOT_FOUND`, `UNKNOWN_CITY`, `INVALID_FILTER`, `INVALID_CURSOR`, `SEARCH_UNAVAILABLE` (section 11).
+Errors: `PROVIDER_NOT_FOUND`, `ROOM_NOT_FOUND`, `CITY_REQUIRED`, `UNKNOWN_CITY`, `INVALID_FILTER`, `INVALID_CURSOR`, `SEARCH_UNAVAILABLE` (section 11).
 
 ## 10. Data that Listing Search needs in the PMS copy
 
-Listing Search answers only from the copy that the module Listing Publication keeps (PM3). PM6 lists the static data of a shared listing: room ID, name, type, description, city, address, public image URLs, amenities, base price in USD, total number of rooms, `squadCode` and `listingVersion`. The answers of this part need more than that list, so the publish message of the Provider Portal part must also carry the fields marked "Not in PM6".
+Listing Search answers only from the copy that the module Listing Publication keeps (PM3). PM6 lists the static data of a shared listing: room ID, name, type, description, city, address, public image URLs, amenities, base price in USD, total number of rooms, `squadCode` and `listingVersion`. The answers and the rules of this part need more than that list, so the publish message of the Provider Portal part must also carry the fields marked "Not in PM6".
 
 | Data in a search answer | In PM6 |
 |---|---|
@@ -563,8 +584,9 @@ Listing Search answers only from the copy that the module Listing Publication ke
 | `providerId`, provider `name`, `category` and `logoUrl` | Not in PM6 |
 | Provider `description` and `publicContact` (PMS-API-03) | Not in PM6 |
 | `rating` | From Rating Sharing, not from the listing (PM8) |
+| `subscriptionValidTo`: the last day of the provider's PMS subscription, an ISO-8601 date such as `2026-12-20`, read in the branch's time zone. It is never in an answer; Listing Search filters on it (section 3) | Not in PM6 |
 
-All the missing fields are public data that each Provider Portal already sends to its own Customer Portal in search answers (PP-API-02 to PP-API-05), so publishing them adds no private data to the PMS.
+A Provider Portal sends the last day of the subscription as it stores it, so it converts nothing; Squad 10's Provider Portal stores this date (its answer of 29 November on PR #5). When the subscription is renewed, the listing is sent again with the new date (the Provider Portals part). All the other missing fields are public data that each Provider Portal already sends to its own Customer Portal in search answers (PP-API-02 to PP-API-05), so publishing them adds no private data to the PMS. `subscriptionValidTo` stays inside the PMS.
 
 ## 11. Errors
 
@@ -576,8 +598,8 @@ Every error is a response with `status` `ERROR`, the `error` object of section 4
 | `UNKNOWN_CITY` | false | `cityCode` is not in the PMS-API-01 list for the requesting squad, for example one of its own cities | PMS-API-02 to PMS-API-05 |
 | `INVALID_FILTER` | false | An enumeration value is unknown, `q` is longer than 100 characters, or `limit` is out of range | PMS-API-02, PMS-API-04 |
 | `INVALID_CURSOR` | false | `cursor` was not issued by the PMS or was issued for different criteria | PMS-API-02, PMS-API-04 |
-| `PROVIDER_NOT_FOUND` | false | The provider is unknown, has no shared listing in `cityCode`, or belongs to the requesting squad | PMS-API-03, PMS-API-04, PMS-API-05 |
-| `ROOM_NOT_FOUND` | false | The room is unknown, withdrawn, or belongs to the requesting squad. A withdrawn room gets the same code as an unknown one | PMS-API-05 |
+| `PROVIDER_NOT_FOUND` | false | `providerId` is missing from a `pms.search.rooms.request` or is not a UUID, or the provider is unknown, has no shared listing in `cityCode` (for example because its subscription has ended), or belongs to the requesting squad | PMS-API-03, PMS-API-04, PMS-API-05 |
+| `ROOM_NOT_FOUND` | false | `roomId` is not a UUID, or the room is unknown, withdrawn, its provider's PMS subscription has ended (section 3), or it belongs to the requesting squad. A withdrawn room gets the same code as an unknown one | PMS-API-05 |
 | `SEARCH_UNAVAILABLE` | true | The PMS cannot read its database | All |
 
 Example of an error response
@@ -606,9 +628,12 @@ Example of an error response
 
 1. Squad 10 confirms or changes the topic names, keys and creators of section 4.2, the envelope values `source` `PMS` and `squadCode` `SQUAD-<number>`, and the operation IDs PMS-API-01 to PMS-API-05.
 2. Squad 10's Provider Portal team, which builds Listing Publication, adds the fields of section 10 to the publish message.
-3. Squad 10's Customer Portal reads `availableQuantity` and the prices as the listed quantity and the base price, never as availability for a stay (PMS plan section 10, point 5).
+3. Squad 10's Customer Portal reads `availableQuantity` and the prices as the listed quantity and the base price, never as availability for a stay (PMS plan section 10, point 5). First answer, `ncpz` on PR #5, 29 November 2026: "CP will show catalogue quantities and base prices as indicative, never as confirmed availability or the final price." The point stays open until Squad 10 confirms it.
 4. Squad 10 lists its city codes in the pattern `^[A-Z]{2}-[A-Z]{3}$`. The examples above use `JP-TYO` and `KR-SEL` from PM12.
 5. Squad 10 sets the quota of the PMS user on its own broker (section 4.4).
+6. Squad 10 confirms the `ALL` rule of section 7 (every selected amenity on one listing) and the subscription rule of section 3.
+
+On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer that stands unless Group 19 asks for a change. Points 3 and 6 and Group 19's answer are still open.
 
 ## 13. Alternatives considered
 
@@ -620,12 +645,17 @@ Example of an error response
 | Squad of a result | The `origin` object (`platform`, `squadCode`, `pmsListingId`) that Squad 9's contract leaves as a proposal for the listing schema | In a PMS answer `platform` would always be `PARTNER`, and the `roomId` of the owning Provider Portal already identifies the room, so `squadCode` alone is enough. The Provider Portal part decides the listing schema |
 | Waiting | Search Service waits at most 2 seconds and does not resend, as board task T65 proposed on 23 November | PM5 then applied rule 8.3 to every PMS request, and each search now reads one source chosen by its city, so there are no own-squad results to show while waiting for the PMS |
 | City list | Each squad publishes its full city list to the PMS | One more message type, and a city with no shared room would only give empty searches |
+| Amenities in `ALL` | A listing qualifies with any one of the selected amenities, as Squad 9's contract read before 29 November | One more selected amenity would show more providers, not fewer, and Squad 10 asked for every selected amenity on one listing in its review of 29 November |
+| Subscription end | Rely on the PMS job that withdraws listings every minute | A listing could be answered for up to a minute after its subscription ends, against PM10's check on every cross-platform operation |
+| Subscription end | Each result carries a `sharedUntil`, so that a requester drops it from its cache at that instant | A second added field and a filter step in every requester's cache, while the quote already refuses the room at once. A cached page of Squad 9 shows such a room for at most 60 seconds, as after a withdrawal |
+| Form of `subscriptionValidTo` | An instant in UTC that each Provider Portal works out from its end date, as this part read before 29 November | Squad 10's Provider Portal stores the end as a date, so every Provider Portal would need the same conversion rule. A date read in the branch's time zone is already how Squad 9's contract reads every date, for example `membership.validUntil` against "today in the branch time zone" (PP-API-06) |
+| Form of `subscriptionValidTo` | A date that ends at 00:00 UTC on the next day for every branch | A Tokyo room would stay shared until 09:00 on the next local day, and the rule would differ from every other date of the contracts |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/pms-contract/00-index|PMS Contract]]
 - [[design-rationales/01-pms-plan|PMS Plan, sections 3 to 5]]
 - [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]]
-- [Squad 9 API contract 1.0.0, search and catalogue (PP-API-01 to PP-API-05)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/feature/contract-1.0.0/pp-provided/01-search-catalogue.md)
-- [Squad 9 API contract 1.0.0, conventions (sections 4 to 6 and 8)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/feature/contract-1.0.0/00-conventions.md)
+- [Squad 9 API contract 1.0.0 at commit 7fe521c, search and catalogue (PP-API-01 to PP-API-05)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/pp-provided/01-search-catalogue.md)
+- [Squad 9 API contract 1.0.0 at commit 7fe521c, conventions (sections 4 to 6 and 8)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/00-conventions.md)
 - [Team 18 Decisions Log, K61, K62, K64 and K70](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/design-rationales/01-decisions-log.md)
 - [Team 18 search-service data model, Search Cache keys (T25)](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/technical-documents/sdd/07-search-service-data-model.md)
