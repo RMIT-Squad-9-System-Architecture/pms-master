@@ -471,7 +471,7 @@ The customer cancels a booking of the other squad's room, including one whose re
 
 | Field | Type | Rule |
 |---|---|---|
-| `result` | CancelResult | `CANCELLED`, or `OUTCOME_UNKNOWN` when the owning Provider Portal has not answered after 7 seconds. Booking Relay then reconciles the cancellation as it reconciles a create (section 7), and the final result comes as `BOOKING_CANCELLED` |
+| `result` | CancelResult | `CANCELLED`, or `OUTCOME_UNKNOWN` when Booking Relay has no definitive answer from the owning Provider Portal after 7 seconds: the owning Provider Portal has not answered, or it answered `BOOKING_IN_PROGRESS` because the create of that key is still running. `BOOKING_IN_PROGRESS` stays on the Provider Portal leg (section 11), and the requester gets the same `OUTCOME_UNKNOWN` in both cases. Booking Relay then reconciles the cancellation as it reconciles a create (section 7), and the final result comes as `BOOKING_CANCELLED` |
 | `orderId` | string (UUID) | From the request |
 | `pmsBookingId` | string | Section 3, identifiers |
 | `booking` | PmsBooking or null | The booking with `status` `CANCELLED` and `cancelledBy` `CUSTOMER`; null when `result` is `OUTCOME_UNKNOWN`, or when no booking was ever created |
