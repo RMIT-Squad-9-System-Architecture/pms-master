@@ -114,7 +114,7 @@ ___
 **Total Points: 30**
 
 ## 🔗 Liên kết kiến thức
-- [[assignment-requirements/ProviderPortalSRS_v1.0.pdf|Provider Portal SRS]]
-- [[assignment-requirements/CustomerPortalSRS_v1.0.pdf|Customer Portal SRS]]
-- [[assignment-requirements/CommonRequirements_v1.0.pdf|Common Requirements]]
+- [[assignment-requirements/ProviderPortalSRS_v1.2.pdf|Provider Portal SRS]]
+- [[assignment-requirements/CustomerPortalSRS_v1.2.pdf|Customer Portal SRS]]
+- [[assignment-requirements/CommonRequirements_v1.1.pdf|Common Requirements]]
 - [[technical-documents/00-index|Technical Documents]]

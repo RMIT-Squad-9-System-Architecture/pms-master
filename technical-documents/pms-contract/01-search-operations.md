@@ -4,7 +4,7 @@ aliases: [PMS Contract Search, PMS search operations, Listing Search contract]
 status: proposed
 created: 2026-11-28
 ---
-# PMS contract, part 1: search operations (draft 0.1)
+# PMS contract, part 1: search operations (draft 0.2)
 
 > [!abstract] Summary
 > The search part of the PMS contract between Squad 9 and Squad 10: the Kafka messages that a Customer Portal sends to the PMS module Listing Search to list the other squad's cities, search its providers and read their details, room listings and room details, and the answers it gets. The messages reuse the search types of Squad 9's API contract 1.0.0 (PP-API-01 to PP-API-05), so each Customer Portal can keep its request and response types, and every result names the squad that owns it. Listing Search answers from the PMS copy, which holds no availability, so a search carries no dates: `availableQuantity` is the listed number of rooms, prices are base prices, and a requester may cache answers without the stay (Team 18 K70). Team 18 wrote this part (T65). Every point is **Proposed by Squad 9** until Squad 10 confirms it.
@@ -20,7 +20,7 @@ created: 2026-11-28
 | Requesters | The Customer Portal of each squad. In Squad 9 this is Search Service |
 | Responder | The PMS, module Listing Search, on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Not yet agreed: Group 19 has not answered |
+| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Draft 0.1 was merged on 2026-11-30. Draft 0.2 records Group 19's answer of 30 November (`ncpz` on PR #5): it confirmed open point 3 and the `ALL` rule of open point 6, asked that the rating fields stay provisional (section 3, open point 7), and asked for an example in the other direction (section 9). Draft 0.2 also requires `https://` image and logo URLs (section 3, open point 8), which Group 20 accepted for image previews (`Quang6574` on PR #7); logos are still open. Not yet agreed: `ncpz` wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", and that Group 19 does not sign off those details or the whole PMS contract |
 | Other parts | Booking (T66, Team 18), ratings, and the Provider Portal part with Listing Publication. They use the envelope and the rules of section 3 |
 
 | Source | Text |
@@ -77,7 +77,11 @@ A requester tells a room that is no longer shared apart from a PMS that cannot a
 
 **Ratings.** `rating` is the latest summary that the PMS module Rating Sharing holds for the provider (PM8). Its values come from the Customer Portal of the provider's squad, and `asOf` is when that portal calculated them. If Rating Sharing holds no summary yet, `overallAverage` is null, `reviewCount` is 0 and `asOf` is the time of the answer.
 
+**The rating fields are provisional** until the Ratings part is reviewed (open point 7). With the rule above, a provider whose summary has not reached Rating Sharing looks the same as a provider whose Customer Portal counted zero reviews. Group 19 asked on 30 November to keep the two apart: "CP needs to distinguish 'no summary received' from a verified zero, so we don't show a false zero rating count." The Ratings part decides how an answer shows that no summary has arrived, and this paragraph changes with it.
+
 **Public data only (BE-M05).** Answers are built from the public listing data of section 10. No answer contains a provider's login email or phone, PayPal account or other private account data. No request contains customer data, because a guest may search without signing in.
+
+**Image and logo URLs.** Every URL in `imageUrls` and `logoUrl` is an absolute `https://` URL. A Customer Portal puts these URLs straight into its own pages, which are served over HTTPS, so the customer's browser loads each image from the owning squad's storage. The image does not pass through the PMS or through either squad's backend, and Squad 9 draws this on its frontend container diagram as "Loads room images [HTTPS]" from Search Components to Squad 10's Provider Portal ([Team 18 PR #164](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/pull/164), merged on 30 November 2026 as 4b728d0). Browsers block or rewrite an `http://` image on an HTTPS page, so such a URL would show as a broken image. The storage therefore answers any browser without a sign-in, and does not refuse an image because the page that shows it belongs to the other squad (open point 8).
 
 **Pagination.** As section 5 of Squad 9's contract: `limit` from 1 to 50, default 20, and an opaque `cursor`. The PMS uses keyset pagination, so the next page never reads earlier rows again. A cursor never encodes dates.
 
@@ -165,7 +169,7 @@ These types are copied from Squad 9's contract (`01-shared-types.md`) so that Sq
 | `address` | string | Street address |
 | `city` | CityRef | |
 
-`RatingSummary`
+`RatingSummary`, provisional until the Ratings part is reviewed (section 3, open point 7)
 
 | Field | Type | Rule |
 |---|---|---|
@@ -278,7 +282,7 @@ In the same way, `roomTypes` `DOUBLE_BED` with `amenities` `FREE_WIFI` does not 
 | `providerId` | string (UUID) | The ID given by the owning Provider Portal |
 | `name` | string | Provider name |
 | `category` | ProviderCategory | |
-| `logoUrl` | string (URL) or null | Public URL in the owning squad's storage. It does not expire |
+| `logoUrl` | string (URL) or null | Public `https://` URL in the owning squad's storage (section 3). It does not expire |
 | `branches` | BranchRef[] | Branches in `cityCode` that have matching listings |
 | `roomTypes` | RoomType[] | Room types of the matching listings |
 | `amenities` | Amenity[] | Amenities of the matching listings |
@@ -455,7 +459,7 @@ Called when the customer opens a provider of the other squad (PMS-API-04) or one
 | `availableQuantity` | integer | The listed number of rooms of this listing (section 3) |
 | `pricePerNight` | Money | Base price, before any discount |
 | `premiumDiscount` | DiscountPolicy or null | Always null (section 3) |
-| `imageUrls` | string (URL)[] | 1 to 10 public images in the owning squad's storage; the first is the cover. They do not expire |
+| `imageUrls` | string (URL)[] | 1 to 10 public `https://` images in the owning squad's storage (section 3); the first is the cover. They do not expire |
 | `squadCode` | string | **Added.** The squad that owns the room |
 
 `PmsRoomDetails` (PMS-API-05) has every field of `PmsRoomListing`, plus:
@@ -466,7 +470,7 @@ Called when the customer opens a provider of the other squad (PMS-API-04) or one
 | `provider.providerId` | string (UUID) | |
 | `provider.name` | string | |
 | `provider.category` | ProviderCategory | |
-| `provider.logoUrl` | string (URL) or null | |
+| `provider.logoUrl` | string (URL) or null | Public `https://` URL in the owning squad's storage (section 3) |
 
 Example of PMS-API-04, payloads only
 
@@ -568,6 +572,75 @@ Example of PMS-API-05, payloads only
 }
 ```
 
+**Example in the other direction.** Squad 10's Customer Portal opens a link to a room of Squad 9 without an earlier search, which Group 19 asked to see on 30 November. The room is the Deluxe Double Room of Sunrise Residence in Da Nang, from the examples of PP-API-03 to PP-API-05 in Squad 9's contract, and the PMS answers from its copy.
+
+- The envelope's `squadCode` is `SQUAD-10`, the squad that asks, in the request and in the response. The room's `squadCode` is `SQUAD-9`, the squad that owns it.
+- `providerId`, `branchId` and `roomId` are the IDs that Squad 9's Provider Portal gave, the same as in Squad 9's contract. Squad 10 keeps them in its link and sends them back unchanged.
+- `availableQuantity` 3 is the number of Deluxe Double rooms that the residence lists: PP-API-03 of Squad 9's contract counts 8 listed rooms, 3 Deluxe Double and 5 Twin. The PP-API-04 example also shows 3 for the stay of 24 to 27 December, because none of them is booked for those nights. The PMS answer would still show 3 if all of them were.
+- The price is the base price of 45.00 USD and `premiumDiscount` is null, although Squad 9's Provider Portal gives this room a Premium policy (section 3).
+
+```json
+{
+  "messageId": "8e3cd0b4-ef19-40e1-b584-df21230dc821",
+  "correlationId": "ea14be20-64ed-416b-b88f-2b625612649f",
+  "type": "RoomListingsRequest",
+  "version": 1,
+  "source": "CP",
+  "squadCode": "SQUAD-10",
+  "replyTo": "pms.search.rooms.response",
+  "attempt": 1,
+  "sentAt": "2026-11-30T03:00:00Z",
+  "payload": {
+    "providerId": "0b7f4c2e-5d1a-4e8b-9c3f-6a2d8e1b7f40",
+    "cityCode": "VN-DAD",
+    "roomId": "e6a2d9c4-1f7b-4e3a-8c5d-2b9f0a7e4c16"
+  }
+}
+```
+
+```json
+{
+  "messageId": "a516016a-36cc-4224-b69f-8c257b14c7cf",
+  "correlationId": "ea14be20-64ed-416b-b88f-2b625612649f",
+  "type": "RoomListingsResponse",
+  "version": 1,
+  "source": "PMS",
+  "squadCode": "SQUAD-10",
+  "sentAt": "2026-11-30T03:00:00Z",
+  "status": "OK",
+  "payload": {
+    "items": [
+      {
+        "roomId": "e6a2d9c4-1f7b-4e3a-8c5d-2b9f0a7e4c16",
+        "branch": {
+          "branchId": "b1d4f7a2-3c6e-4b9a-8d2f-5e1a7c3b9d06",
+          "name": "Sunrise Residence Riverside",
+          "address": "123 Lakeview Road",
+          "city": { "cityCode": "VN-DAD", "name": "Da Nang", "countryCode": "VN", "timeZone": "Asia/Ho_Chi_Minh" }
+        },
+        "name": "Deluxe Double Room",
+        "roomType": "DOUBLE_BED",
+        "amenities": ["FREE_WIFI", "AIR_CONDITIONING", "PRIVATE_BATHROOM"],
+        "maxGuests": 2,
+        "availableQuantity": 3,
+        "pricePerNight": { "currency": "USD", "value": "45.00" },
+        "premiumDiscount": null,
+        "imageUrls": ["https://pp.roomscanner.example/media/rooms/e6a2d9c4/1.webp"],
+        "squadCode": "SQUAD-9",
+        "description": "Double room facing the river, 28 m2, with a work desk and a rain shower.",
+        "provider": {
+          "providerId": "0b7f4c2e-5d1a-4e8b-9c3f-6a2d8e1b7f40",
+          "name": "Sunrise Residence",
+          "category": "HOTEL",
+          "logoUrl": "https://pp.roomscanner.example/media/providers/0b7f4c2e/logo.webp"
+        }
+      }
+    ],
+    "nextCursor": null
+  }
+}
+```
+
 Errors: `PROVIDER_NOT_FOUND`, `ROOM_NOT_FOUND`, `CITY_REQUIRED`, `UNKNOWN_CITY`, `INVALID_FILTER`, `INVALID_CURSOR`, `SEARCH_UNAVAILABLE` (section 11).
 
 ## 10. Data that Listing Search needs in the PMS copy
@@ -576,12 +649,12 @@ Listing Search answers only from the copy that the module Listing Publication ke
 
 | Data in a search answer | In PM6 |
 |---|---|
-| `roomId`, room `name`, `roomType`, room `description`, `amenities`, `imageUrls` | Yes |
+| `roomId`, room `name`, `roomType`, room `description`, `amenities`, `imageUrls` (`https://` only, section 3) | Yes |
 | `pricePerNight` (base price), `availableQuantity` (total number of rooms), `squadCode` | Yes |
 | `branch.address`, `branch.city` with `cityCode`, `name`, `countryCode` and `timeZone` (PM12) | Yes |
 | `maxGuests` | Not in PM6 |
 | `branchId` and the branch `name` | Not in PM6 |
-| `providerId`, provider `name`, `category` and `logoUrl` | Not in PM6 |
+| `providerId`, provider `name`, `category` and `logoUrl` (`https://` only, section 3) | Not in PM6 |
 | Provider `description` and `publicContact` (PMS-API-03) | Not in PM6 |
 | `rating` | From Rating Sharing, not from the listing (PM8) |
 | `subscriptionValidTo`: the last day of the provider's PMS subscription, an ISO-8601 date such as `2026-12-20`, read in the branch's time zone. It is never in an answer; Listing Search filters on it (section 3) | Not in PM6 |
@@ -628,12 +701,14 @@ Example of an error response
 
 1. Squad 10 confirms or changes the topic names, keys and creators of section 4.2, the envelope values `source` `PMS` and `squadCode` `SQUAD-<number>`, and the operation IDs PMS-API-01 to PMS-API-05.
 2. Squad 10's Provider Portal team, which builds Listing Publication, adds the fields of section 10 to the publish message.
-3. Squad 10's Customer Portal reads `availableQuantity` and the prices as the listed quantity and the base price, never as availability for a stay (PMS plan section 10, point 5). First answer, `ncpz` on PR #5, 29 November 2026: "CP will show catalogue quantities and base prices as indicative, never as confirmed availability or the final price." The point stays open until Squad 10 confirms it.
+3. Squad 10's Customer Portal reads `availableQuantity` and the prices as the listed quantity and the base price, never as availability for a stay (PMS plan section 10, point 5). First answer, `ncpz` on PR #5, 29 November 2026: "CP will show catalogue quantities and base prices as indicative, never as confirmed availability or the final price." **Confirmed by Group 19** (`ncpz` on PR #5, 30 November 2026): "we'll treat catalogue counts and base prices as indicative. The owning PP quote confirms availability and the final amount before CP charges."
 4. Squad 10 lists its city codes in the pattern `^[A-Z]{2}-[A-Z]{3}$`. The examples above use `JP-TYO` and `KR-SEL` from PM12.
 5. Squad 10 sets the quota of the PMS user on its own broker (section 4.4).
-6. Squad 10 confirms the `ALL` rule of section 7 (every selected amenity on one listing) and the subscription rule of section 3.
+6. Squad 10 confirms the `ALL` rule of section 7 (every selected amenity on one listing) and the subscription rule of section 3. **Group 19 confirmed the `ALL` rule** (`ncpz` on PR #5, 30 November 2026): "one listing must satisfy the selected room type and all requested amenities." The subscription rule is still open.
+7. The Ratings part decides how an answer shows that Rating Sharing holds no summary for a provider yet, so that a requester can tell it apart from a provider with zero reviews (Group 19, 30 November). Until then the rating fields are provisional (section 3).
+8. Squad 10's Provider Portal publishes only `https://` image and logo URLs, and its storage serves them to any browser without a sign-in, including on Squad 9's pages (section 3). Squad 9 added this point on 30 November, when it drew where its frontend loads the images of Squad 10's rooms. Group 19 then asked whether Group 20 "can publish stable HTTPS URLs that the other squad's browser can load without signing in or needing a short-lived link". **Answer for Group 20** (`Quang6574` on PR #7, 30 November 2026): "ok. this apply for images previews only." Squad 9 asks Group 20 whether "images previews" includes the provider logo (`logoUrl`). Until Group 20 answers, the rule for `logoUrl` stays open.
 
-On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer that stands unless Group 19 asks for a change. Points 3 and 6 and Group 19's answer are still open.
+On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer. On 30 November Group 19 confirmed point 3 and the `ALL` rule of point 6, and asked for point 7. Group 19 also wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", so points 1, 2, 4 and 5 stay open until they have done so. The subscription rule of point 6 and point 7 are open too. On 30 November Group 20 answered point 8 for image previews; the rule for logos stays open until it says whether logos count.
 
 ## 13. Alternatives considered
 
@@ -658,4 +733,5 @@ On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initia
 - [Squad 9 API contract 1.0.0 at commit 7fe521c, search and catalogue (PP-API-01 to PP-API-05)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/pp-provided/01-search-catalogue.md)
 - [Squad 9 API contract 1.0.0 at commit 7fe521c, conventions (sections 4 to 6 and 8)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/00-conventions.md)
 - [Team 18 Decisions Log, K61, K62, K64 and K70](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/design-rationales/01-decisions-log.md)
+- [Team 18 PR #164, Squad 10's Provider Portal on the frontend container diagram, merged as 4b728d0](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/pull/164)
 - [Team 18 search-service data model, Search Cache keys (T25)](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/technical-documents/sdd/07-search-service-data-model.md)

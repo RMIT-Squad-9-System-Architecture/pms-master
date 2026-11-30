@@ -41,14 +41,14 @@ ____
 ## **Assessment Details**
 A squad collaborates together to design the Architecture of a Travel Accommodation Booking Platform named **RoomScanner**.
 Each team in the Squad architects the data model and system design to solve their assigned problems. One team will work on the **Customer Portal** subsystem, the other develops the **Provider Portal** Subsystem. Both teams need to address the **common teamwork, architecture, deployment, integration, documentation, contribution, and presentation requirements.** The three requirements files can be found below.
-[ProviderPortalSRS_v1.0.pdf](https://rmit.instructure.com/courses/181252/files/57012605?wrap=1 "Link")
+[ProviderPortalSRS_v1.2.pdf](https://rmit.instructure.com/courses/181252/files/57580395?wrap=1 "Link")
 [](https://rmit.instructure.com/courses/181252/assignments/1300956#)
 
-[CustomerPortalSRS_v1.0.pdf](https://rmit.instructure.com/courses/181252/files/57012602?wrap=1 "Link")
+[CustomerPortalSRS_v1.2.pdf](https://rmit.instructure.com/courses/181252/files/57580397?wrap=1 "Link")
 
 [](https://rmit.instructure.com/courses/181252/assignments/1300956#)
 
-[CommonRequirements_v1.0.pdf](https://rmit.instructure.com/courses/181252/files/57013556?wrap=1 "Link")
+[CommonRequirements_v1.1..pdf](https://rmit.instructure.com/courses/181252/files/57580408?wrap=1 "Link")
 
 [](https://rmit.instructure.com/courses/181252/assignments/1300956#)
 
@@ -88,8 +88,8 @@ Please follow the following criteria strictly to get us full scores
 **Total Points: 15**
 
 ## 🔗 Liên kết kiến thức
-- [[assignment-requirements/ProviderPortalSRS_v1.0.pdf|Provider Portal SRS]]
-- [[assignment-requirements/CustomerPortalSRS_v1.0.pdf|Customer Portal SRS]]
-- [[assignment-requirements/CommonRequirements_v1.0.pdf|Common Requirements]]
+- [[assignment-requirements/ProviderPortalSRS_v1.2.pdf|Provider Portal SRS]]
+- [[assignment-requirements/CustomerPortalSRS_v1.2.pdf|Customer Portal SRS]]
+- [[assignment-requirements/CommonRequirements_v1.1.pdf|Common Requirements]]
 - [[technical-documents/c4/00-index|C4 Architecture]]
 - [[group-contract/00-index|Group Contract]]
