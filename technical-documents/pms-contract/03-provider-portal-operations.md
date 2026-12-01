@@ -19,7 +19,7 @@ created: 2026-12-01
 | Written by | Squad 9, Team 17 (Provider Portal). Team 17 builds Booking Relay; Squad 10's Provider Portal team builds Listing Publication; Squad 10's Customer Portal team builds Rating Sharing (PM3) |
 | Participants | The Provider Portal of each squad (in Squad 9, PMS Integration Service) and the PMS on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-12-01. It writes down, as contract text, the Provider Portal side that part 1 (section 10) and part 2 (sections 1, 7, 10 and open point 3 of section 12) already rely on. Squad 10 has not reviewed it yet |
+| Status | Proposed by Squad 9 on 2026-12-01. It writes down, as contract text, the Provider Portal side that part 1 (section 10) and part 2 (sections 1, 7, 10 and open point 3 of section 12) already rely on. Team 19 reviewed it on 2026-12-01 (`ncpz` on PR #11); this revision answers that review in sections 3, 4.2, 8, 9, 11, 13 and 14. Team 20 has not reviewed it yet |
 | Shared with parts 1 and 2 | The envelope (part 1, section 4.1), the shared types (part 1, section 5; part 2, section 5), the access rule (part 1, section 4.2) and, for bookings, the rules of part 2, sections 3, 4.3, 7 and 10 |
 
 | Source | Text |
@@ -56,7 +56,9 @@ The numbering continues from part 2 (PMS-API-09). Part 2's operations PMS-API-06
 
 **IDs.** `providerId`, `branchId`, `roomId`, `quoteId` and `bookingId` are the IDs of the owning Provider Portal, never IDs made by the PMS, so the same `roomId` leads from a search result (part 1) to the quote and the booking. `pmsListingId` and `pmsBookingId` are made by the PMS.
 
-**Subscription (PM10, PM11).** A room is shared only while its provider's PMS subscription is active. `subscriptionValidTo` is read in the time zone of the room's branch, as in part 1, section 3. The owning Provider Portal checks its own subscription for every new quote and create; cancellations, decisions and Booking Relay's resends in reconciliation are not checked, so bookings made before the end continue (section 11).
+**Subscription (PM10, PM11).** A room is shared only while its provider's PMS subscription is active. `subscriptionValidTo` is read in the time zone of the room's branch, as in part 1, section 3. Booking Relay checks it when it reads a new quote or create from a Customer Portal (part 2, section 3), and does not check it again on cancellations, decisions or its own resends. The owning Provider Portal tells two cases apart:
+- **A key it has already handled.** It returns the stored result, booking or refusal, without checking anything again. A booking made before the end therefore continues (section 12).
+- **A key it has never seen.** It checks the live subscription and that the room is still shared **before it holds any room**, every time, also when the create is a resend in reconciliation and also when the customer paid before the end. After the end it refuses with `SUBSCRIPTION_INACTIVE`, and the create ends with `FAILED`. A refusal is a definitive answer; an answer that does not arrive is not, and keeps the create in reconciliation without a refund (part 2, section 7).
 
 **One business key per operation.** The responder handles each `correlationId` once and sends the stored response again for a resend (rule 8.3 of Squad 9's contract). The business keys are `roomId` with `listingVersion` for listings, `pmsBookingId` for bookings and `outcomeId` for decisions.
 
@@ -94,7 +96,7 @@ The consumer creates each topic on its broker (rule 8.4 of Squad 9's contract). 
 | `pms.reservation.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `pmsBookingId` | `PartnerBookingOutcome` | PMS-API-15 |
 | `pms.rating.snapshot` | PMS, Rating Sharing | Owning Provider Portal | That Provider Portal | `providerId` | `PartnerRatingSnapshot` | PMS-API-16 |
 
-Create, cancel and outcome use `pmsBookingId` as key, so every message of one partner booking stays in order on one partition.
+Create, cancel and outcome use `pmsBookingId` as key. Create and cancel are on different topics, so nothing guarantees which of them arrives first. Neither side relies on an order: the owning Provider Portal keeps one record per `pmsBookingId`, and that stored state makes either order safe (sections 8 and 9).
 
 **Access.** The PMS user of part 1, section 4.2 may also write the request topics and read the response topics of PMS-API-12 to PMS-API-14 and `pms.rating.snapshot`, and create and read `pms.listing.*.request`, `pms.reservation.*.response` and `pms.reservation.outcome`. In Squad 9, PMS Integration Service (principal `pp-pms`) may write `pms.listing.*.request`, `pms.reservation.*.response` and `pms.reservation.outcome`, and create and read the other topics of this part. Squad 10 grants the same to its Provider Portal.
 
@@ -276,7 +278,7 @@ Booking Relay adds the Customer Portal's `orderId`, the owning `squadCode`, `pro
 **Rules of the owning Provider Portal (Team 18 K81 to K85, K91).**
 - It looks up `pmsBookingId` first. A resend with a known key never creates a second booking: it returns the stored result.
 - It creates nothing after `deadlineAt` plus 5 seconds. For a key it holds nothing for, it answers `BOOKING_NOT_FOUND` (`retryable` false).
-- It accepts the create only if the room is still shared and the subscription active, the quote is valid (below), and enough rooms are free when the booking arrives.
+- It accepts the create only if the room is still shared and the subscription active, checked live for every key it has not seen (section 3), the quote is valid (below), and enough rooms are free when the booking arrives.
 - A quote that expired is still accepted when `payment.capturedAt` is at or before the quote's `expiresAt`, because the customer paid in time.
 
 **Which `BOOKING_NOT_FOUND` is final (part 2, section 7, open point 3).** A `BOOKING_NOT_FOUND` on this leg ends the create only when the owning Provider Portal guarantees that no delayed or already-running create can still commit for that `pmsBookingId`. **This part names the reply that carries the guarantee:** the error's `details.keyClosed` is `true`.
@@ -381,7 +383,55 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 
 The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. Cancellation follows the rules of the squad that collected the payment (Team 17 PQ-13), and that squad refunds its own capture (PM13). A booking stays cancellable after the subscription ends (PM11).
 
-**Cancel by key (K84).** Booking Relay may send a cancellation at any time, also while the result of the create is unknown. The owning Provider Portal records that the key is cancelled even when it holds no booking yet, so a create with that key that arrives later books nothing. It then answers `BOOKING_NOT_FOUND`, and Booking Relay reports `CANCELLED` with `bookingId` null (Team 17 D18-5, part 2, section 8).
+**Cancel by key (K84).** Booking Relay may send a cancellation at any time, also while the result of the create is unknown, and before or after the create arrives (section 4.2).
+
+**Cancel before the create: the same flag as a create miss.** When the owning Provider Portal holds no booking for the key, it records that the key is cancelled, commits that record, and only then answers `BOOKING_NOT_FOUND` with `details.keyClosed` `true`. The flag means the cancellation is durably recorded for this `pmsBookingId` and no later or still-running create with that key can book. Only this reply lets Booking Relay report `CANCELLED` with `bookingId` null (Team 17 D18-5 and D18-20, part 2, section 8). Squad 9's Provider Portal always records the key first, so it always sends the flag.
+
+A bare `BOOKING_NOT_FOUND` (no flag, or `false`), no answer, or `BOOKING_IN_PROGRESS` keeps the cancellation pending: Booking Relay keeps sending it in reconciliation with the same `pmsBookingId`, the requester shows the cancellation as pending, and nobody starts a refund.
+
+Example: a Squad 10 customer books a Squad 9 room and cancels while the result is unknown, before the create has reached Squad 9's Provider Portal. Squad 9's Provider Portal records the key as cancelled and answers:
+
+```json
+{
+  "messageId": "2d7a9f4c-6e1b-4c8a-b3d5-8f0e2c6a9b14",
+  "correlationId": "4f1c8e6a-3b9d-4a2f-8c7e-6d0b3a9f2e51",
+  "type": "PartnerBooking",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-10",
+  "sentAt": "2026-11-30T10:20:01Z",
+  "status": "ERROR",
+  "error": {
+    "code": "BOOKING_NOT_FOUND",
+    "message": "No booking exists for this PMS booking reference. The cancellation is recorded and no booking can be made for it.",
+    "retryable": false,
+    "details": { "pmsBookingId": "0a9c3e7b-5d2f-4b8a-9e6c-2f1d8b4a7c63", "keyClosed": true }
+  },
+  "payload": null
+}
+```
+
+Booking Relay reports `CANCELLED` with `bookingId` null, and the requesting squad refunds. Example of a bare answer: a Squad 9 customer cancels a booking of a Squad 10 room in the same situation, and the owning Provider Portal records nothing. The cancellation stays pending:
+
+```json
+{
+  "messageId": "7c3e5a1f-9b2d-4e6c-a8f4-1d0b6e3c9a27",
+  "correlationId": "8b2e6d4a-1f7c-4e9b-a5d3-0c8f2b6e1a94",
+  "type": "PartnerBooking",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-9",
+  "sentAt": "2026-11-30T10:20:01Z",
+  "status": "ERROR",
+  "error": {
+    "code": "BOOKING_NOT_FOUND",
+    "message": "No booking exists for this PMS booking reference.",
+    "retryable": false,
+    "details": { "pmsBookingId": "3e7b1d9a-8c4f-4a2e-b6d1-9f5c0a8e2b74" }
+  },
+  "payload": null
+}
+```
 
 **Cancel while the create is still running (D18-1).** The owning Provider Portal answers `BOOKING_IN_PROGRESS` (`retryable` true) and changes nothing. Booking Relay sends the cancellation again, after 1 second and then in reconciliation, until the create has finished.
 
@@ -437,7 +487,10 @@ A review is about a provider as a whole; Room is one rating category. The summar
 | `reviewCount` | integer | |
 | `asOf` | timestamp | When the partner Customer Portal calculated the values |
 
-The rating fields follow part 1, open point 7, until the Ratings part is reviewed.
+**This section is provisional** until the Customer Portal rating contract (the Ratings part) is reviewed, as part 1, open point 7 says. Until then:
+- Rating Sharing sends a snapshot only after it has received a summary from the partner Customer Portal. `overallAverage` null with `reviewCount` 0 means that this summary arrived and counts zero reviews.
+- When no summary has arrived, or the partner Customer Portal cannot answer, Rating Sharing sends nothing. It never sends zero for an outage.
+- The owning Provider Portal that holds no snapshot for a provider and partner squad shows "no summary yet", never zero. It consumes the summary only, never the reviews behind it.
 
 ## 12. Subscription, renewal and settlement
 
@@ -462,7 +515,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | `NOT_ENOUGH_ROOMS` | false | Fewer free rooms than `quantity`, at the quote or when the booking arrives | PMS-API-12, PMS-API-13 |
 | `QUOTE_NOT_FOUND`, `QUOTE_EXPIRED`, `QUOTE_MISMATCH` | false | As part 2, section 11. `QUOTE_EXPIRED` only when `payment.capturedAt` is after `expiresAt` | PMS-API-13 |
 | `QUANTITY_EXCEEDS_GUESTS`, `PAYMENT_NOT_COMPLETED`, `PAYMENT_AMOUNT_MISMATCH` | false | As part 2, section 11 | PMS-API-13 |
-| `BOOKING_NOT_FOUND` | false | No booking for this `pmsBookingId`. On a create: final only with `details.keyClosed` `true` (section 8). On a cancel: the key is now recorded as cancelled (section 9) | PMS-API-13, PMS-API-14 |
+| `BOOKING_NOT_FOUND` | false | No booking for this `pmsBookingId`. Final only with `details.keyClosed` `true`: on a create the key is closed (section 8), on a cancel the cancellation is recorded and bars any later create (section 9). Without the flag the create or the cancellation stays pending | PMS-API-13, PMS-API-14 |
 | `BOOKING_IN_PROGRESS` | true | A cancellation arrives while the create of that key is still running | PMS-API-14 |
 | `BOOKING_ENDED` | false | The stay has ended in the branch's time zone | PMS-API-14 |
 | `BOOKING_UNAVAILABLE` | true | The owning Provider Portal has no result within its time budget. For a create or a cancel, Booking Relay treats it as no answer and reconciles; it never turns it into `FAILED` | PMS-API-12 to PMS-API-14 |
@@ -472,7 +525,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 ## 14. Open points for Squad 10
 
 1. Squad 10 confirms or changes the topic names, keys, creators and access of section 4.2, the operation IDs PMS-API-10 to PMS-API-16, and the type names of section 4.1 and section 5.
-2. Squad 10's Provider Portal says whether it will store a closed record for a key it answers `BOOKING_NOT_FOUND` to, and send `details.keyClosed` `true` (section 8). Until then its `BOOKING_NOT_FOUND` stays bare and Booking Relay keeps reconciling.
+2. Squad 10's Provider Portal says whether it will store a closed record for a key it answers `BOOKING_NOT_FOUND` to, and send `details.keyClosed` `true`, both for a create miss (section 8) and for a cancellation that arrives before the create (section 9). Until then its `BOOKING_NOT_FOUND` stays bare: Booking Relay keeps reconciling, and a cancellation of such a booking stays pending without a refund.
 3. Squad 10's Provider Portal team, which builds Listing Publication, confirms section 6: whole records with `listingVersion`, `pmsListingId` stable for the room, and the errors `INVALID_LISTING`, `STALE_LISTING_VERSION` and `SUBSCRIPTION_INACTIVE`. Squad 9 keeps a minimal Listing Publication in its mock if the module is not ready (PMS plan, fallback).
 4. Squad 10 confirms the decision message of section 10 and the rating summary of section 11, one per provider and partner squad.
 5. Squad 10 confirms the renewal of section 12: payment in the last 30 days, the next year starting the day after, the rooms published again with the new `subscriptionValidTo`.
