@@ -252,7 +252,7 @@ Booking Relay forwards a create of part 2 (PMS-API-07) with the fields of that c
 | `checkIn`, `checkOut` | date | yes | As in the quote |
 | `quantity` | integer | yes | As in the quote |
 | `requestingSquadCode` | string | yes | The squad whose customer books; equal to the envelope's `squadCode` |
-| `guest` | object | yes | `fullName`, `email`, `phone`, `countryCode` only (PM7) |
+| `guest` | object | yes | `fullName`, `email`, `phone`, `countryCode` only (PM7). It is the `customer` object of part 2, under the name this leg uses |
 | `adults`, `children` | integer | yes | `adults` at least 1; `quantity` at most `adults` + `children` |
 | `payment` | object | yes | `mode` `PARTNER_COLLECTED`, `status` `CAPTURED`, `collectedBySquadCode`, `amount` (`Money`, the quote `total`) and `capturedAt` (when the requesting squad's gateway confirmed the capture) |
 
@@ -381,7 +381,7 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 | `cancelledBy` | `CancelledBy` | yes | `CUSTOMER` for a request from the other squad's customer |
 | `reason` | string or null | no | At most 500 characters |
 
-The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. Cancellation follows the rules of the squad that collected the payment (Team 17 PQ-13), and that squad refunds its own capture (PM13). A booking stays cancellable after the subscription ends (PM11).
+The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. This normal answer, for a cancellation that finds a booking, needs no flag: `keyClosed` matters only on a `BOOKING_NOT_FOUND`. Cancellation follows the rules of the squad that collected the payment (Team 17 PQ-13), and that squad refunds its own capture (PM13). A booking stays cancellable after the subscription ends (PM11).
 
 **Cancel by key (K84).** Booking Relay may send a cancellation at any time, also while the result of the create is unknown, and before or after the create arrives (section 4.2).
 
@@ -411,7 +411,11 @@ Example: a Squad 10 customer books a Squad 9 room and cancels while the result i
 }
 ```
 
-Booking Relay reports `CANCELLED` with `bookingId` null, and the requesting squad refunds. Hypothetical example of a bare answer, to show the rule only. It does not describe Squad 10's Provider Portal: Team 20 has said that it records a cancellation that arrives before the create, but has not yet confirmed which reply it sends (section 14, open point 2). Here an owning Provider Portal answers without the flag, and the cancellation stays pending:
+Booking Relay reports `CANCELLED` with `bookingId` null, and the requesting squad refunds.
+
+**How the create ends after such a cancellation (part 2, section 7).** When the create of that key is still unresolved, Booking Relay now knows it can never commit, and ends it with one `CREATE_RESOLVED` with `FAILED` and `failureCode` `CANCELLED`, not `NOT_CREATED`. When the create was already resolved as `CREATED`, that result stays, and the cancellation is handled as a normal cancellation of that booking. The requesting squad refunds at most once per order, whatever the order in which the cancellation answer and the outcomes arrive.
+
+Hypothetical example of a bare answer, to show the rule only. It does not describe Squad 10's Provider Portal: Team 20 has said that it records a cancellation that arrives before the create, but has not yet confirmed which reply it sends (section 14, open point 2). Here an owning Provider Portal answers without the flag, and the cancellation stays pending:
 
 ```json
 {
