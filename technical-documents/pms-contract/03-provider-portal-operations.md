@@ -411,7 +411,7 @@ Example: a Squad 10 customer books a Squad 9 room and cancels while the result i
 }
 ```
 
-Booking Relay reports `CANCELLED` with `bookingId` null, and the requesting squad refunds. Example of a bare answer: a Squad 9 customer cancels a booking of a Squad 10 room in the same situation, and the owning Provider Portal records nothing. The cancellation stays pending:
+Booking Relay reports `CANCELLED` with `bookingId` null, and the requesting squad refunds. Hypothetical example of a bare answer, to show the rule only. It does not describe Squad 10's Provider Portal: Team 20 has said that it records a cancellation that arrives before the create, but has not yet confirmed which reply it sends (section 14, open point 2). Here an owning Provider Portal answers without the flag, and the cancellation stays pending:
 
 ```json
 {
