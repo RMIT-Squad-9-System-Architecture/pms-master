@@ -33,7 +33,7 @@ created: 2026-11-29
 | PMS plan, sections 3, 5, 7 and 8 | The booking carries only the guest's contact, guest counts and dates (PM7). Booking Relay waits 3 seconds for the owning Provider Portal and resends once after 1 second (PM5). The customer pays on their own portal, and the owning squad records `PARTNER_COLLECTED` (PM13). When a provider's subscription ends, "Booking Relay refuses quotes and bookings with `ROOM_NOT_FOUND`, even if the job that withdraws such rooms every minute has not run yet" (PM10) |
 | Team 18 K63, K67 | The squad that collects the payment refunds it when the owning squad rejects or cancels the booking. The quote holds no room: the customer pays first, and the owning Provider Portal checks the rooms when the booking arrives |
 | Team 18 K81 to K85 | The answer `OUTCOME_UNKNOWN`, no status lookup topic, when a booking has failed and who refunds, who cancels while the result is unknown, and the deadline of each attempt. Team 18's answers to Team 17's PQ-55, 28 November 2026 |
-| Team 18 K91 (CP PR #167) | On the Provider Portal leg, `deadlineAt` is `sentAt` plus 30 seconds, with 5 seconds of tolerance for clock skew. Booking Relay forwards an attempt only within 10 seconds of its `sentAt`, and every resend keeps the original `deadlineAt`. Replaces the deadline and tolerance of K85 |
+| Team 18 K91 | On the Provider Portal leg, `deadlineAt` is `sentAt` plus 30 seconds, with 5 seconds of tolerance for clock skew. Booking Relay forwards an attempt only within 10 seconds of its `sentAt`, and every resend keeps the original `deadlineAt`. Replaces the deadline and tolerance of K85 |
 | Team 17 D18-17 to D18-19 (PP PR #121) | `hai0w0` on PR #6, 30 November 2026: the two time limits of section 4.3, when Booking Relay stops resending a create (section 7), and the operator replay (section 10) |
 
 ## 2. Operations
@@ -732,7 +732,6 @@ Example of an error response: the last room went while the customer paid. The re
 - [Squad 9 API contract 1.0.0 at commit 7fe521c, booking and payment (PP-API-06 to PP-API-11)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/pp-provided/02-booking-payment.md)
 - [Squad 9 API contract 1.0.0 at commit 7fe521c, booking outcomes (CP-API-04)](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/cp-provided/02-booking-outcomes.md)
 - [Squad 9 API contract 1.0.0 at commit 7fe521c, PMS responsibilities](https://github.com/RMIT-Squad-9-System-Architecture/squad-9-room-scanner-api-contract/blob/7fe521c/pp-provided/04-cross-ecosystem-pms.md)
-- [Team 18 Decisions Log, K63, K67 and K81 to K85](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/design-rationales/01-decisions-log.md)
-- [Team 18 K91, owner deadline on the Provider Portal leg (CP PR #167)](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/pull/167)
+- [Team 18 Decisions Log, K63, K67, K81 to K85 and K91](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/design-rationales/01-decisions-log.md)
 - [Team 17 D18-17 to D18-19 (PP PR #121)](https://github.com/RMIT-Squad-9-System-Architecture/pps-provider-portal-master/pull/121)
 - [Team 18 order-service data model (T02)](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/blob/main/technical-documents/sdd/09-order-service-data-model.md)
