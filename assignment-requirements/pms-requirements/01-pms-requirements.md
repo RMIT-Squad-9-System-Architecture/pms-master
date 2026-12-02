@@ -127,9 +127,9 @@ Mỗi dòng dưới đây là một việc mà tài liệu giao cho các squad t
 
 Câu 1 cũ (PMS bắt buộc hay chỉ là yêu cầu nâng cao) đã có trả lời ngày 2026-11-23: cả bốn team phải đóng góp, và team nào thiếu tính năng thì không có điểm tính năng đó (mục 1.1).
 
-| # | Câu hỏi | Vì sao chưa rõ |
-|---|---|---|
-| 2 | Squad đối tác của Squad 9 là squad nào? | Câu trả lời ngày 2026-11-22 chỉ nói PMS làm chung giữa các squad, chưa nêu squad đối tác |
+Câu 2 cũ (squad đối tác của Squad 9 là squad nào) đã có trả lời ngày 2026-11-24, do lead Team 18 báo: squad đối tác là Squad 10, gồm Team 19 và Team 20. Squad 10 ở sub-region Đông Á và bán phòng ở Hàn Quốc và Nhật Bản, còn Squad 9 ở Đông Nam Á với Việt Nam và Thái Lan; cả hai thuộc region APAC.
+
+Squad 10 xác nhận hai nước Hàn Quốc và Nhật Bản qua tin nhắn riêng với lead Team 18 ngày 2026-11-29. Hiện không còn câu hỏi nào chưa có trả lời.
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/00-index|Assignment Requirements]]
