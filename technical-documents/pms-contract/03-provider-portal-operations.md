@@ -7,7 +7,7 @@ created: 2026-12-01
 # PMS contract, part 3: Provider Portal operations (draft 0.1)
 
 > [!abstract] Summary
-> The Provider Portal part of the PMS contract between Squad 9 and Squad 10: the Kafka messages between a Provider Portal and the PMS. A Provider Portal publishes and withdraws its shared rooms (module Listing Publication). Booking Relay forwards to the Provider Portal that owns the room the quotes, bookings and cancellations that part 2 receives from a Customer Portal, and the Provider Portal sends back the receptionist's decision. Rating Sharing sends each owning Provider Portal the rating summary that the other squad's customers gave its providers. The owning Provider Portal holds the rooms and records the booking as `PARTNER_COLLECTED`: the squad whose customer books collects and refunds the money. Team 17 wrote this part. Every point is **Proposed by Squad 9** until Squad 10 confirms it.
+> The Provider Portal part of the PMS contract between Squad 9 and Squad 10: the Kafka messages between a Provider Portal and the PMS. A Provider Portal publishes and withdraws its shared rooms (module Listing Publication). Booking Relay forwards to the Provider Portal that owns the room the quotes, bookings and cancellations that part 2 receives from a Customer Portal, and the Provider Portal sends back the receptionist's decision. Rating Sharing sends each owning Provider Portal the rating summary that the customers of other squads gave its providers. The owning Provider Portal holds the rooms and records the booking as `PARTNER_COLLECTED`: the squad whose customer books collects and refunds the money. Team 17 wrote this part. Every point is **Proposed by Squad 9** until Squad 10 confirms it. On 10 December 2026 Team 17 proposed adding Squad 4 ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]]); Squad 10 and Squad 4 have not reviewed that.
 
 **Điều hướng:** ⬆ [[technical-documents/pms-contract/00-index|PMS Contract]] · [[technical-documents/pms-contract/01-search-operations|Part 1, search]] · [[technical-documents/pms-contract/02-booking-operations|Part 2, booking]] · [[design-rationales/01-pms-plan|PMS Plan]] · [[AGENTS|Project Rules]]
 
@@ -17,7 +17,7 @@ created: 2026-12-01
 |---|---|
 | Part | Provider Portal operations: listings (module Listing Publication), the Provider Portal leg of a partner booking (module Booking Relay), partner rating summaries (module Rating Sharing) |
 | Written by | Squad 9, Team 17 (Provider Portal). Team 17 builds Booking Relay; Squad 10's Provider Portal team builds Listing Publication; Squad 10's Customer Portal team builds Rating Sharing (PM3) |
-| Participants | The Provider Portal of each squad (in Squad 9, PMS Integration Service) and the PMS on Machine 5 |
+| Participants | The Provider Portal of each participating squad: Squad 9, Squad 10 and, proposed, Squad 4 (in Squad 9, PMS Integration Service) and the PMS on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
 | Status | Proposed by Squad 9 on 2026-12-01. It writes down, as contract text, the Provider Portal side that part 1 (section 10) and part 2 (sections 1, 7, 10 and open point 3 of section 12) already rely on. Team 19 reviewed it on 2026-12-01 (`ncpz` on PR #11); this revision answers that review in sections 3, 4.2, 8, 9, 11, 13 and 14. Team 18 reviewed it on 2026-12-01 (`trandat1305`), and Team 20 answered on the same day with its M1 position (`Quang6574`); the revision of 2026-12-01 records both in sections 3, 8, 9, 12, 13 and 14, with the same words as part 2 at 9f02592 |
 | Shared with parts 1 and 2 | The envelope (part 1, section 4.1), the shared types (part 1, section 5; part 2, section 5), the access rule (part 1, section 4.2) and, for bookings, the rules of part 2, sections 3, 4.3, 7 and 10 |
@@ -42,7 +42,7 @@ created: 2026-12-01
 |---|---|---|---|---|---|
 | PMS-API-10 | Publish or update a shared room | `pms.listing.publish.request` and `.response` | Provider Portal → PMS | Listing Publication | PP-PMS-S02, BE-U09 |
 | PMS-API-11 | Withdraw a shared room | `pms.listing.withdraw.request` and `.response` | Provider Portal → PMS | Listing Publication | PP-PMS-S02 |
-| PMS-API-12 | Quote for a customer of the other squad | `pms.reservation.quote.request` and `.response` | PMS → owning Provider Portal | Booking Relay | BE-U09, INT-U01 |
+| PMS-API-12 | Quote for a customer of another squad | `pms.reservation.quote.request` and `.response` | PMS → owning Provider Portal | Booking Relay | BE-U09, INT-U01 |
 | PMS-API-13 | Create a partner booking | `pms.reservation.create.request` and `.response` | PMS → owning Provider Portal | Booking Relay | PP-BOOK-S02, BE-U09, INT-U03 |
 | PMS-API-14 | Cancel a partner booking | `pms.reservation.cancel.request` and `.response` | PMS → owning Provider Portal | Booking Relay | PP-BOOK-S02 |
 | PMS-API-15 | Receptionist decision, one-way | `pms.reservation.outcome` | Owning Provider Portal → PMS | Booking Relay | PP-BOOK-S02, PP-MONEY-S01 |
@@ -52,7 +52,7 @@ The numbering continues from part 2 (PMS-API-09). Part 2's operations PMS-API-06
 
 ## 3. Rules for every Provider Portal operation
 
-**Who talks to whom.** A Provider Portal connects only to its own squad's broker. The PMS is a client of the brokers of both squads (PM4), so a message never crosses from one squad's broker to the other's without passing through the PMS.
+**Who talks to whom.** A Provider Portal connects only to its own squad's broker. The PMS is a client of the brokers of every participating squad (PM4), so a message never crosses from one squad's broker to the other's without passing through the PMS.
 
 **Only public data reaches the PMS.** A Provider Portal publishes the public data that it already sends to its own Customer Portal in search answers (part 1, section 10). Never sent through the PMS: passwords, a provider's login email or phone, passports, birthdays, card data, PayPal accounts and Premium discounts (PM6, PM7).
 
@@ -74,7 +74,9 @@ Example of the race (part 2, section 3, last row of the Tokyo table): the Sakura
 
 **One business key per operation.** The responder handles each `correlationId` once and sends the stored response again for a resend (rule 8.3 of Squad 9's contract). The business keys are `roomId` with `listingVersion` for listings, `pmsBookingId` for bookings and `outcomeId` for decisions.
 
-**Both directions.** Every rule applies to both squads. When a Squad 10 customer books a Squad 9 room, Squad 9's Provider Portal is the owning Provider Portal; when a Squad 9 customer books a Squad 10 room, Squad 10's Provider Portal is.
+**Both directions.** Every rule applies to the Provider Portal of every participating squad. When a Squad 10 customer books a Squad 9 room, Squad 9's Provider Portal is the owning Provider Portal; when a Squad 9 customer books a Squad 10 room, Squad 10's Provider Portal is.
+
+**A squad without a Customer Portal in the PMS.** Squad 4 takes part with its Provider Portal only ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]], proposed). Its Provider Portal is always the owning side: it never receives a booking made by its own squad's customers through the PMS. The PMS creates on its broker only the topics of this part (`pms.listing.*`, `pms.reservation.*` and `pms.rating.snapshot`). It uses the envelope and the message types of this contract, whatever its own squad contract uses. It receives one rating snapshot for each of Squad 9 and Squad 10 whose customers reviewed a provider.
 
 ## 4. Messages and topics
 
@@ -390,7 +392,7 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 | Field | Type | Required | Rule |
 |---|---|---|---|
 | `pmsBookingId` | string | yes | |
-| `cancelledBy` | `CancelledBy` | yes | `CUSTOMER` for a request from the other squad's customer |
+| `cancelledBy` | `CancelledBy` | yes | `CUSTOMER` for a request from another squad's customer |
 | `reason` | string or null | no | At most 500 characters |
 
 The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. This normal answer, for a cancellation that finds a booking, needs no flag: `keyClosed` matters only on a `BOOKING_NOT_FOUND`. Cancellation follows the rules of the squad that collected the payment (Team 17 PQ-13), and that squad refunds its own capture (PM13). A booking stays cancellable after the subscription ends (PM11).
@@ -491,7 +493,7 @@ The owning squad's receptionist approves or cancels a partner booking. The ownin
 
 ## 11. PMS-API-16 Partner rating summary (one-way)
 
-The PMS sends the owning Provider Portal the summary of the ratings that the other squad's customers gave one of its providers. The owning Provider Portal shows it to the receptionist while the subscription is active (PP-PMS-S02).
+The PMS sends the owning Provider Portal the summary of the ratings that another squad's customers gave one of its providers. The owning Provider Portal shows it to the receptionist while the subscription is active (PP-PMS-S02).
 
 A review is about a provider as a whole; Room is one rating category. The summary is therefore **one per provider and partner squad** (Team 17 D18-2). Rating Sharing sends a new summary when the values change; the owning Provider Portal keeps only the latest one for each `providerId` and `partnerSquadCode`, by `asOf`.
 
@@ -545,6 +547,8 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 3. Squad 10's Provider Portal team, which builds Listing Publication, confirms section 6: whole records with `listingVersion`, `pmsListingId` stable for the room, and the errors `INVALID_LISTING`, `STALE_LISTING_VERSION` and `SUBSCRIPTION_INACTIVE`. Squad 9 keeps a minimal Listing Publication in its mock if the module is not ready (PMS plan, fallback).
 4. Squad 10 confirms the decision message of section 10 and the rating summary of section 11, one per provider and partner squad.
 5. Squad 10 confirms the renewal of section 12: payment in the last 30 days, the next year starting the day after, the rooms published again with the new `subscriptionValidTo`.
+
+The open points for Squad 4 are in [[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]].
 
 ## 15. Alternatives considered
 

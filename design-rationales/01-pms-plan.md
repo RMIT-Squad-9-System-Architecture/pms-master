@@ -7,7 +7,7 @@ created: 2026-11-25
 # PMS plan, Squad 9 and Squad 10 (draft 0.1)
 
 > [!abstract] Summary
-> Squad 9's proposal for the shared Property Management System (PMS): what the PMS stores, its operations and Kafka topics, which team of which squad builds which part, who hosts Machine 5, how a room of the other squad is paid for, and the mock used when a squad is late. Team 17 (Provider Portal) proposed it on 25 November 2026, Team 18 (Customer Portal) accepted it with three conditions in sections 4, 5 and 7, and Team 17 confirmed those conditions on 29 November 2026, so both teams of Squad 9 accept PM1 to PM13. Every point stays **Proposed by Squad 9** until Squad 10 (Teams 19 and 20) confirms it.
+> Squad 9's proposal for the shared Property Management System (PMS): what the PMS stores, its operations and Kafka topics, which team of which squad builds which part, who hosts Machine 5, how a room of the other squad is paid for, and the mock used when a squad is late. Team 17 (Provider Portal) proposed it on 25 November 2026, Team 18 (Customer Portal) accepted it with three conditions in sections 4, 5 and 7, and Team 17 confirmed those conditions on 29 November 2026, so both teams of Squad 9 accept PM1 to PM13. Every point stays **Proposed by Squad 9** until Squad 10 (Teams 19 and 20) confirms it. On 10 December 2026 Team 17 proposed PM14 to PM17, which add Squad 4 with its Provider Portal only (section 13); no other team has reviewed them. Sections 1 to 12 are written for Squad 9 and Squad 10, and section 13 says what changes for Squad 4.
 
 **Điều hướng:** ⬆ [[design-rationales/00-index|Design Rationales]] · [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]] · [[AGENTS|Project Rules]]
 
@@ -36,6 +36,9 @@ The full PMS answers of the lecturer (threads 3, 5 and 6) are in [[assignment-re
 | Squad 9 | Team 18, Customer Portal | Accepted PM1 to PM13, with three conditions in sections 4, 5 and 7 | 2026-11-25 |
 | Squad 9 | Team 17, Provider Portal | Confirmed Team 18's three conditions in its review of this plan, quoted on PR #3 of this repository | 2026-11-29 |
 | Squad 10 | Teams 19 and 20 | This plan is not reviewed yet. The search part of the PMS contract is merged in this repository as a proposal on 30/11 (draft 0.1 in PR #5, draft 0.2 in PR #7). `ncpz` and `Vinhle1710` reviewed it, Group 20 (`Quang6574`) agreed to its open points 1, 2, 4 and 5 as an initial answer, and Group 19 (`ncpz`) confirmed its open point 3 and the `ALL` rule of open point 6 on 30/11. Squad 10 has not signed off the whole part. The booking part (PR #6) is under Squad 10's review: on 30/11 Group 19 (`ncpz`) accepted its refund wording for M1 at f52baf3, and full sign-off is still open | 2026-11-30 |
+
+| Squad 9 | Team 17, Provider Portal | Proposes PM14 to PM17, which add Squad 4 (section 13). Team 18, Squad 10 and Squad 4 have not reviewed them | 2026-12-10 |
+| Squad 4 | Provider Portal | Answered Squad 9's questions about joining. The answers are not an agreement | 2026-12-10 |
 
 PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Team 18's Decisions Log. A point becomes **Agreed** only when Squad 10 confirms it ([[AGENTS|Project Rules]], section 3).
 
@@ -199,6 +202,75 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 | The lecturer may read PP-PMS-S02 more strictly than PM11 for bookings made before the subscription ended | Requirements | Ask the lecturer for a confirmation that quotes his answer of 25 November (thread 5), which already settles access to the rooms (PM10) |
 
 Each squad's broker carries only its own traffic, so a broker failure in one squad does not stop the other squad's use of the PMS. The PMS reuses the envelope and message types of the squad contracts, and each module has one owning team, which keeps the PMS maintainable by four teams.
+
+## 13. Squad 4 joins with its Provider Portal
+
+The lecturer allows Squad 4 to take part in the PMS with its Provider Portal only, so that customers of Squad 9 and Squad 10 can find and book Squad 4's rooms. Squad 9 reported this on 10 December 2026; the lecturer's exact words are not yet recorded in [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]]. PM14 to PM17 are **Proposed by Squad 9 (Team 17)**. A point becomes **Agreed** only when Squad 10 and Squad 4 confirm it.
+
+### PM14. Participants and roles
+
+| `squadCode` | Customer Portal in the PMS | Provider Portal in the PMS | Books rooms of other squads | Has rooms that other squads book |
+|---|---|---|---|---|
+| `SQUAD-9` | yes | yes | yes | yes |
+| `SQUAD-10` | yes | yes | yes | yes |
+| `SQUAD-4` | no | yes | no | yes |
+
+- "Another squad" in this plan and in the PMS contract means any participating squad other than the one that asks.
+- The PMS keeps one configuration per squad: `squadCode`, broker and roles.
+- For a squad without a Customer Portal in the PMS, the PMS neither creates nor reads `pms.search.*`, `pms.booking.*`, `pms.rating.summaries` or `pms.rating.reviews` on that squad's broker.
+- Squad 4 builds no PMS module. Section 4 does not change.
+- Squad 4 sells rooms in France and Germany. Its cities appear through PMS-API-01 from its shared listings, with no message change.
+
+### PM15. Ratings of a squad without a Customer Portal
+
+No Customer Portal of Squad 4 answers Rating Sharing. For a provider of such a squad, Rating Sharing combines the summaries that the Customer Portals of the other squads send about the reviews their own customers wrote (the same summaries that feed PMS-API-16):
+
+| `RatingSummary` field | Value |
+|---|---|
+| `reviewCount` | Sum of `reviewCount` over the summaries received |
+| `overallAverage` | Average of `overallAverage` weighted by `reviewCount`, one decimal; null when the sum is 0 |
+| `asOf` | Oldest `asOf` of the summaries combined; the time of the answer when none has arrived |
+
+- A provider of Squad 4 shows no rating until a customer of Squad 9 or Squad 10 has reviewed it. Ratings by Squad 4's own customers are not shown.
+- The review is stored by the Customer Portal of the customer who wrote it. This answers open point 6 of section 10 for providers of Squad 4 only.
+- The Ratings part writes the messages. It is not written yet.
+
+### PM16. Broker access
+
+The access rule of section 5 applies to Squad 4's broker without exception: SASL/SCRAM over TLS, a PMS user with ACLs on `pms.*` topics only, accepted only from Machine 5's address. Squad 4 tells Squad 9 the address, the port and the CA of its broker, and Squad 9 tells Squad 4 the address of Machine 5. Squad 4's broker runs today with SASL/PLAIN, without TLS or ACLs, so it has to change before the PMS connects. Until then Squad 9 demonstrates Squad 4's side with a mock (section 9).
+
+### PM17. Bookings of Squad 4's rooms
+
+The booking rules of the PMS contract do not change for Squad 4.
+
+| Point | Rule | What Squad 4 asked for instead |
+|---|---|---|
+| Payment | The squad of the customer collects, and Squad 4's Provider Portal records `PARTNER_COLLECTED` (PM13) | A payment link created by Squad 4's Provider Portal |
+| Expired quote | Accepted when `payment.capturedAt` is not after `expiresAt` | Judged at the time Squad 4's Provider Portal processes the booking |
+| Cancellation | The squad that collected the payment applies its own rules before it asks | Squad 4's own cancellation rules |
+| Guest data | The booking carries the fields of section 3 only; Squad 4 collects date of birth, nationality and address at check-in and keeps them optional | Those three fields in the booking |
+| `keyClosed` | Not required in v1.0. A bare `BOOKING_NOT_FOUND` leaves the result `OUTCOME_UNKNOWN`, as for Squad 10 in M1 (section 5) | A read-only lookup by `pmsBookingId` instead of `keyClosed` |
+
+Squad 4's Provider Portal creates nothing after `deadlineAt` plus the tolerance for clock skew, synchronises its clock over NTP and records a cancellation that arrives before the create. Without `keyClosed`, a customer can wait a long time for a refund when the result stays unknown.
+
+### Alternatives considered
+
+| Point | Rejected option | Why |
+|---|---|---|
+| Participants | Keep the plan for two squads and add an appendix for Squad 4 | The main text would still say "two squads" and drift from the appendix |
+| Ratings | `rating` null for providers of Squad 4 | `rating` is always present today, and Squad 4's rooms would never show a rating |
+| Ratings | Squad 4's Provider Portal forwards the summaries of its Customer Portal | Rejected in section 11: no individual reviews, and the sender does not own the data |
+| Ratings | Squad 4's Customer Portal answers `pms.rating.*` | Squad 4 takes part with its Provider Portal only |
+| Broker access | SASL/PLAIN without TLS, with an address allowlist and field encryption | The password travels unencrypted |
+| Broker access | Squad 4 connects to Squad 9's broker or to a broker on Machine 5 | Rejected in section 11 |
+| Payment | Payment link of Squad 4's Provider Portal | New PMS messages and a new payment flow in two Customer Portals; the Stripe link lives at least 30 minutes and the quote 15 |
+
+### Open points for Squad 4
+
+1. Squad 4 confirms or changes PM14 to PM17.
+2. Squad 4 enables TLS, SASL/SCRAM and ACLs on its broker and gives its address, port and CA (PM16).
+3. Squad 4's Provider Portal uses the envelope and the message types of the PMS contract, whatever its own squad contract uses.
+4. Squad 4 estimates its load, so that Machine 5 can be sized (not measured yet).
 
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]]
