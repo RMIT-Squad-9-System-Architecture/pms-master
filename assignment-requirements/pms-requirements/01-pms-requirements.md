@@ -5,7 +5,7 @@ aliases: [PMS Requirements, Yêu cầu PMS]
 # Yêu cầu chính thức về PMS và các câu trả lời đã nhận
 
 > [!abstract] Tóm tắt
-> Note này gom nguyên văn mọi đoạn trong tài liệu chính thức nói về Property Management System (PMS) dùng chung, cùng câu trả lời nhận ngày 2026-11-22 rằng PMS làm chung giữa squad với squad, không phải giữa team với team, và câu trả lời của thầy trên Project Discussion ngày 2026-11-23 (mục 1.1) và ngày 2026-11-25 (mục 1.2). Các đoạn trích giữ nguyên tiếng Anh của tài liệu gốc. Cuối note là danh sách những điểm tài liệu yêu cầu các squad tự thống nhất và những câu hỏi chưa có trả lời.
+> Note này gom nguyên văn mọi đoạn trong tài liệu chính thức nói về Property Management System (PMS) dùng chung, cùng câu trả lời nhận ngày 2026-11-22 rằng PMS làm chung giữa squad với squad, không phải giữa team với team, và câu trả lời của thầy trên Project Discussion ngày 2026-11-23 (mục 1.1) ngày 2026-11-25 (mục 1.2) và ngày 2026-12-08 (mục 1.3). Các đoạn trích giữ nguyên tiếng Anh của tài liệu gốc. Cuối note là danh sách những điểm tài liệu yêu cầu các squad tự thống nhất và những câu hỏi chưa có trả lời.
 
 **Điều hướng:** ⬆ [[assignment-requirements/pms-requirements/00-index|PMS Requirements]] · [[AGENTS|Project Rules]]
 
@@ -17,6 +17,7 @@ aliases: [PMS Requirements, Yêu cầu PMS]
 | 2026-11-23 | Câu hỏi chung của team PP và team CP trên Project Discussion (thread 3) | Mục 1.1: hai squad cùng xây; cả bốn team phải đóng góp và nối PMS; contract PMS riêng là bằng chứng ở M1; có mock khi squad đối tác trễ |
 | 2026-11-25 | Câu hỏi của team PP Squad 9 về PP-PMS-S02 trên Project Discussion (thread 5) | Mục 1.2: gói 200 USD mỗi năm do provider trả; hết gói thì phòng của provider không còn truy cập được trên các platform của PMS |
 | 2026-11-25 | Câu hỏi của một sinh viên Squad 2 trên Project Discussion (thread 6) | Mục 1.2: PMS là tính năng bắt buộc ở Ultimo |
+| 2026-12-08 | Câu hỏi về mức Ultimo và PMS trên Project Discussion (thread 18) | Mục 1.3: PMS phải làm với squad khác, mock không tính cho PMS; một team được không tham gia PMS; rating và review phải hiển thị cả trên nền tảng khác; luồng thanh toán cross-platform do nhóm đề xuất rồi bàn với thầy |
 
 Lead Team 18 chuyển lại câu trả lời này ngày 2026-11-22. Nguyên văn email trả lời chưa được lưu trong vault; khi có, dán vào mục này.
 
@@ -46,6 +47,19 @@ Nguyên văn các đoạn về PMS:
 | 6: một sinh viên Squad 2 hỏi, thầy trả lời lúc 22:33 | PMS là yêu cầu nâng cao nhưng có cả mức Simplex và Ultimo, vậy là tính năng thưởng hay thiếu thì bị trừ điểm | "PMS is a mandatory features for Ultimo, that's why it is an "advanced requirements", I think AI can help you build microservice, but a solid PMS, we will see ;)" |
 
 Cách hiểu sau ngày 2026-11-25: gói PMS của provider quyết định phòng của provider có được chia sẻ qua PMS hay không, còn gói của khách hàng không ảnh hưởng. Hết gói thì phòng không còn truy cập được trên mọi platform của PMS. Câu trả lời chưa nói tới booking đã tạo trước khi hết gói. PMS là tính năng bắt buộc khi làm Ultimo.
+
+### 1.3. Trả lời trên Project Discussion ngày 2026-12-08
+
+Thread 18. Nguyên văn các đoạn về PMS. Ngày lấy theo comment của Team 18 trên PR #12 của repository này; nội dung do Squad 9 chép từ Canvas ngày 2026-12-11.
+
+| Câu hỏi | Câu trả lời |
+|---|---|
+| PMS bằng mock có đủ cho Ultimo không, hay bắt buộc làm với squad khác | "No, the PMS must be done with another Squad. A PMS is a demonstration of cross-squad collaboration requiring each team to negotiate, collaborate, and design a shared property management system. Using a Mock System does not demonstrate the exceptional collaboration skills of your team. Mock system is a Simplex integration requirement applied to other Simplex to Ultimo features, not the PMS." |
+| Customer Portal có phải làm PMS không | "CP is required to show the Providers and Rooms from the PMS partner. Note that any team can decide to not work on the PMS, and that does not affect the other team or collaborated squad." "For example, if CP of Squad 1 does not join the PMS. Then PP of Squad 1 can still provide the list of rooms and process the booking requests from Squad 2. Squad 2 CP will be required to display the providers and accommodations from the PP of Squad 1." "If PP of Squad 1 does not join the PMS, then CP of Squad 1 is required to show display the providers and accommodations from the PP of Squad 2." |
+| Rating và review có phải chia sẻ qua nền tảng khác không | Thầy trích đoạn giới thiệu của hai SRS (mục 2.2) rồi viết: "This mean, to get the full grade, the ratings and reviews must be displayed to the customers of another platform as well." |
+| Ai thu tiền, giữ escrow và hoàn tiền cho booking cross-platform | "This is an Ultra HD requirement, so you should analyze the problem, propose a direction, and then we can discuss your solution. I will not give the hints at this point ;)" |
+
+Cách hiểu sau ngày 2026-12-08: câu về mock mới hơn câu ngày 2026-11-23 (mục 1.1), nên mock không còn được tính cho PMS. Một team được chọn không tham gia PMS mà không ảnh hưởng team khác; thread nói ví dụ với hai squad và không nêu tên Squad 4. Rating và review phải hiển thị trên nền tảng khác. Cách thanh toán (PM13) cần mang tới bàn với thầy.
 
 ## 2. Nguyên văn yêu cầu
 
@@ -119,7 +133,7 @@ Mỗi dòng dưới đây là một việc mà tài liệu giao cho các squad t
 | 4 | Những field khách hàng/đơn hàng mà Customer Portal được gửi cho PMS, và những dữ liệu cross-platform mà Customer Portal được nhận | Customer Portal SRS mục 3 | Chưa thống nhất |
 | 5 | Phạm vi quyền và dữ liệu mà provider có gói PMS còn hiệu lực được truy cập trên các platform đối tác | PP-PMS-S02 | Chưa thống nhất |
 | 6 | Topic, message và cách dùng Kafka khi các ecosystem giao tiếp qua PMS | BE-U09 | Chưa thống nhất |
-| 7 | Cách đưa rating và review của khách hàng sang các platform đối tác cùng với phòng được chia sẻ | Mục 1 của hai SRS | Chưa thống nhất |
+| 7 | Cách đưa rating và review của khách hàng sang các platform đối tác cùng với phòng được chia sẻ | Mục 1 của hai SRS | Chưa thống nhất. Thầy xác nhận 2026-12-08 là bắt buộc để đạt điểm tối đa (mục 1.3) |
 | 8 | Cách dùng chung Machine 5 cho PMS và database/cache của PMS | DEP-U05 | Chưa thống nhất |
 | 9 | Nơi lưu contract PMS giữa các squad | PP-PMS-S01 (Required evidence nhắc tới "two-squad contract") | Thầy trả lời 2026-11-23: mỗi squad giữ một bản trong repo của mình (mục 1.1). Còn chốt folder cụ thể |
 

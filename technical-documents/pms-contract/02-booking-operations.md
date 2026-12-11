@@ -7,7 +7,7 @@ created: 2026-11-29
 # PMS contract, part 2: booking operations (draft 0.1)
 
 > [!abstract] Summary
-> The booking part of the PMS contract between Squad 9 and Squad 10: the Kafka messages that a Customer Portal sends to the PMS module Booking Relay to quote, book and cancel a room of the other squad, the answers it gets, and the outcomes Booking Relay sends it later. The messages mirror the booking messages of Squad 9's API contract 1.0.0 (PP-API-06, PP-API-07, PP-API-08 and the outcome of PP-API-11), so a Customer Portal can run the same saga for its own rooms and for the other squad's rooms. The customer pays on their own portal, and the owning squad records the booking as `PARTNER_COLLECTED` with no escrow (PM13). Only four customer fields cross the PMS. A booking whose result is unknown is answered with `OUTCOME_UNKNOWN` and settled later by an outcome, never by a refund on a timeout (Team 18 K81 to K85). Team 18 wrote this part (T66). Every point is **Proposed by Squad 9** until Squad 10 confirms it.
+> The booking part of the PMS contract between Squad 9 and Squad 10: the Kafka messages that a Customer Portal sends to the PMS module Booking Relay to quote, book and cancel a room of another squad, the answers it gets, and the outcomes Booking Relay sends it later. The messages mirror the booking messages of Squad 9's API contract 1.0.0 (PP-API-06, PP-API-07, PP-API-08 and the outcome of PP-API-11), so a Customer Portal can run the same saga for its own rooms and for another squad's rooms. The customer pays on their own portal, and the owning squad records the booking as `PARTNER_COLLECTED` with no escrow (PM13). Only four customer fields cross the PMS. A booking whose result is unknown is answered with `OUTCOME_UNKNOWN` and settled later by an outcome, never by a refund on a timeout (Team 18 K81 to K85). Team 18 wrote this part (T66). Every point is **Proposed by Squad 9** until Squad 10 confirms it. On 10 December 2026 Squad 9 proposed adding Squad 4 as an owner of rooms only ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]]): the booking rules of this part apply to it unchanged, Team 18 reviewed that on PR #12; Squad 10 and Squad 4 have not.
 
 **Điều hướng:** ⬆ [[technical-documents/pms-contract/00-index|PMS Contract]] · [[technical-documents/pms-contract/01-search-operations|Part 1, search]] · [[design-rationales/01-pms-plan|PMS Plan]] · [[AGENTS|Project Rules]]
 
@@ -17,7 +17,7 @@ created: 2026-11-29
 |---|---|
 | Part | Booking, answered by the PMS module Booking Relay |
 | Written by | Squad 9, Team 18 (Customer Portal), board task T66. Booking Relay is built by Squad 9, Team 17 (PM3), which reviews this part for Squad 9 |
-| Requesters | The Customer Portal of each squad. In Squad 9 this is Order Service |
+| Requesters | The Customer Portal of each squad that has one in the PMS (Squad 9 and Squad 10). In Squad 9 this is Order Service |
 | Responder | The PMS, module Booking Relay, on Machine 5. Booking Relay forwards each request to the Provider Portal that owns the room and returns its answer |
 | Not in this part | The messages between Booking Relay and the owning Provider Portal (`pms.reservation.*`). They belong to the Provider Portals part (Team 17), which must carry the same fields and rules (section 12) |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
@@ -49,7 +49,7 @@ created: 2026-11-29
 
 | ID | Operation | Topics | Mirrors, in Squad 9's contract 1.0.0 | Requirements |
 |---|---|---|---|---|
-| PMS-API-06 | Price quote of a room of the other squad | `pms.booking.quote.request` and `.response` | PP-API-06 | CP-BOOK-S01, BE-U09 |
+| PMS-API-06 | Price quote of a room of another squad | `pms.booking.quote.request` and `.response` | PP-API-06 | CP-BOOK-S01, BE-U09 |
 | PMS-API-07 | Create a booking | `pms.booking.create.request` and `.response` | PP-API-07 | CP-BOOK-S01, CP-BOOK-S02, CP-MONEY-M01, CP-MONEY-U01 |
 | PMS-API-08 | Customer cancellation | `pms.booking.cancel.request` and `.response` | PP-API-08 | CP-MONEY-M03, CP-MONEY-U03 |
 | PMS-API-09 | Booking outcome, one-way | `pms.booking.outcome` | PP-API-11 (CP-API-04) | CP-MONEY-S01, CP-MONEY-M02, CP-MONEY-U02 |
@@ -57,7 +57,7 @@ created: 2026-11-29
 There is no status lookup operation (Team 18 K82). `pms.booking.outcome` keeps messages for at least 7 days. Booking Relay stores every outcome before it publishes it (section 10) and publishes it again with the same `outcomeId` on a replay request (operator procedure of section 10, Team 17 D18-19).
 
 The flow of one booking:
-1. The customer chooses a room of the other squad from a part 1 answer, with its `roomId` and `squadCode`. The requester asks for a quote (PMS-API-06). Booking Relay forwards it to the owning Provider Portal, which calculates the price.
+1. The customer chooses a room of another squad from a part 1 answer, with its `roomId` and `squadCode`. The requester asks for a quote (PMS-API-06). Booking Relay forwards it to the owning Provider Portal, which calculates the price.
 2. The requester takes the payment from the customer, into its own squad's platform account, before the quote expires (section 3, payment).
 3. The requester sends the booking (PMS-API-07) with `payment.mode` `PARTNER_COLLECTED`. The owning Provider Portal checks the rooms again and holds them as `PENDING_APPROVAL`, or rejects the booking.
 4. The owning squad's receptionist approves or cancels the booking. Booking Relay sends the decision to the requester as an outcome (PMS-API-09).
@@ -65,7 +65,7 @@ The flow of one booking:
 
 ## 3. Rules for every booking operation
 
-**Who asks whom.** A Customer Portal sends its request to its own squad's broker. Booking Relay reads it, finds the owning squad from the room in the PMS copy, forwards the request to that squad's Provider Portal on that squad's broker (Provider Portals part), and answers on the requester's broker. A requester never talks to the other squad's Provider Portal.
+**Who asks whom.** A Customer Portal sends its request to its own squad's broker. Booking Relay reads it, finds the owning squad from the room in the PMS copy, forwards the request to that squad's Provider Portal on that squad's broker (Provider Portals part), and answers on the requester's broker. A requester never talks to another squad's Provider Portal.
 
 **Rooms of the requesting squad are refused.** The envelope's `squadCode` names the squad that asks, and the payload's `squadCode` names the squad that owns the room, as in part 1. Booking Relay refuses a room whose owner is the requesting squad, or whose `squadCode` does not match the PMS copy, with `ROOM_NOT_FOUND`. A Customer Portal books its own squad's rooms through its own Provider Portal.
 
@@ -87,8 +87,8 @@ Example, the Sakura Hotel of part 1, section 3: `subscriptionValidTo` `2026-12-2
 | A create forwarded at 14:59:58 and answered `OUTCOME_UNKNOWN` | Keeps resending it to Squad 10's Provider Portal after 15:00:00 until it knows the result (section 7). If that Provider Portal accepted the key, it returns the stored result. If it did not, the key makes no first write after 15:00:00. A refusal of such a resend, such as `SUBSCRIPTION_INACTIVE` after 15:00:00, can race the commit of the attempt of 14:59:58, so it ends the create only with `keyClosed` `true` (section 7, a refusal to a resend; part 3, section 3). Until a definitive result arrives, the order stays pending without a refund |
 
 **Payment (PM13, Team 18 K63).**
-- The customer pays on their own portal, into the PayPal platform account of their own squad. The requester captures the payment before it sends the booking (K67), so a booking that arrives is already paid.
-- The booking carries `payment.mode` `PARTNER_COLLECTED`. This value exists only in the PMS contract, not in the `PaymentMode` of the squad contracts. The owning Provider Portal holds no escrow, calls no payment API and never receives the payment reference, the gateway or a PayPal account.
+- The customer pays on their own portal, into the platform account of their own squad. The requesting Customer Portal captures and refunds through its own payment gateway (PayPal in Squad 9, Stripe in Squad 10). It captures the payment before it sends the booking (K67), so a booking that arrives is already paid.
+- The booking carries `payment.mode` `PARTNER_COLLECTED`. This value exists only in the PMS contract, not in the `PaymentMode` of the squad contracts. The owning Provider Portal holds no escrow, calls no payment API and never receives the payment reference, the gateway or a payment account.
 - When the owning squad rejects the booking, or either side cancels it, the requester refunds its own capture. No refund or payout is ever sent by the owning squad, so every outcome carries `funds.movement` `NONE` (section 9).
 - **One refund per order.** Several messages can end the same order: a rejection of the create, the answer `CANCELLED` to a cancellation, `CREATE_RESOLVED` with `FAILED`, and `BOOKING_CANCELLED`. The requester refunds its capture once per order, on the first of these messages that it reads. The later ones only update the order and never refund again. The cancellation answer and the outcomes come on different topics, so the requester relies on no order between them. Example: a customer cancels while the result of the create is unknown, and the owning Provider Portal never made the booking, so it closes the key on the cancellation (section 8). The requester reads `CANCELLED` with `booking` null, `BOOKING_CANCELLED` with `bookingId` null, and `CREATE_RESOLVED` with `FAILED` and `failureCode` `CANCELLED`, in any order, and it refunds once, on the first of them.
 - Cancellation follows the rules of the squad that collected the payment (PP PQ-13). The requester checks its own rules before it sends a cancellation, and the owning Provider Portal accepts every cancellation of an active booking (section 8).
@@ -134,7 +134,7 @@ Every message uses the envelope of part 1, section 4.1. As there, `error` is an 
 
 ### 4.2 Topics
 
-Each topic exists on the broker of each squad (PMS plan section 5). The consumer creates the topic (rule 8.4 of Squad 9's contract): the PMS creates the three request topics, and each Customer Portal creates the three response topics and `pms.booking.outcome` on its own broker. Every topic has 3 partitions.
+Each topic exists on the broker of each squad that has a Customer Portal in the PMS (PMS plan section 5); the PMS creates no `pms.booking.*` topic on the broker of Squad 4. The consumer creates the topic (rule 8.4 of Squad 9's contract): the PMS creates the three request topics, and each Customer Portal creates the three response topics and `pms.booking.outcome` on its own broker. Every topic has 3 partitions.
 
 | Topic | Producer | Consumer | Created by | Key | Payload | Operation |
 |---|---|---|---|---|---|---|
@@ -163,8 +163,8 @@ Create, cancel and outcome use `orderId` as key, not `bookingId` as in Squad 9's
 - Nothing else changes: the requester's timing, Booking Relay's answer within 7 seconds, and `DEADLINE_EXPIRED` when attempt 4 was past its forwarding window before any attempt was forwarded (section 7).
 - Time alone never makes a forwarded create fail. Booking Relay sends `FAILED` for a create that it forwarded only on a definitive result from the owning Provider Portal (section 7). For an owner whose clock is within the tolerance, the longer owner deadline does not delay that result, because the first resend in reconciliation comes about 1 minute after the create, when the 35 seconds have passed. For an owner whose clock may be outside the tolerance, no time limit ends the create: a bare `BOOKING_NOT_FOUND` from Squad 10's Provider Portal leaves the result `OUTCOME_UNKNOWN` (section 7).
 - The owning Provider Portal may now create a booking up to 35 seconds after `sentAt` when its clock is within the tolerance, or later when it is not, while the requester already has `OUTCOME_UNKNOWN`. That order stays paid, without a refund, and waits for `CREATE_RESOLVED` (section 7).
-- Every machine of both squads that sends or reads these topics synchronises its clock over NTP. Squad 9's machines on GCP use Google's NTP service.
-- **Squad 10's Provider Portal.** Team 20 (`Quang6574`) asked for a looser limit on this leg than the earlier 10 seconds and 2 seconds, and confirmed 30 seconds and 5 seconds for its Provider Portal on 2026-12-01 (PR #6, answering `ncpz`'s question of 2026-11-30). The owner deadline is therefore the same for the Provider Portals of both squads. The confirmation changes nothing else: the 10-second forwarding window and the requester's timing stay as they are, and a bare `BOOKING_NOT_FOUND` from Squad 10's Provider Portal still leaves the result `OUTCOME_UNKNOWN`, so the requester keeps the order pending without a refund (section 7). The agreed timing does not make that reply definitive (`ncpz` on PR #6, 2026-12-01).
+- Every machine of every participating squad that sends or reads these topics synchronises its clock over NTP. Squad 9's machines on GCP use Google's NTP service.
+- **Squad 10's Provider Portal.** Team 20 (`Quang6574`) asked for a looser limit on this leg than the earlier 10 seconds and 2 seconds, and confirmed 30 seconds and 5 seconds for its Provider Portal on 2026-12-01 (PR #6, answering `ncpz`'s question of 2026-11-30). The owner deadline is therefore the same for the Provider Portals of all squads. The confirmation changes nothing else: the 10-second forwarding window and the requester's timing stay as they are, and a bare `BOOKING_NOT_FOUND` from Squad 10's Provider Portal still leaves the result `OUTCOME_UNKNOWN`, so the requester keeps the order pending without a refund (section 7). The agreed timing does not make that reply definitive (`ncpz` on PR #6, 2026-12-01).
 
 Example: the PMS is down from second 0 to second 13. Attempt 1 is sent at second 0, and its forwarding window ends at second 10, so Booking Relay skips it. Attempt 2 is sent at second 12 and can be forwarded until second 22, so Booking Relay forwards it. Its `deadlineAt` is second 42, so the owning Provider Portal can still create the booking until second 42, plus 5 seconds of tolerance.
 
@@ -214,7 +214,7 @@ Types added by this part:
 
 ## 6. PMS-API-06 Price quote
 
-The customer chose a room of the other squad and its stay. The owning Provider Portal calculates the price and checks that enough rooms are free for those nights; this is the first check of availability, because part 1 answers carry none (part 1, section 3).
+The customer chose a room of another squad and its stay. The owning Provider Portal calculates the price and checks that enough rooms are free for those nights; this is the first check of availability, because part 1 answers carry none (part 1, section 3).
 
 **Request** `QuoteRequest` on `pms.booking.quote.request`, the fields of PP-API-06 without the membership:
 
@@ -379,6 +379,8 @@ Team 17 agreed to this for Booking Relay on 2026-11-30 (D18-18 on PR #6). After 
 
 The example is the last row of the Tokyo table of section 3: an attempt forwarded at 14:59:58, and a resend after 15:00:00 that Squad 10's Provider Portal refuses with `SUBSCRIPTION_INACTIVE` and no `keyClosed`. Booking Relay cannot tell whether the first attempt booked the room, so it keeps reconciling, and the customer is not refunded until a definitive result arrives.
 
+**Squad 4's Provider Portal (proposed, not yet confirmed by Squad 4).** It is not required to send `keyClosed`, so its `BOOKING_NOT_FOUND` and its refusal of a resend are bare, and Booking Relay treats them as it treats Squad 10's Provider Portal for M1. The one exception it is asked for is `details.keyClosed` `true` on its answer to a cancellation that arrives before the create. It creates nothing after `deadlineAt` plus the tolerance for clock skew, synchronises its clock over NTP and records a cancellation that arrives before the create ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]], PM17).
+
 **`BOOKING_NOT_FOUND` on the two legs.** A booking crosses two legs, and both use the code `BOOKING_NOT_FOUND` when the responder holds no booking for the key, with a different key on each leg:
 
 | Leg | Between | Key | Where `BOOKING_NOT_FOUND` is used |
@@ -490,7 +492,7 @@ Errors: `ROOM_NOT_FOUND`, `QUOTE_NOT_FOUND`, `QUOTE_EXPIRED`, `QUOTE_MISMATCH`, 
 
 ## 8. PMS-API-08 Customer cancellation
 
-The customer cancels a booking of the other squad's room, including one whose result is still unknown (K84).
+The customer cancels a booking of another squad's room, including one whose result is still unknown (K84).
 
 **Request** `CancellationRequest` on `pms.booking.cancel.request`, key `orderId`:
 
@@ -671,7 +673,7 @@ Booking Relay keeps one routing record per booking (PMS plan section 3). The rec
 | `total` and its currency, and the settlement status `DUE` or `NOT_DUE` | The quote and the outcomes; the settlement status becomes `DUE` on the check-in day and `NOT_DUE` when the booking is rejected or cancelled (PMS plan section 7, with Team 17's change on PR #3, 2026-11-29). No message tells the PMS that a refund was made, so Booking Relay does not wait for one; the squad that collected the payment refunds on every rejection and cancellation (section 3, payment) |
 | Every `BookingOutcome` of the booking, stored before it is published. `reason` and `booking.cancellationReason` are kept null, because free text may name the customer | Section 9. Used to publish a lost outcome again (section 2) |
 
-**Operator replay (Team 17, D18-19 on PR #6, 2026-11-30; who may ask and where, added on 2026-12-01 in PP PR #124).** A requesting squad that has lost outcomes asks Team 17, the Booking Relay operator, to publish them again. A lookup tells the person who asks whether an order exists, and a replay publishes outcomes on the requesting squad's broker, so only that squad may trigger either (`hai0w0` on PR #6, 2026-12-01). Both squads can read `pms-master`, so its issues carry no order data (`ncpz` on PR #6, 2026-12-01).
+**Operator replay (Team 17, D18-19 on PR #6, 2026-11-30; who may ask and where, added on 2026-12-01 in PP PR #124).** A requesting squad that has lost outcomes asks Team 17, the Booking Relay operator, to publish them again. A lookup tells the person who asks whether an order exists, and a replay publishes outcomes on the requesting squad's broker, so only that squad may trigger either (`hai0w0` on PR #6, 2026-12-01). Every participating squad can read `pms-master`, so its issues carry no order data (`ncpz` on PR #6, 2026-12-01).
 
 *Who may ask.* Each squad names one or two people for its own `squadCode`, each with their GitHub login and their RMIT Microsoft Teams account. A squad adds or changes its own row only by a pull request in `pms-master` that a member of that squad approves.
 
@@ -775,7 +777,7 @@ Example of an error response: the last room went while the customer paid. The re
 | Deadline | One deadline counted from the first attempt | A resend could then only fetch a stored result, and a PMS stop of more than 10 seconds would fail the booking (K85) |
 | Deadline | Keep the owner deadline at `sentAt` plus 10 seconds, with 2 seconds of tolerance | An owning Provider Portal that is a few seconds slow leaves the order `OUTCOME_UNKNOWN`, and Squad 10's Provider Portal asked for a looser limit (K91) |
 | Deadline | One limit of 30 seconds for forwarding as well | The requester waits 10 seconds for one attempt (rule 8.3), so nobody waits for the answer to an older attempt, and the requester has already sent the next one with the same `correlationId` (K91) |
-| Replay request | The `orderId`s and the results in the `pms-master` issue, or the request in the squads' shared chat | Both squads read the issue, so it would show whether another squad's order exists. A chat message does not prove that the person asking is authorized and leaves no record on GitHub (D18-19, PP PR #124) |
+| Replay request | The `orderId`s and the results in the `pms-master` issue, or the request in the squads' shared chat | Every participating squad reads the issue, so it would show whether another squad's order exists. A chat message does not prove that the person asking is authorized and leaves no record on GitHub (D18-19, PP PR #124) |
 | Cancellation key | `bookingId`, as PP-API-08 | A booking whose result is unknown has no `bookingId` (section 8) |
 | Create closed by a cancellation | End it with `failureCode` `NOT_CREATED` | `NOT_CREATED` is for the owner's answer to a resend of the create. Here the create can never commit because the customer's cancellation closed the key, the same reason as a cancellation that comes before Booking Relay forwards the create, so the code is `CANCELLED` (Team 18 on PR #11, supported by Team 19; part 3, section 9) |
 | Outcome of a create | Send `CREATE_RESOLVED` only after `OUTCOME_UNKNOWN` | A requester that stopped waiting after its fourth attempt drops a late answer as an unknown `correlationId` (rule 8.3), and its order would then wait for an outcome that never comes |

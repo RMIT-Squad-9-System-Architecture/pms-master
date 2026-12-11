@@ -7,7 +7,7 @@ created: 2026-11-28
 # PMS contract, part 1: search operations (draft 0.2)
 
 > [!abstract] Summary
-> The search part of the PMS contract between Squad 9 and Squad 10: the Kafka messages that a Customer Portal sends to the PMS module Listing Search to list the other squad's cities, search its providers and read their details, room listings and room details, and the answers it gets. The messages reuse the search types of Squad 9's API contract 1.0.0 (PP-API-01 to PP-API-05), so each Customer Portal can keep its request and response types, and every result names the squad that owns it. Listing Search answers from the PMS copy, which holds no availability, so a search carries no dates: `availableQuantity` is the listed number of rooms, prices are base prices, and a requester may cache answers without the stay (Team 18 K70). Team 18 wrote this part (T65). Every point is **Proposed by Squad 9** until Squad 10 confirms it.
+> The search part of the PMS contract between Squad 9 and Squad 10: the Kafka messages that a Customer Portal sends to the PMS module Listing Search to list the cities of other squads, search its providers and read their details, room listings and room details, and the answers it gets. The messages reuse the search types of Squad 9's API contract 1.0.0 (PP-API-01 to PP-API-05), so each Customer Portal can keep its request and response types, and every result names the squad that owns it. Listing Search answers from the PMS copy, which holds no availability, so a search carries no dates: `availableQuantity` is the listed number of rooms, prices are base prices, and a requester may cache answers without the stay (Team 18 K70). Team 18 wrote this part (T65). Every point is **Proposed by Squad 9** until Squad 10 confirms it. On 10 December 2026 Squad 9 proposed adding Squad 4, which takes part with its Provider Portal only ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]]); Team 18 reviewed that change on PR #12. Team 19 of Squad 10 (`Vinhle1710`) reviewed it there on 11 December and asked for changes, which sections 3, 7 and 12 now answer; Team 20 and Squad 4 have not reviewed it.
 
 **Điều hướng:** ⬆ [[technical-documents/pms-contract/00-index|PMS Contract]] · [[design-rationales/01-pms-plan|PMS Plan]] · [[AGENTS|Project Rules]]
 
@@ -17,10 +17,10 @@ created: 2026-11-28
 |---|---|
 | Part | Search, answered by the PMS module Listing Search |
 | Written by | Squad 9, Team 18 (Customer Portal), board task T65. Team 18 builds Listing Search (PM3, Team 18 K61) |
-| Requesters | The Customer Portal of each squad. In Squad 9 this is Search Service |
+| Requesters | The Customer Portal of each squad that has one in the PMS (Squad 9 and Squad 10). In Squad 9 this is Search Service |
 | Responder | The PMS, module Listing Search, on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Draft 0.1 was merged on 2026-11-30. Draft 0.2 records Group 19's answer of 30 November (`ncpz` on PR #5): it confirmed open point 3 and the `ALL` rule of open point 6, asked that the rating fields stay provisional (section 3, open point 7), and asked for an example in the other direction (section 9). Draft 0.2 also requires `https://` image and logo URLs (section 3, open point 8), which Group 20 accepted for image previews (`Quang6574` on PR #7); logos are still open. Not yet agreed: `ncpz` wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", and that Group 19 does not sign off those details or the whole PMS contract |
+| Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Draft 0.1 was merged on 2026-11-30. Draft 0.2 records Group 19's answer of 30 November (`ncpz` on PR #5): it confirmed open point 3 and the `ALL` rule of open point 6, asked that the rating fields stay provisional (section 3, open point 7), and asked for an example in the other direction (section 9). Draft 0.2 also requires `https://` image and logo URLs (section 3, open point 8), which Group 20 accepted for image previews (`Quang6574` on PR #7); logos are still open. Not yet agreed: `ncpz` wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", and that Group 19 does not sign off those details or the whole PMS contract. On 11 December 2026 `Vinhle1710` reviewed PR #12 for Squad 10's Customer Portal and asked for changes: the owner of a room on a direct link (section 3) and the order of `ANY` results (section 7). That review is not a sign-off, for Team 19 as a whole, for Team 20 or for Squad 4 |
 | Other parts | Booking (T66, Team 18), ratings, and the Provider Portal part with Listing Publication. They use the envelope and the rules of section 3 |
 
 | Source | Text |
@@ -30,13 +30,13 @@ created: 2026-11-28
 | Lecturer, Project Discussion, 23 November 2026, 16:51 | "the Customer Portal needs to get the rooms provided by the other Squad from your PMS." "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository." |
 | PMS plan, sections 3 and 5 | The PMS keeps a copy of shared listings with static data only (PM6). Topics are `pms.<domain>.<action>.request` and `.response`, and every message reuses the envelope of the squad contracts and adds `squadCode` (PM4) |
 | Team 18 K64 | The search topics copy the squad contract: `pms.search.providers.*` and `pms.search.rooms.*`, not one `pms.listing.search` topic |
-| Team 18 K70 | Searches of the other squad's rooms carry no dates. The answer gives the listed quantity and the base price, and Squad 9 caches it by `listingHash` |
+| Team 18 K70 | Searches of another squad's rooms carry no dates. The answer gives the listed quantity and the base price, and Squad 9 caches it by `listingHash` |
 
 ## 2. Operations
 
 | ID | Operation | Topics | Mirrors, in Squad 9's contract 1.0.0 | Requirements |
 |---|---|---|---|---|
-| PMS-API-01 | Cities of the other squad | `pms.search.cities.request` and `.response` | PP-API-01 | CP-SEARCH-S01 |
+| PMS-API-01 | Cities of other squads | `pms.search.cities.request` and `.response` | PP-API-01 | CP-SEARCH-S01 |
 | PMS-API-02 | Provider search | `pms.search.providers.request` and `.response` | PP-API-02 | CP-SEARCH-S01, CP-SEARCH-S02, CP-SEARCH-M01, CP-SEARCH-M02 |
 | PMS-API-03 | Provider details | `pms.search.providers.request` with `providerId`, and `.response` | PP-API-03 | CP-SEARCH-S03 |
 | PMS-API-04 | Room listings of a provider | `pms.search.rooms.request` and `.response` | PP-API-04 | CP-SEARCH-S03 |
@@ -46,16 +46,16 @@ The booking part continues the numbering from PMS-API-06.
 
 ## 3. Rules for every search operation
 
-**Who asks whom.** A Customer Portal sends its request to its own squad's broker, and the PMS answers on the same broker. Listing Search answers from the PMS copy and asks no Provider Portal, so a search message never reaches the other squad's broker.
+**Who asks whom.** A Customer Portal sends its request to its own squad's broker, and the PMS answers on the same broker. Listing Search answers from the PMS copy and asks no Provider Portal, so a search message never reaches another squad's broker.
 
-**The requesting squad's own rooms are left out.** The envelope's `squadCode` names the squad that asks. The PMS answers only with listings of the other squad, because a Customer Portal gets its own squad's rooms from its own Provider Portal. A request from Squad 9 returns Squad 10's rooms, and a request from Squad 10 returns Squad 9's rooms.
+**The requesting squad's own rooms are left out.** The envelope's `squadCode` names the squad that asks. The PMS answers only with listings of other squads, because a Customer Portal gets its own squad's rooms from its own Provider Portal. A request from Squad 9 returns the rooms of Squad 10 and Squad 4, and a request from Squad 10 returns the rooms of Squad 9 and Squad 4. Squad 4 sends no search.
 
 **Searches carry no dates (Team 18 K70).** The PMS copy has the base price and the total number of rooms of each listing, but no availability (PM6, PMS plan section 3). Therefore:
 - A requester sends no `checkIn`, `checkOut` or `rooms`, even when the customer has chosen a stay. If they are sent, the PMS ignores them.
 - In every answer, `availableQuantity` is the listed number of rooms: the total number of rooms of the listing, or the sum over the matching listings. Squad 9's contract already defines this case for a search without dates: "the listed quantity when no dates are given" (PP-API-04).
 - Every price is the base price per night in USD, before any discount. `hasPremiumDiscount` is always false and `premiumDiscount` is always null, because the PMS never receives Premium discounts (PMS plan section 3) and a customer's Premium belongs to the squad where they signed up.
 - The real check is the quote. The booking part sends it through the PMS to the Provider Portal that owns the room, which checks the rooms left for the chosen nights before the customer pays (PM6).
-- A requester must not show these values as availability for a stay. Squad 9's Customer Portal shows "Availability is checked when you book" next to the other squad's results.
+- A requester must not show these values as availability for a stay. Squad 9's Customer Portal shows "Availability is checked when you book" next to partner results.
 
 Example: a Squad 9 customer searches Tokyo for 24 to 27 December 2026 and sees "Sakura Hotel: 10 Double rooms, from 120 USD a night". The request carried only `cityCode` and the filters. If 9 of the 10 rooms are booked for those nights, the quote for 2 rooms fails with `NOT_ENOUGH_ROOMS`, and the customer has paid nothing.
 
@@ -73,15 +73,25 @@ Example from Squad 10's review: Sakura Hotel in Tokyo has `subscriptionValidTo` 
 
 A requester tells a room that is no longer shared apart from a PMS that cannot answer. `PROVIDER_NOT_FOUND` and `ROOM_NOT_FOUND` are not retryable, and Squad 9 shows that the room is no longer available. `SEARCH_UNAVAILABLE` is retryable, and Squad 9 offers to search again.
 
-**Squad and country of each result.** Every provider, room and city in an answer carries `squadCode`, the squad that owns it. This is the only field added to Squad 9's types. The country is already in the types: `branches[].city.countryCode` for a provider, `branch.city.countryCode` for a room. The booking part identifies a room of the other squad by its `roomId` together with this `squadCode`. The IDs are those that the owning Provider Portal gave, never IDs made by the PMS, so the same `providerId` and `roomId` lead from a search result to the room details and to the quote of part 2, as Sakura Hotel's do in the examples of both parts. A link to a room of the other squad therefore needs only `squadCode`, `cityCode`, `providerId` and `roomId`: with them a requester calls PMS-API-05 without an earlier search.
+**Squad and country of each result.** Every provider, room and city in an answer carries `squadCode`, the squad that owns it. This is the only field added to Squad 9's types. The country is already in the types: `branches[].city.countryCode` for a provider, `branch.city.countryCode` for a room. The booking part identifies a room of another squad by its `roomId` together with this `squadCode`. The IDs are those that the owning Provider Portal gave, never IDs made by the PMS, so the same `providerId` and `roomId` lead from a search result to the room details and to the quote of part 2, as Sakura Hotel's do in the examples of both parts.
 
-**Ratings.** `rating` is the latest summary that the PMS module Rating Sharing holds for the provider (PM8). Its values come from the Customer Portal of the provider's squad, and `asOf` is when that portal calculated them. If Rating Sharing holds no summary yet, `overallAverage` is null, `reviewCount` is 0 and `asOf` is the time of the answer.
+**One ID, one squad.** `providerId` and `roomId` are unique across the PMS: Listing Publication refuses a listing that carries an ID it already holds for another squad (part 3, section 6.1). A request therefore has no field for the owning squad. PMS-API-03 to PMS-API-05 find the provider and the room by `providerId` and `roomId`, and the answer names the owner in `squadCode`. The envelope's `squadCode` is always the squad that asks. A link to a room of another squad carries `squadCode`, `cityCode`, `providerId` and `roomId`: without an earlier search, a requester calls PMS-API-05 with the last three, then sends the owner's `squadCode` with `roomId` for the quote of part 2.
+
+Example with two owners. Squad 10 has published the Standard Double Room of Sakura Hotel in Tokyo.
+
+| Step | What happens |
+|---|---|
+| Squad 4's Provider Portal publishes a room with the same `roomId` | Listing Publication answers `LISTING_ID_CONFLICT` and keeps Squad 10's record |
+| Squad 9 opens a fresh link with `SQUAD-10`, `JP-TYO`, the `providerId` and the `roomId` | PMS-API-05 answers Squad 10's room, with `squadCode` `SQUAD-10` |
+| A request pairs the `providerId` of a provider of Squad 4 with that `roomId` | `ROOM_NOT_FOUND`: the room is not a room of that provider |
+
+**Ratings.** `rating` is the latest summary that the PMS module Rating Sharing holds for the provider (PM8). Its values come from the Customer Portal of the provider's squad, and `asOf` is when that portal calculated them. If Rating Sharing holds no summary yet, `overallAverage` is null, `reviewCount` is 0 and `asOf` is the time of the answer. When the provider's squad has no Customer Portal in the PMS (Squad 4), Rating Sharing combines the summaries of the other squads' Customer Portals instead: `reviewCount` is their sum, `overallAverage` is their average weighted by `reviewCount` (one decimal, null when the sum is 0) and `asOf` is the oldest of theirs ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]], PM15).
 
 **The rating fields are provisional** until the Ratings part is reviewed (open point 7). With the rule above, a provider whose summary has not reached Rating Sharing looks the same as a provider whose Customer Portal counted zero reviews. Group 19 asked on 30 November to keep the two apart: "CP needs to distinguish 'no summary received' from a verified zero, so we don't show a false zero rating count." The Ratings part decides how an answer shows that no summary has arrived, and this paragraph changes with it.
 
 **Public data only (BE-M05).** Answers are built from the public listing data of section 10. No answer contains a provider's login email or phone, PayPal account or other private account data. No request contains customer data, because a guest may search without signing in.
 
-**Image and logo URLs.** Every URL in `imageUrls` and `logoUrl` is an absolute `https://` URL. A Customer Portal puts these URLs straight into its own pages, which are served over HTTPS, so the customer's browser loads each image from the owning squad's storage. The image does not pass through the PMS or through either squad's backend, and Squad 9 draws this on its frontend container diagram as "Loads room images [HTTPS]" from Search Components to Squad 10's Provider Portal ([Team 18 PR #164](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/pull/164), merged on 30 November 2026 as 4b728d0). Browsers block or rewrite an `http://` image on an HTTPS page, so such a URL would show as a broken image. The storage therefore answers any browser without a sign-in, and does not refuse an image because the page that shows it belongs to the other squad (open point 8).
+**Image and logo URLs.** Every URL in `imageUrls` and `logoUrl` is an absolute `https://` URL. A Customer Portal puts these URLs straight into its own pages, which are served over HTTPS, so the customer's browser loads each image from the owning squad's storage. The image does not pass through the PMS or through either squad's backend, and Squad 9 draws this on its frontend container diagram as "Loads room images [HTTPS]" from Search Components to Squad 10's Provider Portal ([Team 18 PR #164](https://github.com/RMIT-Squad-9-System-Architecture/cps-customer-portal-master/pull/164), merged on 30 November 2026 as 4b728d0). Browsers block or rewrite an `http://` image on an HTTPS page, so such a URL would show as a broken image. The storage therefore answers any browser without a sign-in, and does not refuse an image because the page that shows it belongs to another squad (open point 8).
 
 **Pagination.** As section 5 of Squad 9's contract: `limit` from 1 to 50, default 20, and an opaque `cursor`. The PMS uses keyset pagination, so the next page never reads earlier rows again. A cursor never encodes dates.
 
@@ -108,7 +118,7 @@ Every message uses the envelope of section 8.2 of Squad 9's contract with these 
 
 ### 4.2 Topics
 
-Each topic exists on the broker of each squad (PMS plan section 5). The creator follows rule 8.4 of Squad 9's contract: the consumer creates the topic and sets its partitions. The PMS therefore creates the request topics, and each Customer Portal creates the response topics on its own broker. Every topic has 3 partitions.
+Each topic exists on the broker of each squad that has a Customer Portal in the PMS (PMS plan section 5); the PMS creates no search topic on the broker of Squad 4. The creator follows rule 8.4 of Squad 9's contract: the consumer creates the topic and sets its partitions. The PMS therefore creates the request topics, and each Customer Portal creates the response topics on its own broker. Every topic has 3 partitions.
 
 | Topic | Producer | Consumer | Created by | Key | Payload | Operations |
 |---|---|---|---|---|---|---|
@@ -155,7 +165,7 @@ These types are copied from Squad 9's contract (`01-shared-types.md`) so that Sq
 
 | Field | Type | Rule |
 |---|---|---|
-| `cityCode` | string | Pattern `^[A-Z]{2}-[A-Z]{3}$` in both squads (PM12) |
+| `cityCode` | string | Pattern `^[A-Z]{2}-[A-Z]{3}$` in every squad (PM12) |
 | `name` | string | Display name |
 | `countryCode` | string | ISO-3166-1 alpha-2 |
 | `timeZone` | string | IANA time zone |
@@ -179,9 +189,9 @@ These types are copied from Squad 9's contract (`01-shared-types.md`) so that Sq
 
 `DiscountPolicy` is not needed: `premiumDiscount` is always null in a PMS answer.
 
-## 6. PMS-API-01 Cities of the other squad
+## 6. PMS-API-01 Cities of other squads
 
-The customer picks a city before searching (CP-SEARCH-S01), so a Customer Portal needs the other squad's city codes. Squad 9's contract serves its own cities by REST only (PP-API-01), so the PMS adds this operation on Kafka.
+The customer picks a city before searching (CP-SEARCH-S01), so a Customer Portal needs the city codes of the other squads. Squad 9's contract serves its own cities by REST only (PP-API-01), so the PMS adds this operation on Kafka.
 
 **Request** `CityListRequest`: the payload is an empty object. The envelope's `squadCode` is the squad that asks.
 
@@ -254,8 +264,8 @@ Errors: `SEARCH_UNAVAILABLE` (section 11).
 
 **Matching**, as PP-API-02 with the copy instead of live rooms:
 - A result is a provider of another squad with at least one shared listing in a branch in `cityCode`. A listing is shared from its publication until it is withdrawn or its provider's PMS subscription ends (PM10, section 3).
-- `ALL` (CP-SEARCH-S01 to CP-SEARCH-S03): a provider matches when `q` is a case-insensitive substring of its name (`sa` matches "Sakura Hotel"), its category is one of `providerCategories`, and at least one of its shared listings in `cityCode` qualifies. A listing qualifies when its `roomType` is one of `roomTypes` and it has every value of `amenities`. A filter that is not sent restricts nothing. Type and amenities are checked on the same listing, so two listings never add up to a match, and the result fields `branches`, `roomTypes`, `amenities`, `availableQuantity` and `lowestPricePerNight` cover the qualifying listings only. Squad 9 proposes the same rule for PP-API-02 in its contract 1.0.0, so that a customer gets the same matches in the cities of both squads.
-- `ANY` (CP-SEARCH-M01): `q` is tokenised and searched with full-text search over provider name, provider category, room names, room types and amenities. Terms and filter values are combined with OR. Results are ordered by the number of matched terms and filters, then by `rating.overallAverage`, then by name. The synonyms of PP-API-02 apply: "single bed" and "twin bed" mean `SINGLE_TWIN_BED`, "double bed" means `DOUBLE_BED`, "bunk bed" means `BUNK_BED`, "wifi" means `FREE_WIFI`, and "hostel" and "motel" mean `MOTEL_HOSTEL`.
+- `ALL` (CP-SEARCH-S01 to CP-SEARCH-S03): a provider matches when `q` is a case-insensitive substring of its name (`sa` matches "Sakura Hotel"), its category is one of `providerCategories`, and at least one of its shared listings in `cityCode` qualifies. A listing qualifies when its `roomType` is one of `roomTypes` and it has every value of `amenities`. A filter that is not sent restricts nothing. Type and amenities are checked on the same listing, so two listings never add up to a match, and the result fields `branches`, `roomTypes`, `amenities`, `availableQuantity` and `lowestPricePerNight` cover the qualifying listings only. Squad 9 proposes the same rule for PP-API-02 in its contract 1.0.0, so that a customer gets the same matches in the cities of every squad.
+- `ANY` (CP-SEARCH-M01): `q` is tokenised and searched with full-text search over provider name, provider category, room names, room types and amenities. Terms and filter values are combined with OR. Results are ordered by the number of matched terms and filters, then by `rating.overallAverage`, then by name. Squad 9 proposes two details of this order, which hold only once every squad with a Customer Portal agrees (section 12, point 9): a higher average comes first and a null average last, and `squadCode` and then `providerId` end the order, so that every provider has one place and keyset pagination neither skips nor repeats one. The order covers the results of the PMS only and asks no Customer Portal to merge them with its own. The synonyms of PP-API-02 apply: "single bed" and "twin bed" mean `SINGLE_TWIN_BED`, "double bed" means `DOUBLE_BED`, "bunk bed" means `BUNK_BED`, "wifi" means `FREE_WIFI`, and "hostel" and "motel" mean `MOTEL_HOSTEL`.
 - Lazy loading (CP-SEARCH-M02): keyset pagination, as section 3.
 
 Example of `ALL` in Tokyo with `roomTypes` `SINGLE_TWIN_BED` and `DOUBLE_BED`, and `amenities` `FREE_WIFI` and `KITCHEN`:
@@ -361,7 +371,7 @@ Errors: `CITY_REQUIRED`, `UNKNOWN_CITY`, `INVALID_FILTER`, `INVALID_CURSOR`, `SE
 
 ## 8. PMS-API-03 Provider details
 
-The provider page of a provider of the other squad (CP-SEARCH-S03, "Explore a provider and its rooms"). Its rooms come from PMS-API-04.
+The provider page of a provider of another squad (CP-SEARCH-S03, "Explore a provider and its rooms"). Its rooms come from PMS-API-04.
 
 **Request** `ProviderSearchRequest` on `pms.search.providers.request` with `providerId`:
 
@@ -426,7 +436,7 @@ Errors: `PROVIDER_NOT_FOUND`, `CITY_REQUIRED`, `UNKNOWN_CITY`, `SEARCH_UNAVAILAB
 
 ## 9. PMS-API-04 and PMS-API-05 Room listings and room details
 
-Called when the customer opens a provider of the other squad (PMS-API-04) or one of its rooms (PMS-API-05) (CP-SEARCH-S03).
+Called when the customer opens a provider of another squad (PMS-API-04) or one of its rooms (PMS-API-05) (CP-SEARCH-S03).
 
 **Request** `RoomListingsRequest` on `pms.search.rooms.request`:
 
@@ -672,7 +682,7 @@ Every error is a response with `status` `ERROR`, the `error` object of section 4
 | `INVALID_FILTER` | false | An enumeration value is unknown, `q` is longer than 100 characters, or `limit` is out of range | PMS-API-02, PMS-API-04 |
 | `INVALID_CURSOR` | false | `cursor` was not issued by the PMS or was issued for different criteria | PMS-API-02, PMS-API-04 |
 | `PROVIDER_NOT_FOUND` | false | `providerId` is missing from a `pms.search.rooms.request` or is not a UUID, or the provider is unknown, has no shared listing in `cityCode` (for example because its subscription has ended), or belongs to the requesting squad | PMS-API-03, PMS-API-04, PMS-API-05 |
-| `ROOM_NOT_FOUND` | false | `roomId` is not a UUID, or the room is unknown, withdrawn, its provider's PMS subscription has ended (section 3), or it belongs to the requesting squad. A withdrawn room gets the same code as an unknown one | PMS-API-05 |
+| `ROOM_NOT_FOUND` | false | `roomId` is not a UUID, or the room is unknown, withdrawn, its provider's PMS subscription has ended (section 3), it is not a room of the `providerId` in the request, or it belongs to the requesting squad. A withdrawn room gets the same code as an unknown one | PMS-API-05 |
 | `SEARCH_UNAVAILABLE` | true | The PMS cannot read its database | All |
 
 Example of an error response
@@ -700,13 +710,14 @@ Example of an error response
 ## 12. Open points for Squad 10
 
 1. Squad 10 confirms or changes the topic names, keys and creators of section 4.2, the envelope values `source` `PMS` and `squadCode` `SQUAD-<number>`, and the operation IDs PMS-API-01 to PMS-API-05.
-2. Squad 10's Provider Portal team, which builds Listing Publication, adds the fields of section 10 to the publish message.
+2. Squad 10's Provider Portal team, which builds Listing Publication, adds the fields of section 10 to the publish message and refuses an ID that another squad holds (section 3).
 3. Squad 10's Customer Portal reads `availableQuantity` and the prices as the listed quantity and the base price, never as availability for a stay (PMS plan section 10, point 5). First answer, `ncpz` on PR #5, 29 November 2026: "CP will show catalogue quantities and base prices as indicative, never as confirmed availability or the final price." **Confirmed by Group 19** (`ncpz` on PR #5, 30 November 2026): "we'll treat catalogue counts and base prices as indicative. The owning PP quote confirms availability and the final amount before CP charges."
 4. Squad 10 lists its city codes in the pattern `^[A-Z]{2}-[A-Z]{3}$`. The examples above use `JP-TYO` and `KR-SEL` from PM12.
 5. Squad 10 sets the quota of the PMS user on its own broker (section 4.4).
 6. Squad 10 confirms the `ALL` rule of section 7 (every selected amenity on one listing) and the subscription rule of section 3. **Group 19 confirmed the `ALL` rule** (`ncpz` on PR #5, 30 November 2026): "one listing must satisfy the selected room type and all requested amenities." The subscription rule is still open.
 7. The Ratings part decides how an answer shows that Rating Sharing holds no summary for a provider yet, so that a requester can tell it apart from a provider with zero reviews (Group 19, 30 November). Until then the rating fields are provisional (section 3).
 8. Squad 10's Provider Portal publishes only `https://` image and logo URLs, and its storage serves them to any browser without a sign-in, including on Squad 9's pages (section 3). Squad 9 added this point on 30 November, when it drew where its frontend loads the images of Squad 10's rooms. Group 19 then asked whether Group 20 "can publish stable HTTPS URLs that the other squad's browser can load without signing in or needing a short-lived link". **Answer for Group 20** (`Quang6574` on PR #7, 30 November 2026): "ok. this apply for images previews only." Squad 9 asks Group 20 whether "images previews" includes the provider logo (`logoUrl`). Until Group 20 answers, the rule for `logoUrl` stays open.
+9. Squad 10 agrees or changes the two details that Squad 9 proposes for the order of `ANY` results (section 7): a higher rating first with a null average last, and `squadCode` then `providerId` as the last keys. Asked after `Vinhle1710`'s review of PR #12 (11 December 2026).
 
 On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer. On 30 November Group 19 confirmed point 3 and the `ALL` rule of point 6, and asked for point 7. Group 19 also wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", so points 1, 2, 4 and 5 stay open until they have done so. The subscription rule of point 6 and point 7 are open too. On 30 November Group 20 answered point 8 for image previews; the rule for logos stays open until it says whether logos count.
 
@@ -718,6 +729,7 @@ On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initia
 | Dates | Add an `availabilityChecked` flag to each result | Changes the types shared with Squad 9's Provider Portal, while the requester already knows that a city belongs to the other squad from PMS-API-01 (K70) |
 | Topics | One `pms.listing.search` topic | A Customer Portal would need a separate flow for the other squad's rooms and could not reuse its types (K64) |
 | Squad of a result | The `origin` object (`platform`, `squadCode`, `pmsListingId`) that Squad 9's contract leaves as a proposal for the listing schema | In a PMS answer `platform` would always be `PARTNER`, and the `roomId` of the owning Provider Portal already identifies the room, so `squadCode` alone is enough. The Provider Portal part decides the listing schema |
+| Squad of a result | Add `ownerSquadCode` to the requests of PMS-API-03 to PMS-API-05 | Changes request types that Squad 10 has already read, while the IDs are UUIDs and Listing Publication can refuse a duplicate |
 | Waiting | Search Service waits at most 2 seconds and does not resend, as board task T65 proposed on 23 November | PM5 then applied rule 8.3 to every PMS request, and each search now reads one source chosen by its city, so there are no own-squad results to show while waiting for the PMS |
 | City list | Each squad publishes its full city list to the PMS | One more message type, and a city with no shared room would only give empty searches |
 | Amenities in `ALL` | A listing qualifies with any one of the selected amenities, as Squad 9's contract read before 29 November | One more selected amenity would show more providers, not fewer, and Squad 10 asked for every selected amenity on one listing in its review of 29 November |
