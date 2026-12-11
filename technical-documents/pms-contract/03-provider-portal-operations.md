@@ -19,7 +19,7 @@ created: 2026-12-01
 | Written by | Squad 9, Team 17 (Provider Portal). Team 17 builds Booking Relay; Squad 10's Provider Portal team builds Listing Publication; Squad 10's Customer Portal team builds Rating Sharing (PM3) |
 | Participants | The Provider Portal of each participating squad: Squad 9, Squad 10 and, proposed, Squad 4 (in Squad 9, PMS Integration Service) and the PMS on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Status | Proposed by Squad 9 on 2026-12-01. It writes down, as contract text, the Provider Portal side that part 1 (section 10) and part 2 (sections 1, 7, 10 and open point 3 of section 12) already rely on. Team 19 reviewed it on 2026-12-01 (`ncpz` on PR #11); this revision answers that review in sections 3, 4.2, 8, 9, 11, 13 and 14. Team 18 reviewed it on 2026-12-01 (`trandat1305`), and Team 20 answered on the same day with its M1 position (`Quang6574`); the revision of 2026-12-01 records both in sections 3, 8, 9, 12, 13 and 14, with the same words as part 2 at 9f02592 |
+| Status | Proposed by Squad 9 on 2026-12-01. It writes down, as contract text, the Provider Portal side that part 1 (section 10) and part 2 (sections 1, 7, 10 and open point 3 of section 12) already rely on. Team 19 reviewed it on 2026-12-01 (`ncpz` on PR #11); this revision answers that review in sections 3, 4.2, 8, 9, 11, 13 and 14. Team 18 reviewed it on 2026-12-01 (`trandat1305`), and Team 20 answered on the same day with its M1 position (`Quang6574`); the revision of 2026-12-01 records both in sections 3, 8, 9, 12, 13 and 14, with the same words as part 2 at 9f02592. On 11 December 2026 section 6.1 added one squad per ID and `LISTING_ID_CONFLICT`, after `Vinhle1710`'s review of PR #12; Team 20 has not confirmed it |
 | Shared with parts 1 and 2 | The envelope (part 1, section 4.1), the shared types (part 1, section 5; part 2, section 5), the access rule (part 1, section 4.2) and, for bookings, the rules of part 2, sections 3, 4.3, 7 and 10 |
 
 | Source | Text |
@@ -139,6 +139,8 @@ Types added by this part:
 ### 6.1 Publish or update (`SharedListing` → `ListingAck`)
 
 A Provider Portal sends a room only while its provider's subscription is active and the room has at least one image. It sends the **whole** record again, with a higher `listingVersion`, whenever the room, its branch or its provider's public profile changes, and when the subscription is renewed (section 11). Listing Publication never merges single fields: it keeps the record with the highest `listingVersion` and ignores older ones.
+
+**One squad per ID.** Listing Publication refuses a publish with `LISTING_ID_CONFLICT`, and keeps what it holds, when it already holds the `roomId` or the `provider.providerId` under another `squadCode`, also after a withdrawal. A requester can therefore find a room of any squad by its ID alone (part 1, section 3).
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
@@ -526,6 +528,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 |---|---|---|---|
 | `INVALID_LISTING` | false | A required field is missing, an image or logo URL is not `https://`, or the room has no image | PMS-API-10 |
 | `STALE_LISTING_VERSION` | false | The PMS already holds a higher `listingVersion` | PMS-API-10, PMS-API-11 |
+| `LISTING_ID_CONFLICT` | false | The `roomId` or `providerId` is already held for another squad (section 6.1) | PMS-API-10 |
 | `SUBSCRIPTION_INACTIVE` | false | `subscriptionValidTo` has passed (listings), or the owning Provider Portal's subscription has ended before a new quote or a first write of a create. On a resend of a create that Booking Relay already forwarded, final only with `details.keyClosed` `true`; otherwise bare (section 3) | PMS-API-10, PMS-API-12, PMS-API-13 |
 | `LISTING_NOT_PUBLISHED` | false | The room is not shared by the owning Provider Portal | PMS-API-12, PMS-API-13 |
 | `ROOM_NOT_FOUND` | false | Unknown `roomId` | PMS-API-11, PMS-API-12 |
@@ -544,7 +547,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 
 1. Squad 10 confirms or changes the topic names, keys, creators and access of section 4.2, the operation IDs PMS-API-10 to PMS-API-16, and the type names of section 4.1 and section 5.
 2. **Answered for M1** ([`Quang6574` on PR #11](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/11#issuecomment-7305397926)): Squad 10's replies are bare for M1, for a create miss (section 8), a cancellation that arrives before the create (section 9) and a refusal to a resend (section 3). Booking Relay keeps reconciling, and nobody refunds until a definitive result. Still open after M1: whether Team 20 will store closed keys durably and send `details.keyClosed` `true`.
-3. Squad 10's Provider Portal team, which builds Listing Publication, confirms section 6: whole records with `listingVersion`, `pmsListingId` stable for the room, and the errors `INVALID_LISTING`, `STALE_LISTING_VERSION` and `SUBSCRIPTION_INACTIVE`. Squad 9 keeps a minimal Listing Publication in its mock if the module is not ready (PMS plan, fallback).
+3. Squad 10's Provider Portal team, which builds Listing Publication, confirms section 6: whole records with `listingVersion`, `pmsListingId` stable for the room, one squad per `roomId` and `providerId`, and the errors `INVALID_LISTING`, `STALE_LISTING_VERSION`, `LISTING_ID_CONFLICT` and `SUBSCRIPTION_INACTIVE`. Squad 9 keeps a minimal Listing Publication in its mock if the module is not ready (PMS plan, fallback).
 4. Squad 10 confirms the decision message of section 10 and the rating summary of section 11, one per provider and partner squad.
 5. Squad 10 confirms the renewal of section 12: payment in the last 30 days, the next year starting the day after, the rooms published again with the new `subscriptionValidTo`.
 
