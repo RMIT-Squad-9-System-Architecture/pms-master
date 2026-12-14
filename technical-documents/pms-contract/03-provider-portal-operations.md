@@ -285,7 +285,7 @@ Response `PartnerBooking`
 
 Booking Relay adds the Customer Portal's `orderId`, the owning `squadCode`, `provider`, `branch` and `roomName` from its copy when it answers the Customer Portal (part 2, section 7).
 
-**`OWNER_COLLECTED` (PM13).** The owner of the room collects the payment for its own room. The detailed payment flow (payment session, link, refunds by the owning Provider Portal) is defined in the payment part of the contract, to follow. The fields `collectedBySquadCode` and `capturedAt` of the booking and the rules of this part that have the requesting squad refund its capture describe the earlier flow, and the payment part replaces them.
+**`OWNER_COLLECTED` (PM13).** The owner of the room collects the payment for its own room. This replaces Team 17 D18-4 and D18-12. The owning Provider Portal holds the rooms and records the booking, and keeps `total` so the receptionist sees the price. The detailed payment flow is defined in the payment part of the contract, to follow. The fields `collectedBySquadCode` and `capturedAt` of the booking and the rules of this part that have the requesting squad refund its capture describe the earlier flow, and the payment part replaces them.
 
 **Rules of the owning Provider Portal (Team 18 K81 to K85, K91).**
 - It looks up `pmsBookingId` first. A resend with a known key never creates a second booking: it returns the stored result.
