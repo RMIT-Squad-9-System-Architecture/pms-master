@@ -107,11 +107,12 @@ The consumer creates each topic on its broker (rule 8.4 of Squad 9's contract). 
 | `pms.reservation.cancel.request` | PMS, Booking Relay | Owning Provider Portal | That Provider Portal | `pmsBookingId` | `PartnerCancellationRequest` | PMS-API-14 |
 | `pms.reservation.cancel.response` | Owning Provider Portal | PMS, Booking Relay | PMS | `pmsBookingId` | `PartnerBooking` | PMS-API-14 |
 | `pms.reservation.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `pmsBookingId` | `PartnerBookingOutcome` | PMS-API-15 |
+| `pms.reservation.payment.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `orderId` | Refund outcome (part 4, section 6) | PMS-API-13, PMS-API-14 |
 | `pms.rating.snapshot` | PMS, Rating Sharing | Owning Provider Portal | That Provider Portal | `providerId` | `PartnerRatingSnapshot` | PMS-API-16 |
 
 Create, cancel and outcome use `pmsBookingId` as key. Create and cancel are on different topics, so nothing guarantees which of them arrives first. Neither side relies on an order: the owning Provider Portal keeps one record per `pmsBookingId`, and that stored state makes either order safe (sections 8 and 9).
 
-**Access.** The PMS user of part 1, section 4.2 may also write the request topics and read the response topics of PMS-API-12 to PMS-API-14 and `pms.rating.snapshot`, and create and read `pms.listing.*.request`, `pms.reservation.*.response` and `pms.reservation.outcome`. In Squad 9, PMS Integration Service (principal `pp-pms`) may write `pms.listing.*.request`, `pms.reservation.*.response` and `pms.reservation.outcome`, and create and read the other topics of this part. Squad 10 grants the same to its Provider Portal.
+**Access.** The PMS user of part 1, section 4.2 may also write the request topics and read the response topics of PMS-API-12 to PMS-API-14 and `pms.rating.snapshot`, and create and read `pms.listing.*.request`, `pms.reservation.*.response`, `pms.reservation.outcome` and `pms.reservation.payment.outcome`. In Squad 9, PMS Integration Service (principal `pp-pms`) may write `pms.listing.*.request`, `pms.reservation.*.response`, `pms.reservation.outcome` and `pms.reservation.payment.outcome`, and create and read the other topics of this part. Squad 10 grants the same to its Provider Portal. Each Provider Portal writes `pms.reservation.payment.outcome` only for its own orders, and Booking Relay accepts a message of that topic only from the owner of the order (part 4, section 6).
 
 ### 4.3 Timing and resends
 
@@ -388,12 +389,27 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 | Field | Type | Required | Rule |
 |---|---|---|---|
 | `pmsBookingId` | string | yes | |
+| `requestingSquadCode` | string | yes | **Added.** The squad of the requester, as authenticated by Booking Relay. With `orderId` it names the order of the quote and the payment |
+| `orderId` | string (UUID) | yes | **Added.** The order of the requester, unique only within `requestingSquadCode` |
 | `cancelledBy` | `CancelledBy` | yes | `CUSTOMER` for a request from the other squad's customer |
 | `reason` | string or null | no | At most 500 characters |
 | `requestedAt` | timestamp (UTC) | yes | When the requester's backend received the customer's request. Passed on unchanged in every resend. The owner judges the policy by it, not by `sentAt` (part 4, section 7) |
 | `createUnresolved` | boolean | no | Present only when `true`: the create of this order has no final result. The owner accepts the cancellation, records it before anything else, bars any later create with this `pmsBookingId`, and refunds in full without judging the policy. Booking Relay does not send it to `SQUAD-4` (part 4, section 7) |
 
 The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. This normal answer, for a cancellation that finds a booking, needs no flag: `keyClosed` matters only on a `BOOKING_NOT_FOUND`. The owner decides the cancellation by the `cancellationPolicy` of its quote and by `requestedAt`, and refunds (part 4, section 7; PM13). A booking stays cancellable after the subscription ends (PM11).
+
+**Bind the cancellation to its order.** The owner resolves the cancellation by `(requestingSquadCode, orderId)` among the quotes it issued, and checks `pmsBookingId` against the one it holds for that order, if it holds one. The closed key, the cancellation record and any refund belong to that order. If the owner holds no quote for the pair, or `pmsBookingId` belongs to another order or requester, it answers `INVALID_REQUEST` and changes nothing: no booking, no closure and no refund on any other order. A payment that is captured late on the session of the cancelled order is an unused payment of that same verified order, and the owner reconciles it against that order and refunds it under part 4, section 5.
+
+**The refund in the answer.** The answer carries `refund` (part 4, section 6): the amount, the status, the `version` of the owner and the `failureReason` of a failed refund. It is null when there is no refund. Example, a fragment of the payload of a cancellation that refunds in full (the other fields are those of `PartnerBooking`):
+
+```json
+"refund": {
+  "amount": { "currency": "USD", "value": "360.00" },
+  "status": "REFUND_PENDING",
+  "version": 1,
+  "failureReason": null
+}
+```
 
 **Cancel by key (K84).** Booking Relay may send a cancellation at any time, also while the result of the create is unknown, and before or after the create arrives (section 4.2).
 
@@ -423,9 +439,9 @@ Example: a Squad 10 customer books a Squad 9 room and cancels while the result i
 }
 ```
 
-Booking Relay reports `CANCELLED` with `bookingId` null, and the requesting squad refunds.
+Booking Relay reports `CANCELLED` with `bookingId` null. The owner refunds any payment of that order under part 4, section 5, and the requesting squad refunds nothing: it shows the refund state from `funds`.
 
-**How the create ends after such a cancellation (part 2, section 7).** When the create of that key is still unresolved, Booking Relay now knows it can never commit, and ends it with one `CREATE_RESOLVED` with `FAILED` and `failureCode` `CANCELLED`, not `NOT_CREATED`. When the create was already resolved as `CREATED`, that result stays, and the cancellation is handled as a normal cancellation of that booking. The requesting squad refunds at most once per order, whatever the order in which the cancellation answer and the outcomes arrive.
+**How the create ends after such a cancellation (part 2, section 7).** When the create of that key is still unresolved, Booking Relay now knows it can never commit, and ends it with one `CREATE_RESOLVED` with `FAILED` and `failureCode` `CANCELLED`, not `NOT_CREATED`. When the create was already resolved as `CREATED`, that result stays, and the cancellation is handled as a normal cancellation of that booking. The owner refunds at most once per order (part 4, section 5, rule R4), whatever the order in which the cancellation answer and the outcomes arrive.
 
 Example of a bare answer, and how Squad 10's reply is treated for M1. Team 20 records a cancellation that arrives before any create, but `keyClosed` on that reply is unconfirmed for M1 ([`Quang6574` on PR #11](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/11#issuecomment-7305397926)), so the reply is bare: the cancellation stays pending, Booking Relay keeps resending it, and nobody refunds:
 

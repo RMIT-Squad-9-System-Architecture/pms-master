@@ -226,6 +226,10 @@ The customer chose a room of the other squad and its stay. The owning Provider P
 | `squadCode` | string | yes | **Added.** The squad that owns the room, from the same part 1 answer |
 | `checkIn`, `checkOut` | date | yes | `checkIn` not before today in the branch time zone; `checkOut` after `checkIn`; at most 30 nights |
 | `quantity` | integer | yes | 1 to 20 |
+| `orderId` | string (UUID) | yes | **Added by part 4, section 3.** The requester's order, unique within the `squadCode` of the envelope |
+| `replacesOrderId` | string (UUID) | no | **Added by part 4, section 3.** The order that this quote replaces. Only for the same owner |
+| `guests.adults`, `guests.children` | integer | yes | **Added by part 4, section 3** |
+| `successUrl`, `cancelUrl` | string | yes | **Added by part 4, section 3.** Return addresses of the table of part 4, section 8 |
 | `membership` | | not sent | **Changed:** the PMS carries no membership (section 3, prices) |
 
 **Response** `Quote`, the fields of PP-API-06 with `squadCode`:
@@ -243,6 +247,7 @@ The customer chose a room of the other squad and its stay. The owning Provider P
 | `discount` | null | Always null |
 | `total` | Money | Equal to `subtotal` |
 | `expiresAt` | timestamp | Set by the owning Provider Portal. Squad 9's Provider Portal uses 15 minutes after the quote was created |
+| `payment.mode`, `paymentUrl`, `paymentSessionId`, `cancellationPolicy` | | **Added by part 4, section 3.** `OWNER_COLLECTED`; the HTTPS payment page of the owner; the session that the create sends back; the policy text that the owner decides a cancellation by |
 
 The quote holds no room (section 3). The customer must pay at or before `expiresAt`; a payment after it is refused and refunded in full (part 4, section 3).
 
@@ -264,7 +269,11 @@ Example: a Squad 9 customer quotes one Standard Double Room of Sakura Hotel in T
     "squadCode": "SQUAD-10",
     "checkIn": "2026-12-24",
     "checkOut": "2026-12-27",
-    "quantity": 1
+    "quantity": 1,
+    "orderId": "5d2a8f1c-7b3e-4c9d-a6f2-8e1b4c7d0a93",
+    "guests": { "adults": 2, "children": 0 },
+    "successUrl": "http://localhost:5173/orders/5d2a8f1c-7b3e-4c9d-a6f2-8e1b4c7d0a93/paid",
+    "cancelUrl": "http://localhost:5173/orders/5d2a8f1c-7b3e-4c9d-a6f2-8e1b4c7d0a93/cancelled"
   }
 }
 ```
@@ -291,7 +300,11 @@ Example: a Squad 9 customer quotes one Standard Double Room of Sakura Hotel in T
     "subtotal": { "currency": "USD", "value": "360.00" },
     "discount": null,
     "total": { "currency": "USD", "value": "360.00" },
-    "expiresAt": "2026-11-30T09:15:00Z"
+    "expiresAt": "2026-11-30T09:15:00Z",
+    "payment": { "mode": "OWNER_COLLECTED" },
+    "paymentUrl": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4",
+    "paymentSessionId": "b8e2c4a6-3d1f-4e7b-9a5c-0f2d6b8e4a13",
+    "cancellationPolicy": "Free cancellation until 24 hours before check-in. After that the first night is not refunded."
   }
 }
 ```
@@ -511,6 +524,7 @@ The customer cancels a booking of the other squad's room, including one whose re
 - A bare `BOOKING_NOT_FOUND` (no `keyClosed`, or `false`) is not final, like no answer and `BOOKING_IN_PROGRESS`. Booking Relay answers `OUTCOME_UNKNOWN` and keeps sending the cancellation with the same `pmsBookingId` (reconciliation, section 7). The requester shows the cancellation as pending and does not refund.
 - **Squad 10's Provider Portal for M1 (`Quang6574` on PR #11, 2026-12-01; part 3, sections 9 and 14).** When a cancellation arrives before any create of the key is committed, and no create is running, it records the key as cancelled, so a later create with that key cannot book, and answers `BOOKING_NOT_FOUND`. While a create of the key is running it answers `BOOKING_IN_PROGRESS`. Whether its `BOOKING_NOT_FOUND` to a cancellation carries `keyClosed` `true` is unconfirmed for M1, so Booking Relay treats it as bare: the requester gets `OUTCOME_UNKNOWN`, the cancellation stays pending, no refund starts, and Booking Relay keeps resending it (`ncpz` on PR #11 for Squad 10's Customer Portal).
 - If no attempt of the create has reached Booking Relay yet, it records the order as cancelled and answers `CANCELLED`. A create of that order read later is not forwarded and ends with `CREATE_RESOLVED` `FAILED`, `failureCode` `CANCELLED`.
+- **The cancellation is tied to the original order.** Booking Relay adds `requestingSquadCode` (the authenticated `squadCode` of the requester) and `orderId` to the cancellation that it sends to the owner (part 3, section 9), also when no booking and no create exist yet. The owner resolves it by that pair, so a cancellation before the create is bound to the order, quote and session of the requester. A mismatch changes nothing for any other order (part 4, section 7).
 - A repeated request for an order already cancelled returns the stored result.
 - Every cancellation, by the customer or by the receptionist, also produces one `BOOKING_CANCELLED` outcome (section 9). The owner refunds once (part 4, section 7). The requester shows the refund state from `funds`, whichever of the answer `CANCELLED` and this `BOOKING_CANCELLED` it reads first.
 
@@ -531,7 +545,8 @@ Example payloads (the envelope is as in section 7, with `type` `CancellationRequ
   "orderId": "5d2a8f1c-7b3e-4c9d-a6f2-8e1b4c7d0a93",
   "pmsBookingId": "6f8b2d4a-9c1e-4b7f-a3d5-0e2c8a6f1b94",
   "bookingId": "e1c7a4d9-3b6f-4e2a-8d5c-9f0b2a6e7c31",
-  "reason": "Change of travel plans"
+  "reason": "Change of travel plans",
+  "requestedAt": "2026-12-02T08:29:58Z"
 }
 ```
 
@@ -639,7 +654,7 @@ Example: the receptionist of Sakura Hotel approves the booking.
 }
 ```
 
-Conditional example: the create above got `OUTCOME_UNKNOWN`. Seven minutes later the owning Provider Portal answers Booking Relay's resend for the `pmsBookingId` with `BOOKING_NOT_FOUND`. The payload below applies only if the owner guarantees that this key cannot create a booking afterward (section 7). The requester then refunds the 360.00 USD once. Without that guarantee, Relay keeps reconciling and sends no `CREATE_RESOLVED`; the order stays pending and no refund starts.
+Conditional example: the create above got `OUTCOME_UNKNOWN`. Seven minutes later the owning Provider Portal answers Booking Relay's resend for the `pmsBookingId` with `BOOKING_NOT_FOUND`. The payload below applies only if the owner guarantees that this key cannot create a booking afterward (section 7). The owner refunds the 360.00 USD once under part 4, section 5, and the requester only shows the refund state from `funds` (zero payment calls by the requester). Booking Relay sends this outcome only after the refund is `REFUNDED` (part 4, section 6). Without that guarantee, Relay keeps reconciling and sends no `CREATE_RESOLVED`; the order stays pending.
 
 ```json
 {
@@ -655,12 +670,13 @@ Conditional example: the create above got `OUTCOME_UNKNOWN`. Seven minutes later
   "booking": null,
   "cancelledBy": null,
   "reason": null,
-  "funds": { "movement": "NONE", "status": "NOT_APPLICABLE", "amount": null, "reference": null, "failureReason": null },
+  "funds": { "movement": "OWNER_REFUND", "status": "SUCCEEDED", "amount": { "currency": "USD", "value": "360.00" }, "reference": null, "failureReason": null },
+  "version": 2,
   "occurredAt": "2026-11-30T09:12:00Z"
 }
 ```
 
-If the customer had cancelled instead, and the owning Provider Portal had answered that cancellation with `BOOKING_NOT_FOUND` and `keyClosed` `true` while the create was still unresolved, this outcome would be the same with `failureCode` `CANCELLED` (section 7). The cancellation answer `CANCELLED` and `BOOKING_CANCELLED`, both with no booking, come with it, and the requester refunds once, on the first of the three that it reads.
+If the customer had cancelled instead, and the owning Provider Portal had answered that cancellation with `BOOKING_NOT_FOUND` and `keyClosed` `true` while the create was still unresolved, this outcome would be the same with `failureCode` `CANCELLED` (section 7). The cancellation answer `CANCELLED` and `BOOKING_CANCELLED`, both with no booking, come with it, and the owner refunds once (part 4, section 7). The requester shows the refund state from the first of the three that it reads, and makes no payment call.
 
 ## 10. What Booking Relay keeps
 
@@ -726,7 +742,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 
 On the Provider Portal leg the owning Provider Portal answers with the codes of part 3, section 13, and Booking Relay passes `SUBSCRIPTION_INACTIVE` and `LISTING_NOT_PUBLISHED` on as `ROOM_NOT_FOUND`. A rejection that answers a resend of a create that Booking Relay already forwarded, or that Booking Relay reads after it has sent a resend of the key, ends the create only with `details.keyClosed` `true`; without the flag the requester gets `OUTCOME_UNKNOWN` and no error (section 7, a refusal to a resend).
 
-Example of an error response: the last room went while the customer paid. The requester refunds the capture (K67), and a `CREATE_RESOLVED` outcome with `FAILED` and `failureCode` `NOT_ENOUGH_ROOMS` follows.
+Example of an error response: the last room went while the customer paid. The owner refunds the payment in full (part 4, sections 5 and 6, K67), the requester refunds nothing and shows the refund state from `funds`, and a `CREATE_RESOLVED` outcome with `FAILED` and `failureCode` `NOT_ENOUGH_ROOMS` follows.
 
 ```json
 {
