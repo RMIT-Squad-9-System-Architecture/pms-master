@@ -585,10 +585,8 @@ Example, a Provider Portal of Squad 10 asks for two providers. `SQUAD-9` did not
 - A `missingSources` entry means that a source is not available. The Provider Portal shows the rows that it has and says that some sources are missing. **An unavailable source is never zero reviews.**
 - The Provider Portal consumes the summary only, never the reviews behind it. It shows each partner squad's row, and may add up the rows weighted by `reviewCount`.
 
-**What Rating Sharing does** (proposed by Team 18 and Team 19 on 15 December 2026, to be confirmed in the Ratings part)
-- It asks a Customer Portal again when its summary for a provider is missing or older than 10 minutes.
-- It keeps the last valid summary of a source for up to 24 hours, with the original `asOf`. After 24 hours it drops that row, and the source goes to `missingSources` if it does not answer.
-- It answers with the rows that it has and lists the sources that it lacks, instead of waiting for them past the 5 seconds of section 4.3.
+**What Rating Sharing does for the Provider Portal**
+- It answers with the rows that it has and lists the sources that it lacks, instead of waiting for them past the 5 seconds of section 4.3. How it gets and refreshes the summaries from the Customer Portals, and how long it keeps an older one, is decided in the Ratings part (Team 18 and Team 19). The Provider Portal only sees `asOf` and `missingSources`.
 - It answers `INVALID_REQUEST` (`retryable` false, `details.providerIds` with the ids concerned) when a `providerId` is not a provider of the requesting squad with a shared room, or when `providerIds` is empty or has more than 100 entries.
 
 **This section is provisional** until the Customer Portal rating contract (the Ratings part) is reviewed, as part 1, open point 7 says. The request and the answer do not depend on how Rating Sharing fills its rows from the Customer Portals.
