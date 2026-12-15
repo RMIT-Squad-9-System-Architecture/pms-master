@@ -220,7 +220,8 @@ In demo and production only an HTTPS origin of the table is accepted. In dev the
 |---|---|---|
 | `SQUAD-4` | test, production | `https://checkout.stripe.com` |
 | `SQUAD-10` | test, production | The Stripe Checkout domain of Squad 10's Provider Portal, to be listed by Team 20 |
-| `SQUAD-9` | test, production | The PayPal checkout domain of Squad 9's Provider Portal, to be listed by Team 17 |
+| `SQUAD-9` | test | `https://www.sandbox.paypal.com` (the PayPal sandbox approval page, `/checkoutnow?token=<order id>`, as in PayPal's Orders v2 documentation) |
+| `SQUAD-9` | production | `https://www.paypal.com` (the live approval page, same path as the sandbox. Team 17 confirms it with the first live order) |
 
 ## 9. Errors
 
