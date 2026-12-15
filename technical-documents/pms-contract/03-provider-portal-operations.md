@@ -7,7 +7,7 @@ created: 2026-12-01
 # PMS contract, part 3: Provider Portal operations (draft 0.1)
 
 > [!abstract] Summary
-> The Provider Portal part of the PMS contract between Squad 9 and Squad 10: the Kafka messages between a Provider Portal and the PMS. A Provider Portal publishes and withdraws its shared rooms (module Listing Publication). Booking Relay forwards to the Provider Portal that owns the room the quotes, bookings and cancellations that part 2 receives from a Customer Portal, and the Provider Portal sends back the receptionist's decision. Rating Sharing sends each owning Provider Portal the rating summary that the customers of other squads gave its providers. The owning Provider Portal holds the rooms and records the booking as `PARTNER_COLLECTED`: the squad whose customer books collects and refunds the money. Team 17 wrote this part. Every point is **Proposed by Squad 9** until Squad 10 confirms it. On 10 December 2026 Squad 9 proposed adding Squad 4 ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]]); Team 18 reviewed that on PR #12, Squad 10 and Squad 4 have not.
+> The Provider Portal part of the PMS contract between Squad 9 and Squad 10: the Kafka messages between a Provider Portal and the PMS. A Provider Portal publishes and withdraws its shared rooms (module Listing Publication). Booking Relay forwards to the Provider Portal that owns the room the quotes, bookings and cancellations that part 2 receives from a Customer Portal, and the Provider Portal sends back the receptionist's decision. Rating Sharing sends each owning Provider Portal the rating summary that the customers of other squads gave its providers. The owning Provider Portal holds the rooms and records the booking as `OWNER_COLLECTED`: the owner of the room collects the money for its own room. Team 17 wrote this part. Every point is **Proposed by Squad 9** until Squad 10 confirms it. On 10 December 2026 Squad 9 proposed adding Squad 4 ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]]); Team 18 reviewed that on PR #12, Squad 10 and Squad 4 have not.
 
 **Điều hướng:** ⬆ [[technical-documents/pms-contract/00-index|PMS Contract]] · [[technical-documents/pms-contract/01-search-operations|Part 1, search]] · [[technical-documents/pms-contract/02-booking-operations|Part 2, booking]] · [[design-rationales/01-pms-plan|PMS Plan]] · [[AGENTS|Project Rules]]
 
@@ -28,7 +28,7 @@ created: 2026-12-01
 | PP-PMS-S02 | A provider with an active PMS subscription shares its rooms with the other platforms |
 | Lecturer, Project Discussion, 23 November 2026 | Each team of both squads contributes to the PMS and connects to it; the Provider Portal publishes its rooms to the PMS; "Each of you keep a copy of your PMS contract in your repository." |
 | Lecturer, Project Discussion thread 5, 25 November 2026 | The 200 USD a year is "the fee an accommodation provider pays to have their rooms accessible to any platform participating in the PMS". When it ends, the rooms are no longer accessible on any platform |
-| PMS plan, sections 3 to 10 | The PMS keeps static room data only (PM6); topics `pms.<domain>.<action>.request` and `.response` (PM4); Booking Relay waits 3 seconds for the owning Provider Portal and resends once after 1 second (PM5); `PARTNER_COLLECTED` (PM13); subscription end (PM10, PM11) |
+| PMS plan, sections 3 to 10 | The PMS keeps static room data only (PM6); topics `pms.<domain>.<action>.request` and `.response` (PM4); Booking Relay waits 3 seconds for the owning Provider Portal and resends once after 1 second (PM5); `OWNER_COLLECTED` (PM13); subscription end (PM10, PM11) |
 | Part 1, section 10 | The publish message carries the fields that Listing Search needs and that PM6 does not list: `maxGuests`, the branch, the provider's public data and `subscriptionValidTo` |
 | Part 2, section 12, open point 3 | The Provider Portal part carries the same fields as part 2 to the owning Provider Portal, adds `deadlineAt`, `BOOKING_NOT_FOUND` keyed by `pmsBookingId`, the cancellation by key and the reconciliation of part 2, section 7, and names the reply that guarantees that no create can still commit |
 | Team 18 K81 to K85, K90, K91 | The result `OUTCOME_UNKNOWN`, reconciliation by key, cancellation by key, finality of `BOOKING_NOT_FOUND`, and the owner deadline of `sentAt` plus 30 seconds with 5 seconds of tolerance |
@@ -324,7 +324,7 @@ Booking Relay forwards a create of part 2 (PMS-API-07) with the fields of that c
 | `requestingSquadCode` | string | yes | The squad whose customer books; equal to the envelope's `squadCode` |
 | `guest` | object | yes | `fullName`, `email`, `phone`, `countryCode` only (PM7). It is the `customer` object of part 2, under the name this leg uses |
 | `adults`, `children` | integer | yes | `adults` at least 1; `quantity` at most `adults` + `children` |
-| `payment` | object | yes | `mode` `PARTNER_COLLECTED`, `status` `CAPTURED`, `collectedBySquadCode`, `amount` (`Money`, the quote `total`) and `capturedAt` (when the requesting squad's gateway confirmed the capture) |
+| `payment` | object | yes | `mode` `OWNER_COLLECTED`, `status` `CAPTURED`, `collectedBySquadCode`, `amount` (`Money`, the quote `total`) and `capturedAt` (when the requesting squad's gateway confirmed the capture) |
 
 Response `PartnerBooking`
 
@@ -343,7 +343,7 @@ Response `PartnerBooking`
 
 Booking Relay adds the Customer Portal's `orderId`, the owning `squadCode`, `provider`, `branch` and `roomName` from its copy when it answers the Customer Portal (part 2, section 7).
 
-**`PARTNER_COLLECTED` (PM13, D18-4).** The requesting squad has already collected the payment into its own platform account. The owning Provider Portal holds the rooms and records the booking, but moves no money: no escrow, no payment gateway call, no release on the check-in day, no refund. It keeps `total` so the receptionist sees the price. When the booking is rejected or cancelled, the requesting squad refunds its own capture. Money for the owning squad's provider is settled between the squads outside the sandbox, from the settlement record of part 2, section 10.
+**`OWNER_COLLECTED` (PM13).** The owner of the room collects the payment for its own room. This replaces Team 17 D18-4 and D18-12. The owning Provider Portal holds the rooms and records the booking, and keeps `total` so the receptionist sees the price. The detailed payment flow is defined in the payment part of the contract, to follow. The fields `collectedBySquadCode` and `capturedAt` of the booking and the rules of this part that have the requesting squad refund its capture describe the earlier flow, and the payment part replaces them.
 
 **Rules of the owning Provider Portal (Team 18 K81 to K85, K91).**
 - It looks up `pmsBookingId` first. A resend with a known key never creates a second booking: it returns the stored result.
@@ -382,7 +382,7 @@ Example: the create of part 2, forwarded by Booking Relay to Squad 10's Provider
     "adults": 2,
     "children": 0,
     "payment": {
-      "mode": "PARTNER_COLLECTED",
+      "mode": "OWNER_COLLECTED",
       "status": "CAPTURED",
       "collectedBySquadCode": "SQUAD-9",
       "amount": { "currency": "USD", "value": "360.00" },
@@ -566,13 +566,12 @@ A review is about a provider as a whole; Room is one rating category. The summar
 - When no summary has arrived, or the partner Customer Portal cannot answer, Rating Sharing sends nothing. It never sends zero for an outage.
 - The owning Provider Portal that holds no snapshot for a provider and partner squad shows "no summary yet", never zero. It consumes the summary only, never the reviews behind it.
 
-## 12. Subscription, renewal and settlement
+## 12. Subscription and renewal
 
 - Each Provider Portal collects the 200 USD yearly subscription of its own providers (PM9, PP-PMS-S01).
 - **Checks (PM10).** Listing Search leaves out rooms whose subscription has ended (part 1, section 3). Booking Relay checks `subscriptionValidTo` when it reads a new quote or create (part 2, section 3). A PMS job withdraws those rooms every minute; both checks apply before it runs. The owning Provider Portal also checks its own subscription for a new quote or create.
-- **End (PM11).** Booking Relay refuses new quotes and creates from the end instant of section 3, even when the requester captured the payment earlier; Team 20 agrees (part 2, section 12, point 7). Bookings already pending or confirmed continue to their end. The lecturer confirmed that the rooms are then not accessible on any platform; letting earlier bookings finish is Squad 9's reading, which Team 20 supports subject to the lecturer's confirmation. Part 2, section 12, point 9 keeps it apart from settlement and from the customer cancellation cutoff.
+- **End (PM11).** Booking Relay refuses new quotes and creates from the end instant of section 3, even when the requester captured the payment earlier; Team 20 agrees (part 2, section 12, point 7). Bookings already pending or confirmed continue to their end. The lecturer confirmed that the rooms are then not accessible on any platform; letting earlier bookings finish is Squad 9's reading, which Team 20 supports subject to the lecturer's confirmation. Part 2, section 12, point 9 keeps it apart from the customer cancellation cutoff.
 - **Renewal (Team 17 D18-3).** A provider may pay for the next year during the last 30 days of the current one. The next year starts the day after the current one ends. Once it is paid, the Provider Portal publishes every shared room again with the new `subscriptionValidTo`, so the rooms are never withdrawn and `pmsListingId` stays the same. A provider who renews after the end buys a new subscription; its rooms were withdrawn and are published again after payment.
-- **Settlement.** Booking Relay keeps the settlement record of part 2, section 10 (Team 17 D18-12): the owning `providerId`, the booking `total`, and `DUE` from the check-in day or `NOT_DUE` when the booking is rejected or cancelled. The squads pay what is due outside the sandbox.
 
 ## 13. Errors
 
@@ -613,7 +612,6 @@ The open points for Squad 4 are in [[design-rationales/01-pms-plan#13. Squad 4 j
 |---|---|
 | Send only the changed fields of a room | The PMS would merge fields, and a lost or late message would leave a wrong record. A whole record with a version needs no merge, and an older version is ignored |
 | The PMS keeps availability for a stay | The owning Provider Portal is the only source of free rooms; a copy in the PMS would sell rooms that are gone. The quote and the create check the rooms at the owner (PM6) |
-| Escrow or a payment through the owning Provider Portal for partner bookings | The PMS would carry payment accounts. The requesting squad collects and refunds (PM13); the squads settle from the settlement record |
 | Booking Relay treats every `BOOKING_NOT_FOUND` after the deadline as final | A Provider Portal whose clock is outside the tolerance, or whose create is still running, could still book a room for a customer who was refunded (part 2, section 7) |
 | Booking Relay keeps a list of which squad gives the guarantee | The guarantee depends on how each Provider Portal stores keys and may change; a flag in the reply (`keyClosed`) travels with each answer and needs no configuration in the PMS |
 | A rating summary per room | Reviews are about a provider, not a room (D18-2) |
