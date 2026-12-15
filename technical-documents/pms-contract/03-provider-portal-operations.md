@@ -406,10 +406,13 @@ The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `c
 "refund": {
   "amount": { "currency": "USD", "value": "360.00" },
   "status": "REFUND_PENDING",
-  "version": 1,
-  "failureReason": null
+  "version": 1
 }
 ```
+
+`failureReason` is present only when `status` is `REFUND_FAILED` (part 4, section 6).
+
+**A refusal by the policy.** `CANCELLATION_NOT_ALLOWED` is final. Its `error.details` carries `pmsBookingId` and `refund` null, and may carry `denyReason`: `PAST_CHECKIN` or `INVALID_STATUS` (part 4, section 7). A requester that does not find `denyReason` shows its general text.
 
 **Cancel by key (K84).** Booking Relay may send a cancellation at any time, also while the result of the create is unknown, and before or after the create arrives (section 4.2).
 
@@ -571,6 +574,170 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | Booking Relay treats every `BOOKING_NOT_FOUND` after the deadline as final | A Provider Portal whose clock is outside the tolerance, or whose create is still running, could still book a room for a customer who was refunded (part 2, section 7) |
 | Booking Relay keeps a list of which squad gives the guarantee | The guarantee depends on how each Provider Portal stores keys and may change; a flag in the reply (`keyClosed`) travels with each answer and needs no configuration in the PMS |
 | A rating summary per room | Reviews are about a provider, not a room (D18-2) |
+
+## 16. Squad 4: the payment messages of its Provider Portal
+
+Squad 4 wrote this section for the quote request, the cancellation answer and the refund outcome of its own Provider Portal (message 63, 15 December 2026). It adds to the rules of part 2 (sections 6 to 9) and part 4, and changes none. Squad 9 and Squad 10 follow the same rules and use their own gateway. In the examples Squad 9's Customer Portal is the requester and `SQUAD-4` is the owner. All identifiers are illustrative.
+
+### 16.1 What is specific to Stripe
+
+| Subject | Squad 4's Provider Portal |
+|---|---|
+| Payment page | `https://checkout.stripe.com`, in test and in production (part 4, section 8) |
+| A session is paid | `payment_status` `paid` of the Checkout Session, read together with the status of its PaymentIntent. A session that is `complete` is not enough, and a PaymentIntent that is `processing` keeps the answer `PREVIOUS_SESSION_NOT_CLOSED` (quote) or `BOOKING_UNAVAILABLE` (create) |
+| Idempotency of a refund | The refund operation key is sent as `Idempotency-Key` and copied into the metadata of the refund. Stripe keeps a key for at least 24 hours, so the owner repeats a refund order with the same key and parameters only within 24 hours of the first call. After that it looks the refund up and reconciles (part 4, section 6) |
+| Lookup after a lost reply | By the refund ID when it is known. Otherwise it lists the refunds of the original payment and matches the operation key, the amount and the currency |
+
+How the `failure_reason` of a Stripe refund maps to the `failureReason` of part 4, section 6:
+
+| Verified Stripe failure | `failureReason` |
+|---|---|
+| `lost_or_stolen_card`, `expired_or_canceled_card` | `CARD_UNUSABLE` |
+| `insufficient_funds` | `INSUFFICIENT_FUNDS` |
+| `declined` | `GATEWAY_DECLINED` |
+| An outage that prevented the creation of the refund on every attempt, and the owner stopped trying | `GATEWAY_UNAVAILABLE` |
+| `merchant_request`, `charge_for_pending_refund_disputed`, `unknown`, and any other verified failure | `OTHER` |
+
+One timeout or one empty lookup is not a failure. `GATEWAY_UNAVAILABLE` needs an outage on every attempt (part 4, section 6).
+
+### 16.2 Decisions on a cancellation
+
+| State of the order at the owner | Answer | Refund |
+|---|---|---|
+| A final result is already stored | The stored result, with the current `correlationId` | The stored refund, never a second one |
+| `PENDING_APPROVAL` | `OK`, `CANCELLED`, at any time | The full amount, `REFUND_PENDING` |
+| `CONFIRMED`, `requestedAt` before check-in | `OK`, `CANCELLED`, even when the message arrives after check-in | The full amount, `REFUND_PENDING` |
+| `CONFIRMED`, `requestedAt` at or after check-in | `CANCELLATION_NOT_ALLOWED`, `denyReason` `PAST_CHECKIN` | None, `refund` null |
+| Another state that cannot be cancelled, including a rejected booking | `CANCELLATION_NOT_ALLOWED`, `denyReason` `INVALID_STATUS` | None. An earlier refund stays |
+| The last day of the stay has passed | `BOOKING_ENDED` (before the two refusals above) | None |
+| The create is still running | `BOOKING_IN_PROGRESS`, `retryable` true | None from this request |
+| No booking, and the key is closed by this cancellation | `BOOKING_NOT_FOUND`, `details.keyClosed` true, `refund` null | A late payment is recovered on its own (part 4, section 5) |
+
+### 16.3 Examples
+
+**The replacement is refused because the earlier order was paid** (`pms.reservation.quote.response`, key `roomId`). Part 4, section 3 says what the requester does next.
+
+```json
+{
+  "messageId": "fc5a021d-1bdc-4d1e-8545-000000000003",
+  "correlationId": "a19b0000-33e0-4000-8641-000000000001",
+  "type": "Quote",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-9",
+  "sentAt": "2026-12-15T09:12:03Z",
+  "status": "ERROR",
+  "error": {
+    "code": "QUOTE_MISMATCH",
+    "message": "The previous order was paid.",
+    "retryable": false,
+    "details": { "reason": "PREVIOUS_ORDER_PAID" }
+  },
+  "payload": null
+}
+```
+
+**A cancellation at or after check-in is refused** (`pms.reservation.cancel.response`, key `pmsBookingId`):
+
+```json
+{
+  "messageId": "fc5a021d-1bdc-4d1e-8545-000000000007",
+  "correlationId": "a19b0000-33e0-4000-8641-000000000004",
+  "type": "PartnerBooking",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-9",
+  "sentAt": "2026-12-15T09:14:03Z",
+  "status": "ERROR",
+  "error": {
+    "code": "CANCELLATION_NOT_ALLOWED",
+    "message": "The cancellation was requested at or after check-in.",
+    "retryable": false,
+    "details": {
+      "pmsBookingId": "pms-order-107",
+      "denyReason": "PAST_CHECKIN",
+      "refund": null
+    }
+  },
+  "payload": null
+}
+```
+
+**The refund of an unused payment** (`pms.reservation.payment.outcome`, key `orderId`). No create arrived, so no booking used the payment. The quote expired at 09:15 and the customer had paid at 09:12, so the refund starts at 09:20 (part 4, R2). Version 1:
+
+```json
+{
+  "messageId": "fc5a021d-1bdc-4d1e-8545-000000000009",
+  "correlationId": "a19b0000-33e0-4000-8641-000000000005",
+  "type": "PartnerPaymentOutcomeChanged",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-4",
+  "sentAt": "2026-12-15T09:20:01Z",
+  "status": "OK",
+  "payload": {
+    "orderId": "4d1c7e90-3a52-4b86-9f0e-c2a8d5e1b673",
+    "requestingSquadCode": "SQUAD-9",
+    "paymentSessionId": "740f5cd3-ab95-4e08-a641-40c37d4a7065",
+    "version": 1,
+    "paymentStatus": "REFUND_PENDING",
+    "reason": "UNUSED_PAYMENT_RECOVERED",
+    "amount": { "currency": "USD", "value": "480.00" },
+    "occurredAt": "2026-12-15T09:20:00Z"
+  }
+}
+```
+
+Version 2, when the owner has verified the full refund at 09:21 (the same fields, with a new `messageId`, `sentAt`, `version`, `paymentStatus` and `occurredAt`):
+
+```json
+{
+  "messageId": "fc5a021d-1bdc-4d1e-8545-000000000010",
+  "correlationId": "a19b0000-33e0-4000-8641-000000000005",
+  "type": "PartnerPaymentOutcomeChanged",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-4",
+  "sentAt": "2026-12-15T09:21:01Z",
+  "status": "OK",
+  "payload": {
+    "orderId": "4d1c7e90-3a52-4b86-9f0e-c2a8d5e1b673",
+    "requestingSquadCode": "SQUAD-9",
+    "paymentSessionId": "740f5cd3-ab95-4e08-a641-40c37d4a7065",
+    "version": 2,
+    "paymentStatus": "REFUNDED",
+    "reason": "UNUSED_PAYMENT_RECOVERED",
+    "amount": { "currency": "USD", "value": "480.00" },
+    "occurredAt": "2026-12-15T09:21:00Z"
+  }
+}
+```
+
+Version 3, only when the owner has verified that Stripe later failed that same refund (`failureReason` `CARD_UNUSABLE`). The booking result and the closed key do not change:
+
+```json
+{
+  "messageId": "fc5a021d-1bdc-4d1e-8545-000000000011",
+  "correlationId": "a19b0000-33e0-4000-8641-000000000005",
+  "type": "PartnerPaymentOutcomeChanged",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-4",
+  "sentAt": "2026-12-15T09:25:01Z",
+  "status": "OK",
+  "payload": {
+    "orderId": "4d1c7e90-3a52-4b86-9f0e-c2a8d5e1b673",
+    "requestingSquadCode": "SQUAD-9",
+    "paymentSessionId": "740f5cd3-ab95-4e08-a641-40c37d4a7065",
+    "version": 3,
+    "paymentStatus": "REFUND_FAILED",
+    "reason": "UNUSED_PAYMENT_RECOVERED",
+    "failureReason": "CARD_UNUSABLE",
+    "amount": { "currency": "USD", "value": "480.00" },
+    "occurredAt": "2026-12-15T09:25:00Z"
+  }
+}
+```
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/pms-contract/00-index|PMS Contract]]
