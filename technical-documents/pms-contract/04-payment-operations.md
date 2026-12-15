@@ -98,7 +98,7 @@ created: 2026-12-15
 | # | Rule |
 |---|---|
 | R1 | A payment into the session of an `orderId` for which the owner holds no booking is an **unused payment** |
-| R2 | The owner refunds an unused payment **5 minutes** after `max(paid_at, expiresAt)`. `paid_at` is the moment the gateway confirms the payment, as verified by the owner. For Stripe it is the `created` time of the verified event. The definition for PayPal is open point 3 |
+| R2 | The owner refunds an unused payment **5 minutes** after `max(paid_at, expiresAt)`. `paid_at` is the moment the gateway confirms the payment, as verified by the owner. For Stripe it is the `created` time of the verified event. For PayPal it is the `create_time` of the capture, which the owner reads from the order (`purchase_units[].payments.captures[]`) once the capture `status` is `COMPLETED`; the order's own `create_time` is not used, because it can be earlier than the capture (16 seconds earlier in PayPal's example). The same value decides `QUOTE_EXPIRED` at create (section 4) |
 | R3 | The refund is the full amount |
 | R4 | For one `orderId` a refund and a create exclude each other, also against a create that is already running. The contract fixes the result only; the owner chooses how |
 | R5 | A create that arrives after the refund is refused with `QUOTE_EXPIRED`, `details.reason` `UNUSED_PAYMENT_RECOVERED` and `details.keyClosed` `true` |
@@ -186,7 +186,7 @@ In demo and production only the exact HTTPS addresses of the table are accepted.
 
 1. **Squad 4's wording.** Squad 4 writes the wording of the quote request, the cancellation answer and the refund outcome for its side (due 18/12/2026). Where its wording differs from this part, Team 17 reports it to Squad 10 and Team 18 before the merge.
 2. **Points on which Squad 4 and Team 17 differ** (Squad 4's answer of 15 December): `createUnresolved` as an optional field that every owner must accept (Squad 4 prefers not to add it); the 24-hour limit of `REFUND_FAILED` (Squad 4 prefers none); `REFUNDED` as final (Squad 4 prefers a change to `FAILED` when the bank returns the money). This part writes Team 17's position. If Squad 4 and Team 17 agree on another text, this part changes before the merge.
-3. **`paid_at` of PayPal.** This part names the Stripe definition only. Team 17 names the PayPal field for Squad 9's Provider Portal before the merge.
+3. **`paid_at` of PayPal.** Defined in R2 from PayPal's Orders v2 documentation. It is not yet tested against the PayPal sandbox, and a capture that is not `COMPLETED` when the owner verifies it counts as not paid (`PAYMENT_NOT_COMPLETED`). Team 17 checks it before the merge.
 4. **Squad 10's rows.** The addresses of Squad 10's Customer Portal (Team 19) and the payment page domain of its Provider Portal (Team 20).
 5. **Squad 9's demo row** (Team 18), before 22/12/2026.
 6. **Rating** between the two Customer Portals (part 3, section 11) is not changed by this part.
