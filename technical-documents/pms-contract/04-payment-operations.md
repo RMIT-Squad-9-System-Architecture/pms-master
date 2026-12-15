@@ -1,0 +1,215 @@
+---
+tags: [api-contract, pms, kafka, payment, milestone-1]
+aliases: [PMS Contract Payment, PMS payment operations, OWNER_COLLECTED payment flow]
+status: proposed
+created: 2026-12-15
+---
+# PMS contract, part 4: payment (draft 0.1)
+
+> [!abstract] Summary
+> The payment part of the PMS contract. Every booking through the PMS is `OWNER_COLLECTED`: the owner of the room sells the room, collects the money on its own payment page, and refunds it. The requesting Customer Portal captures nothing and refunds nothing. This part adds to the quote the payment link and the cancellation policy, replaces the captured payment of a create with a payment session that the owner verifies itself, defines how the owner recovers a payment that has no booking, adds the topic `pms.reservation.payment.outcome` for refund results, moves the cancellation decision to the owner, and lists the return addresses and payment domains. It replaces the earlier flow in which the requester captured and refunded (part 2, section 3, and part 3, section 8, as written before this part). The rules are written in terms of results (paid, refunded, session expired), not the events of one gateway: the Provider Portal of Squad 9 uses PayPal, and those of Squad 10 and Squad 4 use Stripe. Team 17 wrote the decisions; Squad 4 writes the wording for its own side. Every point is **Proposed by Squad 9** until Squad 10 and Squad 4 confirm it.
+
+**Điều hướng:** ⬆ [[technical-documents/pms-contract/00-index|PMS Contract]] · [[technical-documents/pms-contract/02-booking-operations|Part 2, booking]] · [[technical-documents/pms-contract/03-provider-portal-operations|Part 3, Provider Portals]] · [[design-rationales/01-pms-plan|PMS Plan]] · [[AGENTS|Project Rules]]
+
+## 1. Scope and sources
+
+| Item | Value |
+|---|---|
+| Part | Payment of a booking of the other squad's room: quote, create, refund of an unused payment, refund outcome, cancellation, return addresses |
+| Written by | Squad 9, Team 17 (Booking Relay, PM3). Squad 4 writes the wording of the quote request, the cancellation answer and the refund outcome for its own Provider Portal (due 18/12/2026) |
+| Operations changed | PMS-API-06 and PMS-API-12 (quote), PMS-API-07 and PMS-API-13 (create), PMS-API-08 and PMS-API-14 (cancel), PMS-API-09 (outcome). New topic `pms.reservation.payment.outcome` |
+| Level | Ultimo, Kafka only (BE-U09) |
+| Status | Proposed by Squad 9 on 2026-12-15. PR #14 (merged 2026-12-15) already removed `PARTNER_COLLECTED` and the `DUE` settlement. When this part is merged, its text wins over the earlier payment text of parts 2 and 3 and of the PMS plan |
+| Not in this part | Rating between the two Customer Portals and the Provider Portals (part 3, section 11), which is settled separately |
+
+| Source | Text |
+|---|---|
+| Message 16 (13 December 2026, Team 17 to Team 18) | Every booking through the PMS is `OWNER_COLLECTED`, and the Provider Portal closes the payment link when a quote expires |
+| Message 20 (13 December 2026, Team 18 to Team 17) | Team 18 agrees to both decisions, confirms four points, and proposes ten points for the payment part |
+| Message 24 (14 December 2026, Team 17 to Team 18) | Team 17 accepts the ten points (five changes of wording), a new `orderId` for every quote with `replacesOrderId`, and the deadline of 27/12/2026 |
+| Message 28 (14 December 2026, Team 18 to Team 17) | Team 18 accepts message 24, `requestedAt` for cancellation, `FUNDS_UPDATED` with `OWNER_REFUND`, `CANCELLATION_REFUSED`, the shared table of return addresses, and closing PR #13 when this part is merged |
+| Message 29 (14 December 2026, Team 19 to Team 17) | Team 19 accepts a new `orderId` for every quote and `replacesOrderId`, and the five new tasks of its Customer Portal |
+
+## 2. Principles
+
+| # | Rule |
+|---|---|
+| P1 | Every booking through the PMS is `OWNER_COLLECTED`. `payment.mode` has one value. A requester never captures, holds or refunds the money of a room of the other squad |
+| P2 | The customer pays on a payment page of the owner. The requester only sends the customer there and sends the create when the customer returns through `successUrl` |
+| P3 | The owner never trusts the return of the customer. It asks its payment gateway whether the session was paid (section 4) |
+| P4 | A payment that has no booking is refunded in full by the owner (section 5) |
+| P5 | The contract describes results, not gateway events. How an owner finds that a session was paid is its own choice |
+| P6 | The owner decides a cancellation by the `cancellationPolicy` that it wrote in the quote (section 7) |
+
+## 3. Quote (PMS-API-06 and PMS-API-12)
+
+**The request has these fields besides those of part 2, section 6, and part 3, section 7.**
+
+| Field | Type | Required | Rule |
+|---|---|---|---|
+| `orderId` | string (UUID) | yes | The requester's order. It is unique only within the requesting squad, so the owner keys it with `requestingSquadCode` |
+| `replacesOrderId` | string (UUID) | no | The order that this quote replaces (the customer changed the dates, the room or the guests, or the earlier quote expired). Booking Relay passes it on from PMS-API-06 to PMS-API-12 |
+| `guests.adults`, `guests.children` | integer | yes | `adults` at least 1, `children` at least 0 (send 0 when there are none). The owner stores them with the `orderId` and the quote |
+| `successUrl`, `cancelUrl` | string | yes | Where the customer returns after paying or cancelling. The owner passes them to its gateway and adds nothing to them, and accepts only addresses of the table of section 8 |
+
+**A successful quote has these fields besides those of part 2, section 6.**
+
+| Field | Type | Rule |
+|---|---|---|
+| `payment.mode` | `PmsPaymentMode` | `OWNER_COLLECTED` |
+| `paymentUrl` | string | An HTTPS address of the owner's payment page, on a domain of section 8. The requester sends the customer to exactly this address |
+| `paymentSessionId` | string (UUID) | Issued by the owner. The requester stores it with the `quoteId` and the `orderId` and sends it back unchanged in the create |
+| `cancellationPolicy` | string | Written by the owner. The requester shows it unchanged before the customer pays. The owner decides a cancellation by this text (section 7) |
+| `expiresAt` | timestamp | 15 minutes after the quote |
+
+**Rules**
+- **One quote and one session for each order.** For one requesting squad and `orderId` the owner issues at most one successful quote with one payment session. The same request again returns the same quote, expiry, link and `paymentSessionId`. A different request under the same `orderId` is refused with `QUOTE_MISMATCH`.
+- **No link, no quote.** If the owner cannot create the payment link, it answers `BOOKING_UNAVAILABLE` (`retryable` true) with a null payload. It never answers a quote without payment information.
+- **A replaced order.** When a quote carries `replacesOrderId`, the owner closes the session of the earlier order if its gateway allows it. A session that cannot be closed is not an error: a customer who still pays through the old link is refunded by section 5.
+- **An expired quote.** Closing the session at `expiresAt` is best effort and not required. What is required is that a payment that is made after `expiresAt` is refused with `QUOTE_EXPIRED` and refunded in full.
+- **`QUOTE_SUPERSEDED` comes only at the create step (PMS-API-13),** for a payment of an order that a newer quote has replaced. At the quote step the owner answers only `INVALID_REQUEST`, `QUOTE_MISMATCH` and `BOOKING_UNAVAILABLE`. After `QUOTE_SUPERSEDED` the requester sends no create for the replaced order. If a create still arrives, the owner refuses it with `QUOTE_SUPERSEDED`.
+
+## 4. Create (PMS-API-07 and PMS-API-13)
+
+**The `payment` object of a create has only these fields:** `mode` (`OWNER_COLLECTED`) and `paymentSessionId` (the value from the quote). The fields `status`, `amount`, `capturedAt`, `collectedBySquadCode`, `gateway`, `reference` and `payoutReceiver` of the earlier flow are removed. The requester sends a create only when the customer returns through `successUrl`. A return through `cancelUrl` creates nothing and cancels nothing.
+
+**The owner verifies the payment itself.** When it reads a create, the owner asks its gateway about the session, and does not rely only on a notification. A customer who returns through `successUrl` has not proved that the payment succeeded. The owner checks that the session was not used before, belongs to this requesting squad, this `orderId` and this quote, has the right amount and currency, and that the guests of the create match the quote. A create that arrives after `successUrl` is not refused as "not paid" when the customer has paid.
+
+| Situation | Answer | Refund |
+|---|---|---|
+| Valid, in time, rooms free | `OK`, booking `PENDING_APPROVAL` | none |
+| Guests, customer name, session or order differ from the quote | `QUOTE_MISMATCH` | the owner refunds (section 5) |
+| The customer paid after `expiresAt` | `QUOTE_EXPIRED` | in full |
+| The unused payment was already refunded (section 5) | `QUOTE_EXPIRED` with `details.reason` `UNUSED_PAYMENT_RECOVERED` and `details.keyClosed` `true` | already done |
+| The quote was replaced by a newer order | `QUOTE_SUPERSEDED` | in full |
+| No room left when the create arrives | `NOT_ENOUGH_ROOMS` | in full |
+| Amount or currency differ from the quote | `PAYMENT_AMOUNT_MISMATCH` | in full |
+| The session ended without payment | `PAYMENT_NOT_COMPLETED` | none (nothing was paid) |
+| Wrong input (address, missing field, wrong mode, guests in the wrong format) | `INVALID_REQUEST` (`retryable` false) | none |
+| The owner cannot verify yet, still before the deadline | `BOOKING_UNAVAILABLE` (`retryable` true), on the Provider Portal leg only: Booking Relay does not pass it to the requester, which gets `OUTCOME_UNKNOWN` (part 2, section 7). A resend keeps the key, the data and `deadlineAt` | none yet |
+
+- **`keyClosed`.** When the owner refuses a create and is sure that no booking will ever be made for that `pmsBookingId` (the payment was refunded, or the customer did not pay and the session is closed), the refusal carries `error.details.keyClosed` `true`, and the owner stores the closed key for good. For Squad 10's Provider Portal the flag is optional for M1: without it an unpaid order whose refusal arrives after a resend stays `OUTCOME_UNKNOWN` and Booking Relay keeps reconciling, and a paid order still ends through the refund message of section 6.
+- **Deadline.** The owner creates no booking after `deadlineAt` plus 5 seconds (part 2, section 4.3).
+- **The gateway cannot be asked.** The owner retries until `deadlineAt` plus 5 seconds. If it still cannot verify, it neither creates the booking nor refuses with "not paid". Before the deadline it answers `BOOKING_UNAVAILABLE` (`retryable` true). After `deadlineAt` plus 5 seconds it answers a bare `BOOKING_NOT_FOUND`, without `keyClosed`, so Booking Relay keeps `OUTCOME_UNKNOWN` and reconciles. The owner refunds only after it has verified that the session was paid and it is sure that no late create can book (section 5). A case that lasts long goes to manual support. This replaces the earlier timeout rule (Team 20's proposal, accepted by Team 17).
+- **Customer data.** The owner deletes the contact data (`email`, `phone`, `countryCode`) that it received in a create that it refused, when it answers. It may keep the `customerId` and the `customerName` that it received at the quote, to record a refused booking and to handle the refund. This follows Squad 4's design and is a narrower reading than the earlier rule (proposed, to be confirmed by Team 18).
+
+## 5. Refund of an unused payment (rules R1 to R7)
+
+| # | Rule |
+|---|---|
+| R1 | A payment into the session of an `orderId` for which the owner holds no booking is an **unused payment** |
+| R2 | The owner refunds an unused payment **5 minutes** after `max(paid_at, expiresAt)`. `paid_at` is the moment the gateway confirms the payment, as verified by the owner. For Stripe it is the `created` time of the verified event. The definition for PayPal is open point 3 |
+| R3 | The refund is the full amount |
+| R4 | For one `orderId` a refund and a create exclude each other, also against a create that is already running. The contract fixes the result only; the owner chooses how |
+| R5 | A create that arrives after the refund is refused with `QUOTE_EXPIRED`, `details.reason` `UNUSED_PAYMENT_RECOVERED` and `details.keyClosed` `true` |
+| R6 | When a create is refused for any reason after the money arrived, the owner refunds as in section 6 |
+| R7 | The owner never refunds an order whose payment it has not verified |
+
+Numbers for the owner. The requester sends no new create after `expiresAt` plus 3 minutes, and the owner may still create until `sentAt` plus 35 seconds of that attempt, so every valid create ends within 4 minutes and 19 seconds of `expiresAt`. The 5-minute mark comes after that, but R4 is still required because a create may be running.
+
+## 6. Refund outcome (`pms.reservation.payment.outcome`)
+
+The owner sends one message each time the refund state of an `orderId` changes, also for the refund of section 5. Booking Relay reads the topic and passes the result on to the requesting squad as `FUNDS_UPDATED` on `pms.booking.outcome`, with `funds.movement` `OWNER_REFUND`.
+
+| Field | Rule |
+|---|---|
+| Topic and key | `pms.reservation.payment.outcome`, key `orderId`. Produced by the owner, read by Booking Relay |
+| `orderId` | The key |
+| `requestingSquadCode` | The squad of the order, because `orderId` is unique only within it |
+| `paymentSessionId` | The session |
+| `version` | An integer that grows for each order. See below |
+| `paymentStatus` | `REFUND_PENDING`, `REFUNDED` or `REFUND_FAILED`. Booking Relay reports `PENDING`, `SUCCEEDED` and `FAILED` to the requester |
+| `amount` | The refund, as `Money` |
+| `reason` | `UNUSED_PAYMENT_RECOVERED` for an unused payment. Only a message with this reason ends a create with `FAILED` and `failureCode` `NOT_CREATED` |
+| `failureReason` | Only with `REFUND_FAILED`. One of `CARD_UNUSABLE`, `INSUFFICIENT_FUNDS`, `GATEWAY_DECLINED`, `GATEWAY_UNAVAILABLE`, `OTHER` |
+| `occurredAt` | When the **owner** changed the state, not when Booking Relay read it |
+
+- **`version`.** A durable counter for each `orderId`, increased in the same database transaction that records the refund state. A Kafka offset is never the `version`. The same counter fills `refund.version` in the answers of a create and a cancellation. The requester keeps only the message with the highest `version`.
+- **`failureReason` is a code,** not the text of the gateway. The owner keeps gateway details in its own controlled log.
+- **`REFUND_PENDING`** means that the owner has durably recorded its duty to refund this amount and is carrying it out, also when the gateway has not yet accepted the refund order. The owner keeps trying until `REFUNDED` or `REFUND_FAILED`.
+- **`REFUNDED` is the final result of the contract.** A refund that the gateway or the bank returns later is outside the contract and a known limit of the sandbox. (Squad 4 asks for a change from `SUCCEEDED` to `FAILED` in that case; open point 2.)
+- **`REFUND_FAILED` is final.** While the owner retries it keeps `REFUND_PENDING`. It sends `REFUND_FAILED` when it stops trying, and sends it at once for an error that retrying cannot help (`CARD_UNUSABLE`). After `REFUND_FAILED` it sends nothing more for that refund. Team 17 proposes this limit for a refund that the gateway has not accepted: 24 hours after the first attempt, the owner stops, looks the refund up at its gateway, and sends `REFUND_FAILED` if there is none. A refund that the gateway holds as pending may stay `REFUND_PENDING` (Squad 4 notes that Stripe can hold one for up to 45 days). The 24-hour limit is disputed (open point 2).
+- **Silence after 26 hours.** When a refund is still `PENDING` after 26 hours, the requester asks Booking Relay to publish the message again (part 2, section 10). If there is still nothing, Team 18 or Team 19 tells Team 17 the `squadCode` of the owner and the replay request reference, without order data, and Team 17 reminds the contact of that squad. Team 17 only reminds and cannot make the owner answer.
+
+## 7. Cancellation (PMS-API-08 and PMS-API-14)
+
+For a room of another squad the requester always sends the cancellation, and **the owner decides** by the `cancellationPolicy` of the quote. The earlier rule that the requester applies the cancellation rules before it sends is replaced.
+
+| Item | Rule |
+|---|---|
+| `requestedAt` | A new field of the cancellation request, UTC. The time at which the requester's backend received the customer's request. The owner judges the deadline by `requestedAt`, not by `sentAt`. Booking Relay passes the value on unchanged in resends and reconciliation, and the requester resends with the same `requestedAt` until it has a final result |
+| A wrong value | Booking Relay refuses with `INVALID_REQUEST` if `requestedAt` is later than the time it read the request plus 5 seconds of clock tolerance |
+| Refusal by the policy | `CANCELLATION_NOT_ALLOWED` (`retryable` false), a final result. `BOOKING_ENDED` stays for a booking whose last day has passed |
+| `createUnresolved` | A new optional boolean in the cancellation that Booking Relay sends to the owner. It is present only when `true`. Booking Relay sets it when the create of that order has no final result. The state of a create belongs to Booking Relay, and the owner does not infer it. With the flag the owner accepts the cancellation and refunds in full, without judging the policy. The order of guarantees: the owner records the cancellation first and bars any later create with the same `pmsBookingId`, then refunds. A refund and a late create never both happen for one order (R4) |
+| The answer | Carries the refund: `refund.amount` and `refund.status` `REFUND_PENDING` as in section 6, or says clearly that there is no refund. Booking Relay reports it to the requester as `funds`, with `movement` `OWNER_REFUND` or `NONE`. The amount and the currency must be exact |
+| Once only | A cancellation of a booking that is already `CANCELLED` returns the stored result |
+| `CANCELLATION_REFUSED` | For each final refusal (`CANCELLATION_NOT_ALLOWED`, `BOOKING_ENDED`, `INVALID_REQUEST`) Booking Relay sends exactly one outcome of this type on `pms.booking.outcome`, even when the owner answered in time. It is not sent only after `OUTCOME_UNKNOWN` |
+
+Example of `createUnresolved`: Linh paid 360 USD, the owner created the booking and then stopped, so the requester shows "result unknown". 30 minutes later Linh asks for a cancellation to get her money back. Booking Relay knows that the create is still open and sends the cancellation with `createUnresolved` `true`. The owner accepts it and refunds 360 USD without judging the policy (a policy that refunds nothing so close to check-in would otherwise give her nothing for a booking she was never told about).
+
+## 8. Return addresses and payment domains
+
+One table in this contract, for each requesting squad and each environment. The owner does not hard-code its own list. The requester supplies the addresses, and the owner accepts a `successUrl` and a `cancelUrl` only if they match the row of the requesting squad.
+
+| Requesting squad | Environment | Address rule | Status |
+|---|---|---|---|
+| `SQUAD-9` | dev | Any port of `localhost`, `http` allowed | Agreed (messages 20 and 28) |
+| `SQUAD-9` | demo | The HTTPS address of Squad 9's Customer Portal | Team 18 adds the row before 22/12/2026. Team 18 has no host for the demo yet (message 20) |
+| `SQUAD-9` | production | An HTTPS address | Team 18 adds the row |
+| `SQUAD-10` | dev, demo, production | HTTPS addresses | Team 19 adds the rows (open point 4) |
+
+In demo and production only the exact HTTPS addresses of the table are accepted.
+
+**Payment page domains of an owner.** Each owner lists the domain of its payment page by squad and environment, and the requester accepts a `paymentUrl` only on a listed domain.
+
+| Owner | Environment | Domain |
+|---|---|---|
+| `SQUAD-4` | test, production | `https://checkout.stripe.com` |
+| `SQUAD-10` | test, production | The Stripe Checkout domain of Squad 10's Provider Portal, to be listed by Team 20 |
+| `SQUAD-9` | test, production | The PayPal checkout domain of Squad 9's Provider Portal, to be listed by Team 17 |
+
+## 9. Errors
+
+| Code | Retryable | Meaning | Operations |
+|---|---|---|---|
+| `INVALID_REQUEST` | false | **New.** General wrong input: an address that is not allowed, a missing field, a wrong mode, guests in a wrong format, `requestedAt` too late | Quote, create, cancel |
+| `QUOTE_SUPERSEDED` | false | **New.** The quote was replaced by a newer order | Create |
+| `CANCELLATION_NOT_ALLOWED` | false | **New.** The cancellation policy of the owner does not allow it | Cancel |
+| `QUOTE_MISMATCH` | false | **Extended.** Also the customer name, the session or the order differ from the quote, and now also at the quote step | Quote, create |
+| `QUOTE_EXPIRED` | false | **Redefined.** The payment came after `expiresAt`, or an unused payment was already recovered. No longer judged by `payment.capturedAt` | Create |
+| `PAYMENT_NOT_COMPLETED` | false | **Redefined.** The session ended without payment | Create |
+| `PAYMENT_AMOUNT_MISMATCH` | false | The amount or the currency differs from the quote (name unchanged) | Create |
+
+**Removed from the create:** `capturedAt`, `payment.status`, `payment.amount` and `payment.collectedBySquadCode`. The values `CAPTURED_HELD` and `BOOKING_NOT_CREATED` are **not** adopted.
+
+## 10. Open points
+
+1. **Squad 4's wording.** Squad 4 writes the wording of the quote request, the cancellation answer and the refund outcome for its side (due 18/12/2026). Where its wording differs from this part, Team 17 reports it to Squad 10 and Team 18 before the merge.
+2. **Points on which Squad 4 and Team 17 differ** (Squad 4's answer of 15 December): `createUnresolved` as an optional field that every owner must accept (Squad 4 prefers not to add it); the 24-hour limit of `REFUND_FAILED` (Squad 4 prefers none); `REFUNDED` as final (Squad 4 prefers a change to `FAILED` when the bank returns the money). This part writes Team 17's position. If Squad 4 and Team 17 agree on another text, this part changes before the merge.
+3. **`paid_at` of PayPal.** This part names the Stripe definition only. Team 17 names the PayPal field for Squad 9's Provider Portal before the merge.
+4. **Squad 10's rows.** The addresses of Squad 10's Customer Portal (Team 19) and the payment page domain of its Provider Portal (Team 20).
+5. **Squad 9's demo row** (Team 18), before 22/12/2026.
+6. **Rating** between the two Customer Portals (part 3, section 11) is not changed by this part.
+
+## 11. Alternatives considered
+
+| Point | Rejected option | Why |
+|---|---|---|
+| Who collects | `PARTNER_COLLECTED`, the requester captures and the PMS keeps a settlement record (`DUE`) | The payment would cross squads and needs settlement. Removed by PR #14 |
+| Money held | `CAPTURED_HELD` and `BOOKING_NOT_CREATED` | The owner holds the money only on its own page and refunds it; no held state crosses the PMS |
+| Trust | Believe the return of the customer or a webhook alone | A return does not prove payment, and a webhook can be lost. The owner asks the gateway (section 4) |
+| A late create | Refund at once when a create is late | A create may be running. R4 makes a refund and a create exclude each other |
+| A gateway timeout | Refuse with "not paid" after a timeout | A timeout does not prove that the customer did not pay. The result stays unknown and Booking Relay reconciles (section 4) |
+| Cancellation | The requester applies the policy | The owner wrote the policy and holds the money, so the owner decides (section 7) |
+| Order numbers | Keep the `orderId` when a quote is replaced | `orderId` is new for each quote, with `replacesOrderId`, so a session belongs to exactly one order (message 29) |
+
+## 🔗 Liên kết kiến thức
+- [[technical-documents/pms-contract/00-index|PMS Contract]]
+- [[technical-documents/pms-contract/02-booking-operations|PMS contract, part 2: booking operations]]
+- [[technical-documents/pms-contract/03-provider-portal-operations|PMS contract, part 3: Provider Portal operations]]
+- [[design-rationales/01-pms-plan|PMS Plan, section 7]]
+- [[technical-documents/external-systems/phase-3-owner-collected-decision/questions/16-team-18-questions|Message 16]]
+- [[technical-documents/external-systems/phase-3-owner-collected-decision/answers/20-team-18-answers|Message 20]]
+- [[technical-documents/external-systems/phase-4-payment-contract-details/questions/24-team-18-questions|Message 24]]
+- [[technical-documents/external-systems/phase-4-payment-contract-details/answers/28-team-18-answers|Message 28]]
+- [[technical-documents/external-systems/phase-4-payment-contract-details/answers/29-team-19-pms-answer|Message 29]]

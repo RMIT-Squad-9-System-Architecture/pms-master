@@ -9,7 +9,7 @@ created: 2026-12-01
 > [!abstract] Summary
 > The Provider Portal part of the PMS contract between Squad 9 and Squad 10: the Kafka messages between a Provider Portal and the PMS. A Provider Portal publishes and withdraws its shared rooms (module Listing Publication). Booking Relay forwards to the Provider Portal that owns the room the quotes, bookings and cancellations that part 2 receives from a Customer Portal, and the Provider Portal sends back the receptionist's decision. Rating Sharing sends each owning Provider Portal the rating summary that the other squad's customers gave its providers. The owning Provider Portal holds the rooms and records the booking as `OWNER_COLLECTED`: the owner of the room collects the money for its own room. Team 17 wrote this part. Every point is **Proposed by Squad 9** until Squad 10 confirms it.
 
-**Điều hướng:** ⬆ [[technical-documents/pms-contract/00-index|PMS Contract]] · [[technical-documents/pms-contract/01-search-operations|Part 1, search]] · [[technical-documents/pms-contract/02-booking-operations|Part 2, booking]] · [[design-rationales/01-pms-plan|PMS Plan]] · [[AGENTS|Project Rules]]
+**Điều hướng:** ⬆ [[technical-documents/pms-contract/00-index|PMS Contract]] · [[technical-documents/pms-contract/01-search-operations|Part 1, search]] · [[technical-documents/pms-contract/02-booking-operations|Part 2, booking]] · [[technical-documents/pms-contract/04-payment-operations|Part 4, payment]] · [[design-rationales/01-pms-plan|PMS Plan]] · [[AGENTS|Project Rules]]
 
 ## 1. Scope and sources
 
@@ -35,6 +35,7 @@ created: 2026-12-01
 | Team 17 D18-1 to D18-20 | Team 17's decisions on the PMS, in the D18 design of Squad 9's Provider Portal repository |
 | Team 20, M1 position, 2026-12-01 | [`Quang6574` on PR #11](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/11#issuecomment-7305397926): for M1 a `BOOKING_NOT_FOUND` of Squad 10's Provider Portal on a create miss is bare; it records a cancellation that arrives before the create, but `keyClosed` on that reply is unconfirmed; "first accepted" means durably recorded by the owning Provider Portal, not only forwarded by Booking Relay |
 | Team 19, two guards, 2026-12-01 | `ncpz` on PR #11: the end of the subscription guards a first write and `deadlineAt` plus tolerance guards every attempt; neither ends, by itself, a forwarded create that is still unresolved; a refusal to a resend ends the create only when the owner durably recorded it for the same key |
+| Messages 16, 20, 24, 28 and 29 in `technical-documents/external-systems/` (13 December 2026, Team 17 to Team 18; 13 December 2026, Team 18 to Team 17; 14 December 2026, Team 17 to Team 18; 14 December 2026, Team 18 to Team 17; 14 December 2026, Team 19 to Team 17) | The decision that every booking is `OWNER_COLLECTED` with the owner collecting and refunding, and the payment rules that follow from it. They replace Team 18 K63 as the basis of the refund. The rules are in part 4 |
 
 ## 2. Operations
 
@@ -250,7 +251,7 @@ Booking Relay forwards a quote request of part 2 (PMS-API-06) to the owning Prov
 
 The answer `Quote` is that of PP-API-06 with these values: `pricePerNight` is the base price, `discount` is always null because the PMS never carries Premium (PM6), `total` equals `subtotal`, and `expiresAt` is 15 minutes after the quote. Booking Relay adds the owning `squadCode` when it answers the Customer Portal.
 
-The quote holds no room (Team 18 K67). **The owning Provider Portal stores the quote**, and the create of section 8 uses its stored price and dates (D18-8).
+The quote holds no room (Team 18 K67). The quote also carries the payment link, the payment session, the cancellation policy and the return addresses, and the request carries `orderId`, `replacesOrderId`, `guests`, `successUrl` and `cancelUrl` (part 4, section 3). **The owning Provider Portal stores the quote**, and the create of section 8 uses its stored price and dates (D18-8).
 
 ## 8. PMS-API-13 Create a partner booking
 
@@ -266,7 +267,7 @@ Booking Relay forwards a create of part 2 (PMS-API-07) with the fields of that c
 | `requestingSquadCode` | string | yes | The squad whose customer books; equal to the envelope's `squadCode` |
 | `guest` | object | yes | `fullName`, `email`, `phone`, `countryCode` only (PM7). It is the `customer` object of part 2, under the name this leg uses |
 | `adults`, `children` | integer | yes | `adults` at least 1; `quantity` at most `adults` + `children` |
-| `payment` | object | yes | `mode` `OWNER_COLLECTED`, `status` `CAPTURED`, `collectedBySquadCode`, `amount` (`Money`, the quote `total`) and `capturedAt` (when the requesting squad's gateway confirmed the capture) |
+| `payment` | object | yes | `mode` `OWNER_COLLECTED` and `paymentSessionId` (the value of the quote, which the owner verifies itself; part 4, section 4). The fields `status`, `collectedBySquadCode`, `amount` and `capturedAt` of the earlier flow are removed |
 
 Response `PartnerBooking`
 
@@ -285,13 +286,13 @@ Response `PartnerBooking`
 
 Booking Relay adds the Customer Portal's `orderId`, the owning `squadCode`, `provider`, `branch` and `roomName` from its copy when it answers the Customer Portal (part 2, section 7).
 
-**`OWNER_COLLECTED` (PM13).** The owner of the room collects the payment for its own room. This replaces Team 17 D18-4 and D18-12. The owning Provider Portal holds the rooms and records the booking, and keeps `total` so the receptionist sees the price. The detailed payment flow is defined in the payment part of the contract, to follow. The fields `collectedBySquadCode` and `capturedAt` of the booking and the rules of this part that have the requesting squad refund its capture describe the earlier flow, and the payment part replaces them.
+**`OWNER_COLLECTED` (PM13).** The owner of the room collects the payment for its own room. This replaces Team 17 D18-4 and D18-12. The owning Provider Portal holds the rooms and records the booking, and keeps `total` so the receptionist sees the price. The payment flow is defined in [[technical-documents/pms-contract/04-payment-operations|part 4]]: the owner verifies the payment, refunds an unused payment, and decides a cancellation. The fields `collectedBySquadCode` and `capturedAt` of the booking, and the rules of this part that had the requesting squad refund its capture, were the earlier flow and are removed.
 
 **Rules of the owning Provider Portal (Team 18 K81 to K85, K91).**
 - It looks up `pmsBookingId` first. A resend with a known key never creates a second booking: it returns the stored result.
 - It creates nothing after `deadlineAt` plus 5 seconds. For a key it holds nothing for, it answers `BOOKING_NOT_FOUND` (`retryable` false).
 - It accepts the create only if the room is still shared and the subscription active, checked live for every key it has not seen (section 3), the quote is valid (below), and enough rooms are free when the booking arrives.
-- A quote that expired is still accepted when `payment.capturedAt` is at or before the quote's `expiresAt`, because the customer paid in time.
+- A quote that expired is still accepted when the verified payment came at or before the quote's `expiresAt`, because the customer paid in time. A payment after it is refused with `QUOTE_EXPIRED` and refunded in full (part 4, section 4).
 
 **Which `BOOKING_NOT_FOUND` is final (part 2, section 7, open point 3).** A `BOOKING_NOT_FOUND` on this leg ends the create only when the owning Provider Portal guarantees that no delayed or already-running create can still commit for that `pmsBookingId`. **This part names the reply that carries the guarantee:** the error's `details.keyClosed` is `true`.
 - An owning Provider Portal sets `keyClosed` to `true` only after it has committed a closed record for the key, so that a later or still-running create with that key finds the record and books nothing. Squad 9's Provider Portal does this for every `BOOKING_NOT_FOUND` on this leg (Team 17 D18-14).
@@ -325,10 +326,7 @@ Example: the create of part 2, forwarded by Booking Relay to Squad 10's Provider
     "children": 0,
     "payment": {
       "mode": "OWNER_COLLECTED",
-      "status": "CAPTURED",
-      "collectedBySquadCode": "SQUAD-9",
-      "amount": { "currency": "USD", "value": "360.00" },
-      "capturedAt": "2026-11-30T09:04:40Z"
+      "paymentSessionId": "b8e2c4a6-3d1f-4e7b-9a5c-0f2d6b8e4a13"
     }
   }
 }
@@ -392,8 +390,10 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 | `pmsBookingId` | string | yes | |
 | `cancelledBy` | `CancelledBy` | yes | `CUSTOMER` for a request from the other squad's customer |
 | `reason` | string or null | no | At most 500 characters |
+| `requestedAt` | timestamp (UTC) | yes | When the requester's backend received the customer's request. Passed on unchanged in every resend. The owner judges the policy by it, not by `sentAt` (part 4, section 7) |
+| `createUnresolved` | boolean | no | Present only when `true`: the create of this order has no final result. The owner accepts the cancellation, records it before anything else, bars any later create with this `pmsBookingId`, and refunds in full without judging the policy (part 4, section 7) |
 
-The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. This normal answer, for a cancellation that finds a booking, needs no flag: `keyClosed` matters only on a `BOOKING_NOT_FOUND`. Cancellation follows the rules of the squad that collected the payment (Team 17 PQ-13), and that squad refunds its own capture (PM13). A booking stays cancellable after the subscription ends (PM11).
+The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. This normal answer, for a cancellation that finds a booking, needs no flag: `keyClosed` matters only on a `BOOKING_NOT_FOUND`. The owner decides the cancellation by the `cancellationPolicy` of its quote and by `requestedAt`, and refunds (part 4, section 7; PM13). A booking stays cancellable after the subscription ends (PM11).
 
 **Cancel by key (K84).** Booking Relay may send a cancellation at any time, also while the result of the create is unknown, and before or after the create arrives (section 4.2).
 
@@ -528,8 +528,9 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | `ROOM_NOT_FOUND` | false | Unknown `roomId` | PMS-API-11, PMS-API-12 |
 | `INVALID_DATE_RANGE`, `INVALID_QUANTITY` | false | As PP-API-06 | PMS-API-12 |
 | `NOT_ENOUGH_ROOMS` | false | Fewer free rooms than `quantity`, at the quote or when the booking arrives | PMS-API-12, PMS-API-13 |
-| `QUOTE_NOT_FOUND`, `QUOTE_EXPIRED`, `QUOTE_MISMATCH` | false | As part 2, section 11. `QUOTE_EXPIRED` only when `payment.capturedAt` is after `expiresAt` | PMS-API-13 |
-| `QUANTITY_EXCEEDS_GUESTS`, `PAYMENT_NOT_COMPLETED`, `PAYMENT_AMOUNT_MISMATCH` | false | As part 2, section 11 | PMS-API-13 |
+| `QUOTE_NOT_FOUND`, `QUOTE_EXPIRED`, `QUOTE_MISMATCH` | false | As part 2, section 11, redefined by part 4, section 9. `QUOTE_EXPIRED` when the payment came after `expiresAt`, or an unused payment was already recovered | PMS-API-13 |
+| `QUANTITY_EXCEEDS_GUESTS`, `PAYMENT_NOT_COMPLETED`, `PAYMENT_AMOUNT_MISMATCH` | false | As part 2, section 11, redefined by part 4, section 9 | PMS-API-13 |
+| `INVALID_REQUEST`, `QUOTE_SUPERSEDED`, `CANCELLATION_NOT_ALLOWED` | false | New in part 4, section 9. `INVALID_REQUEST` at the quote, the create and the cancellation; `QUOTE_SUPERSEDED` only at the create; `CANCELLATION_NOT_ALLOWED` at the cancellation | PMS-API-12, PMS-API-13, PMS-API-14 |
 | `BOOKING_NOT_FOUND` | false | No booking for this `pmsBookingId`. Final only with `details.keyClosed` `true`: on a create the key is closed (section 8), on a cancel the cancellation is recorded and bars any later create (section 9). Without the flag the create or the cancellation stays pending | PMS-API-13, PMS-API-14 |
 | `BOOKING_IN_PROGRESS` | true | A cancellation arrives while the create of that key is still running | PMS-API-14 |
 | `BOOKING_ENDED` | false | The stay has ended in the branch's time zone | PMS-API-14 |

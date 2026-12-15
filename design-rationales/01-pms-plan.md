@@ -134,12 +134,14 @@ The search and rating topics mirror `rs.search.providers`, `rs.search.rooms`, `r
 
 ## 7. Paying for a room of the other squad (PP PQ-13, PM13)
 
-- Every booking through the PMS is `OWNER_COLLECTED`: the owner of the room collects the money for its own room. The detailed payment flow is defined in the payment part of the contract, to follow. The other bullets of this section, and the rows of sections 11 and 12 on who collects and refunds, describe the earlier flow; the payment part of the contract, to follow, replaces them.
+- Every booking through the PMS is `OWNER_COLLECTED`: the owner of the room collects the money for its own room. The payment flow is defined in [[technical-documents/pms-contract/04-payment-operations|part 4 (payment) of the contract]]. Bullets 3 to 5 of this section, and the rows of sections 11 and 12 on who collects and refunds, describe the earlier flow; part 4 replaces them. Bullet 2 (`OWNER_COLLECTED`) and the last bullet (no settlement record) describe the current flow.
 - The owning squad's Provider Portal records the booking with the payment mode `OWNER_COLLECTED`. The value is defined in the PMS contract, not in the squad contracts.
 - When the owning squad rejects or cancels the booking, the squad that collected the payment refunds its own capture. In Squad 9 this is the Customer Portal's Order Service (Team 18 condition, confirmed by Team 17, which closes Team 17's PQ-41). It is an exception to the Squad 9 contract, where the Provider Portal owns escrow release and refund, and Team 18 added it to that contract in its version 1.0.0 (PR #3 of the Squad 9 contract).
 - The quote holds no room, as inside Squad 9 (Team 18 K67). The customer pays first, and the owning Provider Portal checks the rooms when the booking arrives. If the last room has gone in the meantime, it answers `NOT_ENOUGH_ROOMS`, and the squad that collected the payment refunds it. A quote that expires while the booking is on its way is still accepted if the payment was captured before `expiresAt`: the booking carries `payment.capturedAt` (booking part on PR #6, section 7), which Team 17 agreed on 29 November 2026 to carry to the owning Provider Portal. The lecturer accepts this flow as well as a short hold, with the warning that the bank may take "a day or a few hours" to return the money (thread 8, section 1).
 - Cancellation follows the rules of the squad that collected the payment (PQ-13).
 - The PMS never carries PayPal accounts (PM6), so it moves no money and keeps no settlement record.
+
+Sources of this decision (2026-12-15): messages 16 (13 December 2026, Team 17 to Team 18), 20 (13 December 2026, Team 18 to Team 17), 24 (14 December 2026, Team 17 to Team 18), 28 (14 December 2026, Team 18 to Team 17) and 29 (14 December 2026, Team 19 to Team 17) in `technical-documents/external-systems/`. They replace Team 18 K63 as the basis of the refund.
 
 ## 8. Subscription and cities (PM9 to PM12)
 
@@ -176,9 +178,9 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 | Rooms | Send the free rooms of every night | Many messages that are still late, while the quote asks the owning Provider Portal anyway |
 | Ratings | The Provider Portal relays the Customer Portal's summary (Squad 9 contract draft 0.2.1) | Carries no individual reviews, and the Provider Portal would relay data it does not own |
 | Payment | The owning squad collects | The customer would pay through another squad's gateway. Superseded: every booking is `OWNER_COLLECTED`. |
-| Payment | Split the payment | Needs settlement between the squads inside the system |
+| Payment | Split the payment | Needs settlement between the squads inside the system. Superseded: every booking is `OWNER_COLLECTED` (earlier flow). |
 | Room hold | The quote holds the room until `expiresAt` | Inside Squad 9 the quote holds nothing (Team 18 K67), so the owning Provider Portal would need a hold only for partner quotes, plus a rule against holding and abandoning rooms, which the lecturer asked about: "how many times can a customer clicking the Book button to reserve the room" (thread 8) |
-| Routing records | Keep them one year, then delete them | No requirement gives a period, both SRSs archive business records instead, and the amounts that the payment part of the contract, to follow, may need would be lost |
+| Routing records | Keep them one year, then delete them | No requirement gives a period, both SRSs archive business records instead, and the refund amounts that part 4 of the contract records for the owner would be lost |
 | Search topics | One `pms.listing.search` topic | The Customer Portal would need a separate flow for partner rooms and could not reuse its request and response types |
 | Expired subscription | Cancel every booking of the provider | Guests would lose their rooms through no fault of their own |
 
