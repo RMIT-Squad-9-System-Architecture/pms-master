@@ -28,7 +28,6 @@ created: 2026-12-15
 | Message 20 (13 December 2026, Team 18 to Team 17) | Team 18 agrees to both decisions, confirms four points, and proposes ten points for the payment part |
 | Message 24 (14 December 2026, Team 17 to Team 18) | Team 17 accepts the ten points (five changes of wording), a new `orderId` for every quote with `replacesOrderId`, and the deadline of 27/12/2026 |
 | Message 28 (14 December 2026, Team 18 to Team 17) | Team 18 accepts message 24, `requestedAt` for cancellation, `FUNDS_UPDATED` with `OWNER_REFUND`, `CANCELLATION_REFUSED`, the shared table of return addresses, and closing PR #13 when this part is merged |
-| Message 29 (14 December 2026, Team 19 to Team 17) | Team 19 accepts a new `orderId` for every quote and `replacesOrderId`, and the five new tasks of its Customer Portal |
 
 ## 2. Principles
 
@@ -261,7 +260,7 @@ In demo and production only an HTTPS origin of the table is accepted. In dev the
 | A late create | Refund at once when a create is late | A create may be running. R4 makes a refund and a create exclude each other |
 | A gateway timeout | Refuse with "not paid" after a timeout | A timeout does not prove that the customer did not pay. The result stays unknown and Booking Relay reconciles (section 4) |
 | Cancellation | The requester applies the policy | The owner wrote the policy and holds the money, so the owner decides (section 7) |
-| Order numbers | Keep the `orderId` when a quote is replaced | `orderId` is new for each quote, with `replacesOrderId`, so a session belongs to exactly one order (message 29) |
+| Order numbers | Keep the `orderId` when a quote is replaced | `orderId` is new for each quote, with `replacesOrderId`, so a session belongs to exactly one order |
 | Replacement session | Close the earlier session if the gateway allows it, and refund a payment that still arrives | A stale link can take a second payment while the replacement is open, and a pending payment would be offered a new session. Squad 10's Customer Portal asked for one payable session per order (review of PR #16) |
 | Pending payment | `PAYMENT_NOT_COMPLETED` for every capture that is not `COMPLETED` | A pending capture can complete after the quote expired. The result is unknown, not unpaid |
 | Refund result | `REFUNDED` is final | Stripe documents a refund that succeeds and fails minutes later. The customer would be told "refunded" for money that never arrived. The cost is one more state change for the requester, which already keeps the highest `version` |
@@ -277,4 +276,3 @@ In demo and production only an HTTPS origin of the table is accepted. In dev the
 - [[technical-documents/external-systems/phase-3-owner-collected-decision/answers/20-team-18-answers|Message 20]]
 - [[technical-documents/external-systems/phase-4-payment-contract-details/questions/24-team-18-questions|Message 24]]
 - [[technical-documents/external-systems/phase-4-payment-contract-details/answers/28-team-18-answers|Message 28]]
-- [[technical-documents/external-systems/phase-4-payment-contract-details/answers/29-team-19-pms-answer|Message 29]]
