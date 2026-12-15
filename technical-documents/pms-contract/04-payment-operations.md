@@ -208,8 +208,8 @@ One table in this contract, for each requesting squad and each environment. The 
 | Requesting squad | Environment | Address rule | Status |
 |---|---|---|---|
 | `SQUAD-9` | dev | Any port of `localhost`, `http` allowed | Agreed (messages 20 and 28) |
-| `SQUAD-9` | demo | The HTTPS address of Squad 9's Customer Portal | Team 18 adds the row before 22/12/2026. Team 18 has no host for the demo yet (message 20) |
-| `SQUAD-9` | production | An HTTPS address | Team 18 adds the row |
+| `SQUAD-9` | demo | Origin `https://app-cp.roomscanner.me` (the web Customer Portal of Squad 9) | Filled by Team 17 on 15/12/2026 from the domain table of Squad 9. Team 18 confirms |
+| `SQUAD-9` | production | Origin `https://app-cp.roomscanner.me` | Filled by Team 17 on 15/12/2026 from the domain table of Squad 9. Team 18 confirms |
 | `SQUAD-10` | dev | Any port of `localhost`, `http` allowed | Proposed by Team 19 (message 50), accepted by Team 17 |
 | `SQUAD-10` | test, demo, production | HTTPS addresses | Not decided yet. Team 19 gives a date and adds the rows (open point 4) |
 
@@ -247,7 +247,7 @@ In demo and production only an HTTPS origin of the table is accepted. In dev the
    - **The approval time cannot be read.** If the verified approval event does not carry a time that the owner can read, the owner uses the moment at which it first sees the order as approved, from the event or from reading the order at PayPal, whichever comes first. This moment is never earlier than the real approval, so a payment can only look later than it was. The cost is a payment that is refunded as late although the customer approved in time, which is the safe side: no booking is made on a payment that was not in time, and no money is lost.
    - **A capture stays `PENDING`.** The result stays unknown (section 4). The owner makes no refund and no create for it, and issues no replacement session. Team 17 proposes that a capture that is still `PENDING` after 24 hours is reported to the operator of the owner, who checks it at PayPal. The owner refunds under R2 when the capture completes, and treats the payment as not made when PayPal denies or reverses it. The value of 24 hours is a proposal.
 4. **Squad 10's rows.** The addresses of Squad 10's Customer Portal (Team 19) and the payment page domain of its Provider Portal (Team 20).
-5. **Squad 9's demo row** (Team 18), before 22/12/2026.
+5. **Squad 9's rows** (demo and production) are filled with the origin of the web Customer Portal. Team 18 confirms them before 22/12/2026.
 6. **Rating** between the two Customer Portals (part 3, section 11) is not changed by this part.
 7. **A proposal of Squad 4 for the requesters, not yet confirmed.** A Customer Portal asks for an order O3 to replace O1 only after the request for O2 was refused for good. When the create of O1 was already queued or sent, it resolves that create, and cancels the booking if one was made, before it asks for the replacement. Team 18 and Team 19 confirm or change it.
 
