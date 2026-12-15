@@ -679,6 +679,7 @@ Booking Relay keeps one routing record per booking (PMS plan section 3). The rec
 |---|---|---|
 | `SQUAD-9` | Not named yet. Team 18 adds this row | Not named yet |
 | `SQUAD-10` | Not named yet. Squad 10 adds this row once its people agree to be named | Not named yet |
+| `SQUAD-4` | `lucietran03`, `marciohardcore` (named by Squad 4 in its answer to Team 17, 2026-12-15) | `S3914633@rmit.edu.vn` (`lucietran03`), `S4026694@rmit.edu.vn` (`marciohardcore`) |
 
 *How a replay runs.*
 1. **Request, in public.** A listed person opens an issue in `pms-master` with only the `squadCode` and a request reference. The issue has no `orderId`, no `outcomeId` and no result. It records that a replay was asked, by whom and when. A message in the squads' shared chat is not a request.
