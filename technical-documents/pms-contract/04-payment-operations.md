@@ -219,7 +219,7 @@ In demo and production only an HTTPS origin of the table is accepted. In dev the
 | Owner | Environment | Domain |
 |---|---|---|
 | `SQUAD-4` | test, production | `https://checkout.stripe.com` |
-| `SQUAD-10` | test, production | The Stripe Checkout domain of Squad 10's Provider Portal, to be listed by Team 20 |
+| `SQUAD-10` | test, production | `https://checkout.stripe.com`, the default domain of a Stripe Checkout Session (`url`). Team 20 confirms that its Provider Portal uses hosted Checkout Sessions without a custom domain; if it uses a custom domain or a Payment Link (`buy.stripe.com`), Team 20 gives that domain |
 | `SQUAD-9` | test | `https://www.sandbox.paypal.com` (the PayPal sandbox approval page, `/checkoutnow?token=<order id>`, as in PayPal's Orders v2 documentation) |
 | `SQUAD-9` | production | `https://www.paypal.com` (the live approval page, same path as the sandbox. Team 17 confirms it with the first live order) |
 
