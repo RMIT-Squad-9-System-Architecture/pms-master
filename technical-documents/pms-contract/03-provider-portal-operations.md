@@ -388,7 +388,7 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `pmsBookingId` | string | yes | |
+| `pmsBookingId` | string | yes | Allocated by Booking Relay when the quote succeeded (part 2, section 3), so it exists before any create. The owner may meet it first in a cancellation |
 | `requestingSquadCode` | string | yes | **Added.** The squad of the requester, as authenticated by Booking Relay. With `orderId` it names the order of the quote and the payment |
 | `orderId` | string (UUID) | yes | **Added.** The order of the requester, unique only within `requestingSquadCode` |
 | `cancelledBy` | `CancelledBy` | yes | `CUSTOMER` for a request from the other squad's customer |
@@ -398,7 +398,7 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 
 The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. This normal answer, for a cancellation that finds a booking, needs no flag: `keyClosed` matters only on a `BOOKING_NOT_FOUND`. The owner decides the cancellation by the `cancellationPolicy` of its quote and by `requestedAt`, and refunds (part 4, section 7; PM13). A booking stays cancellable after the subscription ends (PM11).
 
-**Bind the cancellation to its order.** The owner resolves the cancellation by `(requestingSquadCode, orderId)` among the quotes it issued, and checks `pmsBookingId` against the one it holds for that order, if it holds one. The closed key, the cancellation record and any refund belong to that order. If the owner holds no quote for the pair, or `pmsBookingId` belongs to another order or requester, it answers `INVALID_REQUEST` and changes nothing: no booking, no closure and no refund on any other order. A payment that is captured late on the session of the cancelled order is an unused payment of that same verified order, and the owner reconciles it against that order and refunds it under part 4, section 5.
+**Bind the cancellation to its order.** The owner resolves the cancellation by `(requestingSquadCode, orderId)` among the quotes it issued, and checks `pmsBookingId` against the one it holds for that order, if it holds one. The closed key, the cancellation record and any refund belong to that order. If the owner holds no quote for the pair, or `pmsBookingId` belongs to another order or requester, it answers `INVALID_REQUEST` and changes nothing: no booking, no closure and no refund on any other order. A payment that is captured late on the session of the cancelled order is an unused payment of that same verified order, and the owner reconciles it against that order and refunds it under part 4, section 5. The booking stays closed while the payment is reconciled on its own (part 4, R1 and R8): the owner keeps looking for the payment of a closed order until it is refunded.
 
 **The refund in the answer.** The answer carries `refund` (part 4, section 6): the amount, the status, the `version` of the owner and the `failureReason` of a failed refund. It is null when there is no refund. Example, a fragment of the payload of a cancellation that refunds in full (the other fields are those of `PartnerBooking`):
 
