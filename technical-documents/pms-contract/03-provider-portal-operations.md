@@ -85,9 +85,9 @@ The envelope of part 1, section 4.1, with these values:
 
 | Field | Rule in this part |
 |---|---|
-| `type` | `SharedListing`, `ListingWithdrawal`, `ListingAck`, `PartnerQuoteRequest`, `Quote`, `PartnerBookingRequest`, `PartnerCancellationRequest`, `PartnerBooking`, `PartnerBookingOutcome` or `PartnerRatingSnapshot` |
+| `type` | `SharedListing`, `ListingWithdrawal`, `ListingAck`, `PartnerQuoteRequest`, `Quote`, `PartnerBookingRequest`, `PartnerCancellationRequest`, `PartnerBooking`, `PartnerBookingOutcome`, `PartnerPaymentOutcomeChanged` or `PartnerRatingSnapshot` |
 | `source` | `PP` from a Provider Portal, `PMS` from the PMS |
-| `squadCode` | On a listing request and on `pms.reservation.outcome`: the squad of the Provider Portal. On a quote, create or cancel forwarded by Booking Relay: the squad whose customer asks, as in part 2. On `pms.rating.snapshot`: the squad whose customers wrote the reviews. A response copies it from the request |
+| `squadCode` | On a listing request, on `pms.reservation.outcome` and on `pms.reservation.payment.outcome`: the squad of the Provider Portal. On a quote, create or cancel forwarded by Booking Relay: the squad whose customer asks, as in part 2. On `pms.rating.snapshot`: the squad whose customers wrote the reviews. A response copies it from the request |
 | `deadlineAt` | **Added for this part.** Timestamp in UTC, on `pms.reservation.create.request` only: the `sentAt` of the requester's attempt that Booking Relay forwards, plus 30 seconds (part 2, section 4.3, K91). Booking Relay keeps the same value on every resend of that create, also in reconciliation |
 
 ### 4.2 Topics
@@ -107,7 +107,7 @@ The consumer creates each topic on its broker (rule 8.4 of Squad 9's contract). 
 | `pms.reservation.cancel.request` | PMS, Booking Relay | Owning Provider Portal | That Provider Portal | `pmsBookingId` | `PartnerCancellationRequest` | PMS-API-14 |
 | `pms.reservation.cancel.response` | Owning Provider Portal | PMS, Booking Relay | PMS | `pmsBookingId` | `PartnerBooking` | PMS-API-14 |
 | `pms.reservation.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `pmsBookingId` | `PartnerBookingOutcome` | PMS-API-15 |
-| `pms.reservation.payment.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `orderId` | Refund outcome (part 4, section 6) | PMS-API-13, PMS-API-14 |
+| `pms.reservation.payment.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `orderId` | `PartnerPaymentOutcomeChanged` (part 4, section 6) | PMS-API-13, PMS-API-14 |
 | `pms.rating.snapshot` | PMS, Rating Sharing | Owning Provider Portal | That Provider Portal | `providerId` | `PartnerRatingSnapshot` | PMS-API-16 |
 
 Create, cancel and outcome use `pmsBookingId` as key. Create and cancel are on different topics, so nothing guarantees which of them arrives first. Neither side relies on an order: the owning Provider Portal keeps one record per `pmsBookingId`, and that stored state makes either order safe (sections 8 and 9).
@@ -433,7 +433,7 @@ Example: a Squad 10 customer books a Squad 9 room and cancels while the result i
     "code": "BOOKING_NOT_FOUND",
     "message": "No booking exists for this PMS booking reference. The cancellation is recorded and no booking can be made for it.",
     "retryable": false,
-    "details": { "pmsBookingId": "0a9c3e7b-5d2f-4b8a-9e6c-2f1d8b4a7c63", "keyClosed": true }
+    "details": { "pmsBookingId": "0a9c3e7b-5d2f-4b8a-9e6c-2f1d8b4a7c63", "keyClosed": true, "refund": null }
   },
   "payload": null
 }

@@ -102,7 +102,7 @@ created: 2026-12-15
 - **`keyClosed`.** When the owner refuses a create and is sure that no booking will ever be made for that `pmsBookingId` (the payment was refunded, or the customer did not pay and the session is closed), the refusal carries `error.details.keyClosed` `true`, and the owner stores the closed key for good. For Squad 10's Provider Portal the flag is optional for M1: without it an unpaid order whose refusal arrives after a resend stays `OUTCOME_UNKNOWN` and Booking Relay keeps reconciling, and a paid order still ends through the refund message of section 6.
 - **Deadline.** The owner creates no booking after `deadlineAt` plus 5 seconds (part 2, section 4.3).
 - **The gateway cannot be asked.** The owner retries until `deadlineAt` plus 5 seconds. If it still cannot verify, it neither creates the booking nor refuses with "not paid". Before the deadline it answers `BOOKING_UNAVAILABLE` (`retryable` true). After `deadlineAt` plus 5 seconds it answers a bare `BOOKING_NOT_FOUND`, without `keyClosed`, so Booking Relay keeps `OUTCOME_UNKNOWN` and reconciles. The owner refunds only after it has verified that the session was paid and it is sure that no late create can book (section 5). A case that lasts long goes to manual support. This replaces the earlier timeout rule (Team 20's proposal, accepted by Team 17).
-- **Customer data.** The owner deletes the contact data (`email`, `phone`, `countryCode`) that it received in a create that it refused, when it answers. It may keep the `customerName` (`customer.fullName`) of that create, to record a refused booking and to handle the refund. No `customerId` is ever sent (part 2, section 3). This follows Squad 4's design and is a narrower reading than the earlier rule (proposed, to be confirmed by Team 18).
+- **Customer data.** The owner deletes the contact data (`email`, `phone`, `countryCode`) that it received in a create that it refused, when it answers. It may keep the `customerName` (`customer.fullName`) of that create, to record a refused booking and to handle the refund. No `customerId` is ever sent (part 2, section 3). This follows Squad 4's design and is a narrower reading than the earlier rule (confirmed by Team 18 in message 49).
 - **Identity and binding.** The owner keeps one record for each order, kept for the refund too. The key is the pair `(requestingSquadCode, orderId)`. `requestingSquadCode` is the `squadCode` of the envelope of the requester, which Booking Relay has authenticated by the Kafka principal of the Customer Portal and passes to the owner in every message of the order. The record holds the `quoteId`, the `paymentSessionId`, the room, the dates, `quantity`, the guests, the amount and `expiresAt`. A create is bound to the order only when `requestingSquadCode`, `orderId`, `quoteId` and `paymentSessionId` all match that record. The name of the customer is **not** part of the binding: the quote carries no name and the create carries `customer.fullName` as data of the booking. Whatever does not match gets `QUOTE_MISMATCH` and affects no other order: no booking, no closure of another key and no refund of another order. An unused payment is always reconciled against its own verified order.
 
 ## 5. Refund of an unused payment (rules R1 to R8)
@@ -127,6 +127,7 @@ The owner sends one message each time the refund state of an `orderId` changes, 
 | Field | Rule |
 |---|---|
 | Topic and key | `pms.reservation.payment.outcome`, key `orderId`. Produced by the owner, read by Booking Relay |
+| Envelope | The envelope of part 3, section 4.1: `type` `PartnerPaymentOutcomeChanged`, `source` `PP`, `squadCode` the squad of the owner, `status` `OK` also when the refund failed (the failure is in `paymentStatus`) |
 | `orderId` | The key |
 | `requestingSquadCode` | The squad of the order, because `orderId` is unique only within it |
 | `paymentSessionId` | The session |
@@ -174,7 +175,8 @@ The owner sends one message each time the refund state of an `orderId` changes, 
 | Arrives | `version` and `funds.status` | What the requester does |
 |---|---|---|
 | 1 | 1, `PENDING` | Shows "refund in progress". The create, if it was unknown, stays `OUTCOME_UNKNOWN` |
-| 2 | 2, `SUCCEEDED` | Shows "refunded". If the message has `UNUSED_PAYMENT_RECOVERED`, the create ends as `FAILED` with `NOT_CREATED` |
+| 2 | 2, `SUCCEEDED` | Shows "refunded". Changes funds only, never the result of the booking |
+| 2, then a separate message | `CREATE_RESOLVED` `FAILED` with `NOT_CREATED`, with its own `outcomeId` | Booking Relay sends it only when message 2 has `UNUSED_PAYMENT_RECOVERED` and the create was `OUTCOME_UNKNOWN` (`reason` above). The requester ends the create on this message, not on the funds message |
 | 3 | 3, `FAILED` | Takes it because `version` 3 is higher. Shows the failure and tells the customer **once**. Does not ask for a refund, and changes neither the end of the order nor the inventory |
 | 4, a replay of 2 | 2, `SUCCEEDED` | Ignores it: its `version` is lower than 3 |
 | 5, a duplicate of 3 | 3, `FAILED`, same `outcomeId` | Ignores it: already applied, no second notice |
