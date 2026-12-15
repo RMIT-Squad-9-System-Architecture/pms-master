@@ -391,7 +391,7 @@ Example of a final `BOOKING_NOT_FOUND` from Squad 9's Provider Portal, in reconc
 | `cancelledBy` | `CancelledBy` | yes | `CUSTOMER` for a request from the other squad's customer |
 | `reason` | string or null | no | At most 500 characters |
 | `requestedAt` | timestamp (UTC) | yes | When the requester's backend received the customer's request. Passed on unchanged in every resend. The owner judges the policy by it, not by `sentAt` (part 4, section 7) |
-| `createUnresolved` | boolean | no | Present only when `true`: the create of this order has no final result. The owner accepts the cancellation, records it before anything else, bars any later create with this `pmsBookingId`, and refunds in full without judging the policy (part 4, section 7) |
+| `createUnresolved` | boolean | no | Present only when `true`: the create of this order has no final result. The owner accepts the cancellation, records it before anything else, bars any later create with this `pmsBookingId`, and refunds in full without judging the policy. Booking Relay does not send it to `SQUAD-4` (part 4, section 7) |
 
 The answer is the `PartnerBooking` of section 8 with `status` `CANCELLED` and `cancelledBy`. This normal answer, for a cancellation that finds a booking, needs no flag: `keyClosed` matters only on a `BOOKING_NOT_FOUND`. The owner decides the cancellation by the `cancellationPolicy` of its quote and by `requestedAt`, and refunds (part 4, section 7; PM13). A booking stays cancellable after the subscription ends (PM11).
 
