@@ -47,7 +47,7 @@ created: 2026-12-01
 | PMS-API-13 | Create a partner booking | `pms.reservation.create.request` and `.response` | PMS → owning Provider Portal | Booking Relay | PP-BOOK-S02, BE-U09, INT-U03 |
 | PMS-API-14 | Cancel a partner booking | `pms.reservation.cancel.request` and `.response` | PMS → owning Provider Portal | Booking Relay | PP-BOOK-S02 |
 | PMS-API-15 | Receptionist decision, one-way | `pms.reservation.outcome` | Owning Provider Portal → PMS | Booking Relay | PP-BOOK-S02, PP-MONEY-S01 |
-| PMS-API-16 | Partner rating summary, one-way | `pms.rating.snapshot` | PMS → owning Provider Portal | Rating Sharing | PP-PMS-S02 |
+| PMS-API-16 | Partner rating summaries, on request | `pms.rating.request` and `.response` | Provider Portal → PMS | Rating Sharing | PP-PMS-S02 |
 
 The numbering continues from part 2 (PMS-API-09). Part 2's operations PMS-API-06 to PMS-API-09 map to this part as follows: a quote (PMS-API-06) is forwarded as PMS-API-12, a create (PMS-API-07) as PMS-API-13, a cancellation (PMS-API-08) as PMS-API-14, and Booking Relay turns PMS-API-15 into the outcome of PMS-API-09.
 
@@ -85,9 +85,9 @@ The envelope of part 1, section 4.1, with these values:
 
 | Field | Rule in this part |
 |---|---|
-| `type` | `SharedListing`, `ListingWithdrawal`, `ListingAck`, `PartnerQuoteRequest`, `Quote`, `PartnerBookingRequest`, `PartnerCancellationRequest`, `PartnerBooking`, `PartnerBookingOutcome`, `PartnerPaymentOutcomeChanged` or `PartnerRatingSnapshot` |
+| `type` | `SharedListing`, `ListingWithdrawal`, `ListingAck`, `PartnerQuoteRequest`, `Quote`, `PartnerBookingRequest`, `PartnerCancellationRequest`, `PartnerBooking`, `PartnerBookingOutcome`, `PartnerPaymentOutcomeChanged`, `PartnerRatingRequest` or `PartnerRatingSummaries` |
 | `source` | `PP` from a Provider Portal, `PMS` from the PMS |
-| `squadCode` | On a listing request, on `pms.reservation.outcome` and on `pms.reservation.payment.outcome`: the squad of the Provider Portal. On a quote, create or cancel forwarded by Booking Relay: the squad whose customer asks, as in part 2. On `pms.rating.snapshot`: the squad whose customers wrote the reviews. A response copies it from the request |
+| `squadCode` | On a listing request, on `pms.reservation.outcome` and on `pms.reservation.payment.outcome`: the squad of the Provider Portal. On a quote, create or cancel forwarded by Booking Relay: the squad whose customer asks, as in part 2. On `pms.rating.request` and `pms.rating.response`: the squad of the Provider Portal that asks (the squad whose customers wrote a review is `partnerSquadCode` in the payload, section 11). A response copies it from the request |
 | `deadlineAt` | **Added for this part.** Timestamp in UTC, on `pms.reservation.create.request` only: the `sentAt` of the requester's attempt that Booking Relay forwards, plus 30 seconds (part 2, section 4.3, K91). Booking Relay keeps the same value on every resend of that create, also in reconciliation |
 
 ### 4.2 Topics
@@ -108,11 +108,12 @@ The consumer creates each topic on its broker (rule 8.4 of Squad 9's contract). 
 | `pms.reservation.cancel.response` | Owning Provider Portal | PMS, Booking Relay | PMS | `pmsBookingId` | `PartnerBooking` | PMS-API-14 |
 | `pms.reservation.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `pmsBookingId` | `PartnerBookingOutcome` | PMS-API-15 |
 | `pms.reservation.payment.outcome` | Owning Provider Portal | PMS, Booking Relay | PMS | `orderId` | `PartnerPaymentOutcomeChanged` (part 4, section 6) | PMS-API-13, PMS-API-14 |
-| `pms.rating.snapshot` | PMS, Rating Sharing | Owning Provider Portal | That Provider Portal | `providerId` | `PartnerRatingSnapshot` | PMS-API-16 |
+| `pms.rating.request` | Provider Portal | PMS, Rating Sharing | PMS | `correlationId` | `PartnerRatingRequest` | PMS-API-16 |
+| `pms.rating.response` | PMS, Rating Sharing | The Provider Portal that sent it | That Provider Portal | `correlationId` | `PartnerRatingSummaries` | PMS-API-16 |
 
 Create, cancel and outcome use `pmsBookingId` as key. Create and cancel are on different topics, so nothing guarantees which of them arrives first. Neither side relies on an order: the owning Provider Portal keeps one record per `pmsBookingId`, and that stored state makes either order safe (sections 8 and 9).
 
-**Access.** The PMS user of part 1, section 4.2 may also write the request topics and read the response topics of PMS-API-12 to PMS-API-14 and `pms.rating.snapshot`, and create and read `pms.listing.*.request`, `pms.reservation.*.response`, `pms.reservation.outcome` and `pms.reservation.payment.outcome`. In Squad 9, PMS Integration Service (principal `pp-pms`) may write `pms.listing.*.request`, `pms.reservation.*.response`, `pms.reservation.outcome` and `pms.reservation.payment.outcome`, and create and read the other topics of this part. Squad 10 grants the same to its Provider Portal. Each Provider Portal writes `pms.reservation.payment.outcome` only for its own orders, and Booking Relay accepts a message of that topic only from the owner of the order (part 4, section 6).
+**Access.** The PMS user of part 1, section 4.2 may also write the request topics and read the response topics of PMS-API-12 to PMS-API-14, read `pms.rating.request` and write `pms.rating.response`, and create and read `pms.listing.*.request`, `pms.reservation.*.response`, `pms.reservation.outcome` and `pms.reservation.payment.outcome`. In Squad 9, PMS Integration Service (principal `pp-pms`) may write `pms.listing.*.request`, `pms.rating.request`, `pms.reservation.*.response`, `pms.reservation.outcome` and `pms.reservation.payment.outcome`, and create and read the other topics of this part. Squad 10 grants the same to its Provider Portal. Each Provider Portal writes `pms.reservation.payment.outcome` only for its own orders, and Booking Relay accepts a message of that topic only from the owner of the order (part 4, section 6).
 
 ### 4.3 Timing and resends
 
@@ -120,6 +121,7 @@ Create, cancel and outcome use `pmsBookingId` as key. Create and cancel are on d
 - **Quote, create, cancel (PMS-API-12 to PMS-API-14).** Booking Relay waits **3 seconds** for the owning Provider Portal and resends once after 1 second, so it can answer the Customer Portal within 7 seconds (PM5, part 2, section 4.3). The owning Provider Portal therefore aims to answer within 2 seconds.
 - **Two time limits on a create** (part 2, section 4.3): Booking Relay forwards an attempt only within 10 seconds of its `sentAt`, and passes `deadlineAt` = `sentAt` + 30 seconds. The owning Provider Portal creates nothing after `deadlineAt`, with 5 seconds of tolerance for clock skew. Team 20 confirmed these values for Squad 10's Provider Portal on 2026-12-01 (part 2, section 4.3).
 - **Result not known in 7 seconds.** For a quote, Booking Relay answers the Customer Portal as part 2, section 6 says. For a create or a cancel it reconciles (section 8, part 2, section 7): it resends to the owning Provider Portal with the same `pmsBookingId` and the original `deadlineAt` every minute for 30 minutes, then about every 10 minutes, until it gets a definitive answer.
+- **Ratings (PMS-API-16).** The Provider Portal is the requester. It waits **5 seconds** for an answer and resends up to two times (three attempts) with the same `correlationId`, a new `messageId` and `attempt` increased by 1. Rating Sharing answers inside those 5 seconds. After the third attempt without an answer the Provider Portal shows "ratings not available", never zero, and asks again the next time the receptionist opens the page.
 - **Decisions (PMS-API-15).** The owning Provider Portal publishes each decision through its outbox and keeps publishing it until the broker accepts it. Booking Relay handles each `outcomeId` once.
 - **Clocks.** Every machine that sends or reads `pms.*` topics synchronises its clock over NTP.
 
@@ -508,24 +510,88 @@ The owning squad's receptionist approves or cancels a partner booking. The ownin
 }
 ```
 
-## 11. PMS-API-16 Partner rating summary (one-way)
+## 11. PMS-API-16 Partner rating summaries (request and response)
 
-The PMS sends the owning Provider Portal the summary of the ratings that the other squad's customers gave one of its providers. The owning Provider Portal shows it to the receptionist while the subscription is active (PP-PMS-S02).
+The owning Provider Portal asks the PMS for the ratings that customers of the Customer Portals gave one of its providers, and shows them to the receptionist while the subscription is active (PP-PMS-S02). **It asks when it shows them and keeps no copy.** This replaces the one-way `pms.rating.snapshot` of the earlier draft: the PMS no longer pushes a summary to the Provider Portal, and the Provider Portal drops its stored summary.
 
-A review is about a provider as a whole; Room is one rating category. The summary is therefore **one per provider and partner squad** (Team 17 D18-2). Rating Sharing sends a new summary when the values change; the owning Provider Portal keeps only the latest one for each `providerId` and `partnerSquadCode`, by `asOf`.
+A review is about a provider as a whole; Room is one rating category. The summary is therefore **one per provider and partner squad** (Team 17 D18-2). The Provider Portal never talks to a Customer Portal. Rating Sharing answers from the summaries that it holds, and each Customer Portal calculates the summary of its own customers' reviews (the Ratings part, agreed by Team 18 and Team 19 on 15 December 2026).
+
+**Request `PartnerRatingRequest` on `pms.rating.request`** (key `correlationId`, `replyTo` `pms.rating.response`):
+
+| Field | Type | Required | Rule |
+|---|---|---|---|
+| `providerIds` | array of string (UUID) | yes | 1 to 100 providers of the requesting squad, each with at least one shared room |
+
+**Answer `PartnerRatingSummaries` on `pms.rating.response`** (key `correlationId`, same `correlationId` as the request):
 
 | Field | Type | Rule |
 |---|---|---|
-| `providerId` | string (UUID) | A provider of the owning Provider Portal with at least one shared room |
-| `partnerSquadCode` | string | The squad whose customers wrote the reviews; equal to the envelope's `squadCode` |
-| `overallAverage` | number or null | One decimal; null when no review exists yet |
-| `reviewCount` | integer | |
-| `asOf` | timestamp | When the partner Customer Portal calculated the values |
+| `summaries` | array | One row for each provider and partner squad whose summary Rating Sharing holds. Empty when it holds none |
+| `summaries[].providerId` | string (UUID) | A provider of the request |
+| `summaries[].partnerSquadCode` | string | The squad whose customers wrote the reviews. It can be the squad of the asking Provider Portal as well as the other squads |
+| `summaries[].overallAverage` | number or null | One decimal. Null when the source answered that it has no review yet |
+| `summaries[].reviewCount` | integer | 0 or more |
+| `summaries[].asOf` | timestamp | When the Customer Portal calculated the values. It stays the same when Rating Sharing passes on an older summary |
+| `missingSources` | array | `providerId` and `partnerSquadCode` of each source that did not answer and has no valid summary. Empty when none is missing |
 
-**This section is provisional** until the Customer Portal rating contract (the Ratings part) is reviewed, as part 1, open point 7 says. Until then:
-- Rating Sharing sends a snapshot only after it has received a summary from the partner Customer Portal. `overallAverage` null with `reviewCount` 0 means that this summary arrived and counts zero reviews.
-- When no summary has arrived, or the partner Customer Portal cannot answer, Rating Sharing sends nothing. It never sends zero for an outage.
-- The owning Provider Portal that holds no snapshot for a provider and partner squad shows "no summary yet", never zero. It consumes the summary only, never the reviews behind it.
+Example, a Provider Portal of Squad 10 asks for two providers. `SQUAD-9` did not answer for the second one:
+
+```json
+{
+  "messageId": "7c1e5a90-2b34-4d6f-8a1c-5e9d3f7b2a10",
+  "correlationId": "e4a87f31-6d29-4b05-9c3e-1a7b5d9f2c68",
+  "type": "PartnerRatingRequest",
+  "version": 1,
+  "source": "PP",
+  "squadCode": "SQUAD-10",
+  "sentAt": "2026-12-15T09:30:00Z",
+  "replyTo": "pms.rating.response",
+  "attempt": 1,
+  "payload": {
+    "providerIds": [
+      "0e8c4a62-7b1d-4f93-a5c6-3d2e9b8f1a47",
+      "9a3f6d18-c4e2-4b70-8d15-6f1b7e0c3a92"
+    ]
+  }
+}
+```
+
+```json
+{
+  "messageId": "7c1e5a90-2b34-4d6f-8a1c-5e9d3f7b2a11",
+  "correlationId": "e4a87f31-6d29-4b05-9c3e-1a7b5d9f2c68",
+  "type": "PartnerRatingSummaries",
+  "version": 1,
+  "source": "PMS",
+  "squadCode": "SQUAD-10",
+  "sentAt": "2026-12-15T09:30:01Z",
+  "status": "OK",
+  "payload": {
+    "summaries": [
+      { "providerId": "0e8c4a62-7b1d-4f93-a5c6-3d2e9b8f1a47", "partnerSquadCode": "SQUAD-9", "overallAverage": 4.0, "reviewCount": 10, "asOf": "2026-12-15T09:24:00Z" },
+      { "providerId": "0e8c4a62-7b1d-4f93-a5c6-3d2e9b8f1a47", "partnerSquadCode": "SQUAD-10", "overallAverage": 4.6, "reviewCount": 30, "asOf": "2026-12-15T09:29:00Z" },
+      { "providerId": "9a3f6d18-c4e2-4b70-8d15-6f1b7e0c3a92", "partnerSquadCode": "SQUAD-10", "overallAverage": null, "reviewCount": 0, "asOf": "2026-12-15T09:29:00Z" }
+    ],
+    "missingSources": [
+      { "providerId": "9a3f6d18-c4e2-4b70-8d15-6f1b7e0c3a92", "partnerSquadCode": "SQUAD-9" }
+    ]
+  }
+}
+```
+
+**What the Provider Portal shows**
+- A row with `overallAverage` null and `reviewCount` 0 means that the source answered and counts no review. The Provider Portal shows "No reviews yet", never zero stars.
+- A provider with no row and no entry in `missingSources` has no summary at all. It shows "No reviews yet".
+- A `missingSources` entry means that a source is not available. The Provider Portal shows the rows that it has and says that some sources are missing. **An unavailable source is never zero reviews.**
+- The Provider Portal consumes the summary only, never the reviews behind it. It shows each partner squad's row, and may add up the rows weighted by `reviewCount`.
+
+**What Rating Sharing does** (proposed by Team 18 and Team 19 on 15 December 2026, to be confirmed in the Ratings part)
+- It asks a Customer Portal again when its summary for a provider is missing or older than 10 minutes.
+- It keeps the last valid summary of a source for up to 24 hours, with the original `asOf`. After 24 hours it drops that row, and the source goes to `missingSources` if it does not answer.
+- It answers with the rows that it has and lists the sources that it lacks, instead of waiting for them past the 5 seconds of section 4.3.
+- It answers `INVALID_REQUEST` (`retryable` false, `details.providerIds` with the ids concerned) when a `providerId` is not a provider of the requesting squad with a shared room, or when `providerIds` is empty or has more than 100 entries.
+
+**This section is provisional** until the Customer Portal rating contract (the Ratings part) is reviewed, as part 1, open point 7 says. The request and the answer do not depend on how Rating Sharing fills its rows from the Customer Portals.
 
 ## 12. Subscription and renewal
 
@@ -549,7 +615,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | `NOT_ENOUGH_ROOMS` | false | Fewer free rooms than `quantity`, at the quote or when the booking arrives | PMS-API-12, PMS-API-13 |
 | `QUOTE_NOT_FOUND`, `QUOTE_EXPIRED`, `QUOTE_MISMATCH` | false | As part 2, section 11, redefined by part 4, section 9. `QUOTE_EXPIRED` when the payment came after `expiresAt`, or an unused payment was already recovered | PMS-API-13 |
 | `QUANTITY_EXCEEDS_GUESTS`, `PAYMENT_NOT_COMPLETED`, `PAYMENT_AMOUNT_MISMATCH` | false | As part 2, section 11, redefined by part 4, section 9 | PMS-API-13 |
-| `INVALID_REQUEST`, `QUOTE_SUPERSEDED`, `CANCELLATION_NOT_ALLOWED` | false | New in part 4, section 9. `INVALID_REQUEST` at the quote, the create and the cancellation; `QUOTE_SUPERSEDED` only at the create; `CANCELLATION_NOT_ALLOWED` at the cancellation | PMS-API-12, PMS-API-13, PMS-API-14 |
+| `INVALID_REQUEST`, `QUOTE_SUPERSEDED`, `CANCELLATION_NOT_ALLOWED` | false | New in part 4, section 9. `INVALID_REQUEST` at the quote, the create and the cancellation, and at the rating request (section 11); `QUOTE_SUPERSEDED` only at the create; `CANCELLATION_NOT_ALLOWED` at the cancellation | PMS-API-12, PMS-API-13, PMS-API-14, PMS-API-16 |
 | `BOOKING_NOT_FOUND` | false | No booking for this `pmsBookingId`. Final only with `details.keyClosed` `true`: on a create the key is closed (section 8), on a cancel the cancellation is recorded and bars any later create (section 9). Without the flag the create or the cancellation stays pending | PMS-API-13, PMS-API-14 |
 | `BOOKING_IN_PROGRESS` | true | A cancellation arrives while the create of that key is still running | PMS-API-14 |
 | `BOOKING_ENDED` | false | The stay has ended in the branch's time zone | PMS-API-14 |
@@ -562,7 +628,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 1. Squad 10 confirms or changes the topic names, keys, creators and access of section 4.2, the operation IDs PMS-API-10 to PMS-API-16, and the type names of section 4.1 and section 5.
 2. **Answered for M1** ([`Quang6574` on PR #11](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/11#issuecomment-7305397926)): Squad 10's replies are bare for M1, for a create miss (section 8), a cancellation that arrives before the create (section 9) and a refusal to a resend (section 3). Booking Relay keeps reconciling, and nobody refunds until a definitive result. Still open after M1: whether Team 20 will store closed keys durably and send `details.keyClosed` `true`.
 3. Squad 10's Provider Portal team, which builds Listing Publication, confirms section 6: whole records with `listingVersion`, `pmsListingId` stable for the room, and the errors `INVALID_LISTING`, `STALE_LISTING_VERSION` and `SUBSCRIPTION_INACTIVE`. Squad 9 keeps a minimal Listing Publication in its mock if the module is not ready (PMS plan, fallback).
-4. Squad 10 confirms the decision message of section 10 and the rating summary of section 11, one per provider and partner squad.
+4. Squad 10 confirms the decision message of section 10 and the rating request and response of section 11 (one summary per provider and partner squad, asked when the Provider Portal shows it).
 5. Squad 10 confirms the renewal of section 12: payment in the last 30 days, the next year starting the day after, the rooms published again with the new `subscriptionValidTo`.
 
 ## 15. Alternatives considered
@@ -574,6 +640,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | Booking Relay treats every `BOOKING_NOT_FOUND` after the deadline as final | A Provider Portal whose clock is outside the tolerance, or whose create is still running, could still book a room for a customer who was refunded (part 2, section 7) |
 | Booking Relay keeps a list of which squad gives the guarantee | The guarantee depends on how each Provider Portal stores keys and may change; a flag in the reply (`keyClosed`) travels with each answer and needs no configuration in the PMS |
 | A rating summary per room | Reviews are about a provider, not a room (D18-2) |
+| Rating Sharing pushes a snapshot of the summary to every Provider Portal | Each Provider Portal would store a copy that goes stale, and a push needs every portal to be online. When the Provider Portal asks as it shows the rating, it keeps no copy and always reads the latest summary that Rating Sharing holds |
 
 ## 16. Squad 4: the payment messages of its Provider Portal
 
