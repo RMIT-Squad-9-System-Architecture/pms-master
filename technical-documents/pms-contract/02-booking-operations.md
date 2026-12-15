@@ -522,6 +522,7 @@ The customer cancels a booking of the other squad's room, including one whose re
 | `orderId` | string (UUID) | From the request |
 | `pmsBookingId` | string | Section 3, identifiers |
 | `booking` | PmsBooking or null | The booking with `status` `CANCELLED` and `cancelledBy` `CUSTOMER`; null when `result` is `OUTCOME_UNKNOWN`, or when no booking was ever created (Booking Relay never forwarded the create, or the owning Provider Portal answered `BOOKING_NOT_FOUND` with `keyClosed` `true`) |
+| `funds` | object | **Added.** The refund of the cancellation, at the same level as `booking`, so that it can be read when `booking` is null. Same fields as `funds` in PmsBooking. `movement` `OWNER_REFUND` with the `amount` and `status` of the refund when the owner refunds (part 4, section 7); `movement` `NONE` and `status` `NOT_APPLICABLE` when there is no refund. With a refund it carries the `version` of the owner (part 4, section 6) |
 
 Example payloads (the envelope is as in section 7, with `type` `CancellationRequest` and `CancellationResult` and `replyTo` `pms.booking.cancel.response`)
 
@@ -566,7 +567,8 @@ Example payloads (the envelope is as in section 7, with `type` `CancellationRequ
     "createdAt": "2026-11-30T09:05:01Z",
     "updatedAt": "2026-12-02T08:30:01Z",
     "squadCode": "SQUAD-10"
-  }
+  },
+  "funds": { "movement": "NONE", "status": "NOT_APPLICABLE", "amount": null, "reference": null, "failureReason": null }
 }
 ```
 
@@ -587,11 +589,11 @@ Booking Relay tells the requester what happened to a booking: the receptionist's
 | Field | Type | Rule in a PMS outcome |
 |---|---|---|
 | `outcomeId` | string (UUID) | Unique per outcome |
-| `type` | PmsOutcomeType | **Changed:** `CREATE_RESOLVED` added, `FUNDS_UPDATED` never sent |
+| `type` | PmsOutcomeType | **Changed:** `CREATE_RESOLVED` and `CANCELLATION_REFUSED` added. `FUNDS_UPDATED` is sent when the refund state of an order changes (part 4, section 6) |
 | `orderId` | string (UUID) | Always present |
-| `pmsBookingId` | string | **Added.** Always present |
+| `pmsBookingId` | string or null | **Added.** Always present, except in `FUNDS_UPDATED` when Booking Relay has not read any create of the order (a refund of an unused payment): then null |
 | `squadCode` | string | **Added.** The squad that owns the room |
-| `bookingId` | string (UUID) or null | **Changed:** null with `FAILED`, and in the `BOOKING_CANCELLED` of a booking that was never created |
+| `bookingId` | string (UUID) or null | **Changed:** null with `FAILED`, in the `BOOKING_CANCELLED` of a booking that was never created, and in `FUNDS_UPDATED` when no booking exists |
 | `status` | BookingStatus or null | **Changed:** null with `FAILED` |
 | `result` | CreateResult or null | **Added.** `CREATED` or `FAILED` with `CREATE_RESOLVED`; null otherwise |
 | `failureCode` | string or null | **Added.** With `FAILED`: a rejection code of section 11, `NOT_CREATED` when the owner finality condition is met on a resend of the create, `DEADLINE_EXPIRED`, or `CANCELLED` when the customer's cancellation ended the create before any booking was made (section 7); null otherwise |
@@ -599,6 +601,7 @@ Booking Relay tells the requester what happened to a booking: the receptionist's
 | `cancelledBy` | CancelledBy or null | Set when `status` is `CANCELLED` |
 | `reason` | string or null | Up to 500 characters; shown to the customer |
 | `funds` | object | `movement` `NONE` and `status` `NOT_APPLICABLE` unless a refund is involved; then `OWNER_REFUND`, the `amount`, the `status` and, with `FAILED`, the `failureReason` of part 4, section 6 |
+| `version` | integer or null | **Added.** With `FUNDS_UPDATED` and with any `funds` of `OWNER_REFUND`: the `version` of the owner (part 4, section 6), passed on unchanged by Booking Relay. The requester keeps the message with the highest `version` for each `(requestingSquadCode, orderId)`. Null otherwise |
 | `inventory.releasedQuantity` | integer or null | Optional, as in CP-API-04: rooms released when the booking was cancelled |
 | `occurredAt` | timestamp | When the owning Provider Portal or Booking Relay recorded the event |
 
