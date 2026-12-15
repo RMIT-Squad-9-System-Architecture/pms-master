@@ -1,0 +1,3 @@
+# Keep LF for the Maven wrapper and the Docker build on Linux
+* text=auto eol=lf
+*.cmd text eol=crlf
