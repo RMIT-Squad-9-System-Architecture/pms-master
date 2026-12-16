@@ -140,7 +140,7 @@ Types added by this part:
 
 A Provider Portal sends a room only while its provider's subscription is active and the room has at least one image. It sends the **whole** record again, with a higher `listingVersion`, whenever the room, its branch or its provider's public profile changes, and when the subscription is renewed (section 11). Listing Publication never merges single fields: it keeps the record with the highest `listingVersion` and ignores older ones.
 
-**One squad per ID.** Listing Publication refuses a publish with `LISTING_ID_CONFLICT`, and keeps what it holds, when it already holds the `roomId` or the `provider.providerId` under another `squadCode`, also after a withdrawal. The same check applies to a withdrawal (section 6.2), and it runs before any `listingVersion` is compared. A requester can therefore find a room of any squad by its ID alone (part 1, section 3).
+**One squad per ID.** The first accepted publish of a `roomId` or a `provider.providerId` makes its `squadCode` the holder of that ID, also after a withdrawal. A withdrawal marker alone holds nothing (section 6.2). Listing Publication refuses a publish with `LISTING_ID_CONFLICT`, and keeps what it holds, when another squad holds the `roomId` or the `provider.providerId`. The same check applies to a withdrawal (section 6.2), and it runs before any `listingVersion` is compared. A requester can therefore find a room of any squad by its ID alone (part 1, section 3).
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
@@ -236,7 +236,7 @@ Example: Squad 10's Provider Portal publishes the Standard Double Room of Sakura
 | Field | Type | Required | Rule |
 |---|---|---|---|
 | `roomId` | string (UUID) | yes | |
-| `listingVersion` | integer | yes | Higher than the `listingVersion` that Listing Publication holds for the room, from a publish or a withdrawal |
+| `listingVersion` | integer | yes | Higher than the `listingVersion` that Listing Publication holds for this room and this squad, from a publish or a withdrawal |
 | `reason` | `WithdrawalReason` | yes | A disabled or deleted provider is sent as `PROVIDER_UNSHARED` for each of its rooms; an archived branch as `ROOM_ARCHIVED` for each of its rooms |
 
 The answer is a `ListingAck` with `state` `WITHDRAWN`. A withdrawal stops new quotes and bookings at once (part 1, section 3); bookings already made continue (PM11).
@@ -245,10 +245,11 @@ The answer is a `ListingAck` with `state` `WITHDRAWN`. A withdrawal stops new qu
 
 **A room that Listing Publication does not know yet.** A publish and a withdrawal travel on two topics (section 4.2), so nothing guarantees which of them arrives first. A withdrawal can arrive before the publish that it follows. Listing Publication then does not answer `ROOM_NOT_FOUND`. It stores a **withdrawal marker** for the `squadCode` of the envelope and the `roomId`, at the `listingVersion` of the withdrawal, gives the room a `pmsListingId`, and answers `OK` with `state` `WITHDRAWN`.
 
-- The marker holds the `roomId` for that squad (section 6.1).
-- A publish with a `listingVersion` that is not higher than the marker is refused with `STALE_LISTING_VERSION`, and the room stays hidden.
-- A publish with a higher `listingVersion` is accepted. It keeps the `pmsListingId` of the marker, and `state` becomes `PUBLISHED`.
-- A withdrawal with a `listingVersion` that is not higher than the marker or the listing is refused with `STALE_LISTING_VERSION`. A resend of the same withdrawal, with the same `correlationId`, gets the same answer (section 4.3).
+- The marker belongs to that `squadCode` only. It does not hold the `roomId`: it neither refuses nor hides a publish of the same `roomId` by another squad. Several squads can therefore have a marker for one `roomId`.
+- A publish of the same squad with a `listingVersion` that is not higher than its marker is refused with `STALE_LISTING_VERSION`, and the room stays hidden.
+- A publish of the same squad with a higher `listingVersion` is accepted. It keeps the `pmsListingId` of its marker, and `state` becomes `PUBLISHED`.
+- The first accepted publish of the `roomId`, by any squad, makes that squad its holder (section 6.1). Listing Publication then drops the markers that other squads have for it.
+- A withdrawal with a `listingVersion` that is not higher than the listing, or than the marker of the same squad, is refused with `STALE_LISTING_VERSION`. A resend of the same withdrawal, with the same `correlationId`, gets the same answer (section 4.3).
 - Listing Publication keeps the marker as long as it keeps its records of listings. The marker does not expire when stored results of resends do.
 
 Example 1: a withdrawal that arrives before the publish. Squad 10's Provider Portal archives room R and sends the withdrawal at `listingVersion` 2. Its publish at version 1 is still on its way.
@@ -294,6 +295,8 @@ Example 1: a withdrawal that arrives before the publish. Squad 10's Provider Por
 The publish at version 1 then arrives. Version 1 is not higher than the marker at 2, so Listing Publication answers `STALE_LISTING_VERSION` and the room stays hidden. If the Provider Portal later publishes R at version 3, Listing Publication accepts it, answers `OK` with `state` `PUBLISHED`, and the `pmsListingId` is still the one of the marker.
 
 Example 2: a withdrawal from a squad that does not hold the room. Squad 9's Provider Portal publishes room R at `listingVersion` 3. Squad 10's Provider Portal publishes the same `roomId`, and Listing Publication refuses it with `LISTING_ID_CONFLICT`. Squad 10's Provider Portal then withdraws R at `listingVersion` 4. Listing Publication answers `LISTING_ID_CONFLICT` again, and R stays published and quotable at version 3. A withdrawal of R at version 4 from Squad 9's Provider Portal is accepted, and R becomes `WITHDRAWN`.
+
+Example 3: a marker of a squad that does not own the room. Room S is a room of Squad 9 that Listing Publication does not know yet. By a fault, Squad 10's Provider Portal sends a withdrawal of S at `listingVersion` 5. Listing Publication stores a marker for (`SQUAD-10`, S) and answers `OK`. Squad 9's Provider Portal then publishes S at `listingVersion` 1. The marker of Squad 10 does not count for Squad 9, so the publish is accepted and Squad 9 holds S. A later withdrawal of S from Squad 10 gets `LISTING_ID_CONFLICT`. In example 1 the late publish is refused because the newer marker is the owner's own.
 
 ## 7. PMS-API-12 Quote
 
@@ -580,7 +583,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | Code | Retryable | When | Operations |
 |---|---|---|---|
 | `INVALID_LISTING` | false | A required field is missing, an image or logo URL is not `https://`, or the room has no image | PMS-API-10 |
-| `STALE_LISTING_VERSION` | false | The PMS already holds a listing or a withdrawal marker with the same or a higher `listingVersion` (section 6) | PMS-API-10, PMS-API-11 |
+| `STALE_LISTING_VERSION` | false | The PMS already holds a listing, or a withdrawal marker of the same squad, with the same or a higher `listingVersion` (section 6) | PMS-API-10, PMS-API-11 |
 | `LISTING_ID_CONFLICT` | false | The `roomId` or `providerId` is already held for another squad (sections 6.1 and 6.2) | PMS-API-10, PMS-API-11 |
 | `SUBSCRIPTION_INACTIVE` | false | `subscriptionValidTo` has passed (listings), or the owning Provider Portal's subscription has ended before a new quote or a first write of a create. On a resend of a create that Booking Relay already forwarded, final only with `details.keyClosed` `true`; otherwise bare (section 3) | PMS-API-10, PMS-API-12, PMS-API-13 |
 | `LISTING_NOT_PUBLISHED` | false | The room is not shared by the owning Provider Portal | PMS-API-12, PMS-API-13 |
@@ -600,7 +603,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 
 1. Squad 10 confirms or changes the topic names, keys, creators and access of section 4.2, the operation IDs PMS-API-10 to PMS-API-16, and the type names of section 4.1 and section 5.
 2. **Answered for M1** ([`Quang6574` on PR #11](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/11#issuecomment-7305397926)): Squad 10's replies are bare for M1, for a create miss (section 8), a cancellation that arrives before the create (section 9) and a refusal to a resend (section 3). Booking Relay keeps reconciling, and nobody refunds until a definitive result. Still open after M1: whether Team 20 will store closed keys durably and send `details.keyClosed` `true`.
-3. Squad 10's Provider Portal team, which builds Listing Publication, confirms section 6: whole records with `listingVersion`, `pmsListingId` stable for the room, one squad per `roomId` and `providerId`, the withdrawal marker for a room that is not known yet (section 6.2), and the errors `INVALID_LISTING`, `STALE_LISTING_VERSION`, `LISTING_ID_CONFLICT` and `SUBSCRIPTION_INACTIVE`. Squad 9 keeps a minimal Listing Publication in its mock if the module is not ready (PMS plan, fallback).
+3. Squad 10's Provider Portal team, which builds Listing Publication, confirms section 6: whole records with `listingVersion`, `pmsListingId` stable for the room, one squad per `roomId` and `providerId`, the withdrawal marker for a room that is not known yet, which does not hold the `roomId` for its squad (section 6.2), and the errors `INVALID_LISTING`, `STALE_LISTING_VERSION`, `LISTING_ID_CONFLICT` and `SUBSCRIPTION_INACTIVE`. Squad 9 keeps a minimal Listing Publication in its mock if the module is not ready (PMS plan, fallback).
 4. Squad 10 confirms the decision message of section 10 and the rating summary of section 11, one per provider and partner squad.
 5. Squad 10 confirms the renewal of section 12: payment in the last 30 days, the next year starting the day after, the rooms published again with the new `subscriptionValidTo`.
 
