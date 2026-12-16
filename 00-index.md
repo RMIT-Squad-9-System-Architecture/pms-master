@@ -23,7 +23,7 @@ aliases: [PMS Project Index, PMS Vault Home]
 | 08 | [[sandbox/00-index\|Sandbox]] | Planning và handoffs |
 | 09 | [[technical-documents/00-index\|Technical Documents]] | Tài liệu kỹ thuật và DevOps |
 | 10 | [[templates/00-index\|Templates]] | Mục lục mẫu tài liệu |
-| 11 | `codebase/` | Vị trí clone repository ứng dụng; Git ignore toàn bộ |
+| 11 | `codebase/` | Vị trí clone repository ứng dụng (`codebase/pms-service`); Git ignore toàn bộ |
 | 12 | [[c4-rules/00-index\|C4 Rules]] | Quy tắc C4 các squad thống nhất cho sơ đồ PMS |
 | 13 | [[communications-chanel/00-index\|Communications Channel]] | Kênh liên lạc giữa các squad, insight cho report |
 
