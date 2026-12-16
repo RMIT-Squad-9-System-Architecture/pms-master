@@ -121,7 +121,7 @@ flowchart LR
 | Forward a quote, booking or cancellation to the owning squad | PMS, Booking Relay | Provider Portal | `pms.reservation.quote`, `pms.reservation.create`, `pms.reservation.cancel` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 | Receptionist decision, one-way | Provider Portal | PMS, Booking Relay | `pms.reservation.outcome` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 | Rating summaries and reviews of the owning squad's providers | PMS, Rating Sharing | Customer Portal | `pms.rating.summaries`, `pms.rating.reviews` | Review Service (Team 18) | Ratings (Team 18) |
-| Rating summary from the partner platforms, one-way | PMS, Rating Sharing | Provider Portal | `pms.rating.snapshot` | Provider Portal (Team 17) | Provider Portals (Team 17) |
+| Rating summaries from the partner platforms, on request | PMS, Rating Sharing | Provider Portal | `pms.rating.request` and `pms.rating.response` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 
 The search and rating topics mirror `rs.search.providers`, `rs.search.rooms`, `rs.rating.summaries` and `rs.rating.reviews` of the Squad 9 contract, so each Customer Portal can reuse its request and response types.
 
@@ -163,7 +163,7 @@ Each squad builds a mock of the other squad's portals that answers PMS messages 
 3. Network access between the squads for Machine 5 and the two brokers: an IP allowlist with authentication, VPC peering or a VPN. Squad 10 also says how the PMS connects to its broker: the protocol and port, and which CA signs the broker's certificate, so that the PMS can trust it as it trusts Squad 9's (section 5).
 4. Final topic names, and who creates each topic on each broker.
 5. Squad 10's Customer Portal reads `availableQuantity` and the prices of PMS search answers as listed quantity and base price, not as availability for a stay (section 5, searches without dates). First answer, `ncpz` on PR #5, 29 November 2026: "CP will show catalogue quantities and base prices as indicative, never as confirmed availability or the final price." **Confirmed by Group 19** (`ncpz` on PR #5, 30 November 2026): "we'll treat catalogue counts and base prices as indicative. The owning PP quote confirms availability and the final amount before CP charges." Section 12 of the search part records the same answer as its open point 3.
-6. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them (PM8, and the rating snapshot of the Provider Portal).
+6. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them (PM8, and the rating summaries that the Provider Portal asks for).
 7. Dates. Squad 9 has written two parts of the PMS contract, each for review by a member of the other squad: the search part (PR #5, 28 November 2026) and the booking part (PR #6, 29 November 2026; Squad 10's review asked for by 23:59 on 30 November). The Ratings part (Team 18) and the Provider Portals part (Team 17) are not written yet, and their dates are set at this meeting. The lecturer asked for a copy in each squad: "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository."
 
 ## 11. Alternatives considered

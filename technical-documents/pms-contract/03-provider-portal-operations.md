@@ -59,7 +59,7 @@ The numbering continues from part 2 (PMS-API-09). Part 2's operations PMS-API-06
 
 **IDs.** `providerId`, `branchId`, `roomId`, `quoteId` and `bookingId` are the IDs of the owning Provider Portal, never IDs made by the PMS, so the same `roomId` leads from a search result (part 1) to the quote and the booking. `pmsListingId` and `pmsBookingId` are made by the PMS.
 
-**Subscription (PM10, PM11).** A room is shared only while its provider's PMS subscription is active. The subscription ends at one UTC instant: 00:00 on the day after `subscriptionValidTo` in `branch.city.timeZone`, the same instant as `subscriptionExpiresAt` in part 2, section 3. Tokyo `2026-12-20` ends at `2026-12-20T15:00:00Z`; Seoul `2027-03-31` ends at `2027-03-31T15:00:00Z`; Ho Chi Minh City `2027-11-27` ends at `2027-11-27T17:00:00Z`. Booking Relay checks the end when it reads a new quote or create from a Customer Portal and refuses it from that instant, even when the requester captured the payment earlier (part 2, section 3; Team 20 agrees). It does not check it again on cancellations, decisions or its own resends.
+**Subscription (PM10, PM11).** A room is shared only while its provider's PMS subscription is active. The subscription ends at one UTC instant: 00:00 on the day after `subscriptionValidTo` in `branch.city.timeZone`, the same instant as `subscriptionExpiresAt` in part 2, section 3. Tokyo `2026-12-20` ends at `2026-12-20T15:00:00Z`; Seoul `2027-03-31` ends at `2027-03-31T15:00:00Z`; Ho Chi Minh City `2027-11-27` ends at `2027-11-27T17:00:00Z`. Booking Relay checks the end when it reads a new quote or create from a Customer Portal and refuses it from that instant, even when the customer paid earlier (part 2, section 3; Team 20 agrees). It does not check it again on cancellations, decisions or its own resends.
 
 **Two separate guards (part 2, section 3).** The end of the subscription guards a **first write** of a key at the owning Provider Portal. The original `deadlineAt` plus 5 seconds guards **every attempt**. Neither ends, by itself, a create that Booking Relay has forwarded and that is still unresolved: Booking Relay keeps reconciling until the owner gives a definitive result.
 
@@ -268,6 +268,7 @@ Booking Relay forwards a create of part 2 (PMS-API-07) with the fields of that c
 | `checkIn`, `checkOut` | date | yes | As in the quote |
 | `quantity` | integer | yes | As in the quote |
 | `requestingSquadCode` | string | yes | The squad whose customer books; equal to the envelope's `squadCode` |
+| `orderId` | string (UUID) | yes | The requester's order, as in the create of part 2; unique only within `requestingSquadCode`. The owner finds the order of the quote and the payment by the pair, and refuses a create that does not match it (part 4, section 4) |
 | `guest` | object | yes | `fullName`, `email`, `phone`, `countryCode` only (PM7). It is the `customer` object of part 2, under the name this leg uses |
 | `adults`, `children` | integer | yes | `adults` at least 1; `quantity` at most `adults` + `children` |
 | `payment` | object | yes | `mode` `OWNER_COLLECTED` and `paymentSessionId` (the value of the quote, which the owner verifies itself; part 4, section 4). The fields `status`, `collectedBySquadCode`, `amount` and `capturedAt` of the earlier flow are removed |
@@ -324,6 +325,7 @@ Example: the create of part 2, forwarded by Booking Relay to Squad 10's Provider
     "checkOut": "2026-12-27",
     "quantity": 1,
     "requestingSquadCode": "SQUAD-9",
+    "orderId": "5d2a8f1c-7b3e-4c9d-a6f2-8e1b4c7d0a93",
     "guest": { "fullName": "Linh Nguyen", "email": "linh.nguyen@mail.example", "phone": "+84901234567", "countryCode": "VN" },
     "adults": 2,
     "children": 0,
@@ -595,7 +597,7 @@ Example, a Provider Portal of Squad 10 asks for two providers. `SQUAD-9` did not
 
 - Each Provider Portal collects the 200 USD yearly subscription of its own providers (PM9, PP-PMS-S01).
 - **Checks (PM10).** Listing Search leaves out rooms whose subscription has ended (part 1, section 3). Booking Relay checks `subscriptionValidTo` when it reads a new quote or create (part 2, section 3). A PMS job withdraws those rooms every minute; both checks apply before it runs. The owning Provider Portal also checks its own subscription for a new quote or create.
-- **End (PM11).** Booking Relay refuses new quotes and creates from the end instant of section 3, even when the requester captured the payment earlier; Team 20 agrees (part 2, section 12, point 7). Bookings already pending or confirmed continue to their end. The lecturer confirmed that the rooms are then not accessible on any platform; letting earlier bookings finish is Squad 9's reading, which Team 20 supports subject to the lecturer's confirmation. Part 2, section 12, point 9 keeps it apart from the customer cancellation cutoff.
+- **End (PM11).** Booking Relay refuses new quotes and creates from the end instant of section 3, even when the customer paid earlier; Team 20 agrees (part 2, section 12, point 7). Bookings already pending or confirmed continue to their end. The lecturer confirmed that the rooms are then not accessible on any platform; letting earlier bookings finish is Squad 9's reading, which Team 20 supports subject to the lecturer's confirmation. Part 2, section 12, point 9 keeps it apart from the customer cancellation cutoff.
 - **Renewal (Team 17 D18-3).** A provider may pay for the next year during the last 30 days of the current one. The next year starts the day after the current one ends. Once it is paid, the Provider Portal publishes every shared room again with the new `subscriptionValidTo`, so the rooms are never withdrawn and `pmsListingId` stays the same. A provider who renews after the end buys a new subscription; its rooms were withdrawn and are published again after payment.
 
 ## 13. Errors
