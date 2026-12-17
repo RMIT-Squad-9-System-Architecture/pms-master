@@ -162,6 +162,7 @@ Create, cancel and outcome use `orderId` as key, not `bookingId` as in Squad 9's
 - Every resend of a create from Booking Relay to the owning Provider Portal keeps the key `pmsBookingId` and the original `deadlineAt`: the resend after 1 second, and every resend in reconciliation (section 7). The first resend in reconciliation comes about 1 minute after the create, when `deadlineAt` and the tolerance have passed. An owning Provider Portal whose clock is within the tolerance can then only return its stored result or `BOOKING_NOT_FOUND`, so the resend cannot create a booking.
 - The owner deadline does not change the rules of section 7 for when a create ends. A bare `BOOKING_NOT_FOUND` from Squad 10's Provider Portal still leaves the result `OUTCOME_UNKNOWN`. A rejection that the owning Provider Portal returns with a code of section 11, and a `BOOKING_NOT_FOUND` from an owner that gives the guarantee of section 7, still end the create with `FAILED`. A rejection that answers a resend of the create ends it only with `keyClosed` `true`, and so does any rejection that Booking Relay reads after it has sent a resend, because a response does not say which attempt it answers (section 7, a refusal to a resend).
 - Booking Relay forwards one attempt that is within its forwarding window. It neither forwards nor answers an attempt that is already past its window when Booking Relay reads it, because the requester has already sent the next attempt with the same `correlationId`. Later attempts get the current result.
+- **A quote with a retryable error is the exception.** A retryable error at the quote step is not stored as the response of its `correlationId`, neither by the owning Provider Portal nor by Booking Relay. Booking Relay forwards every later attempt of that quote that is within its forwarding window. After the fourth attempt the requester may send the same request again later, with the same `correlationId` and content and `attempt` starting again at 1.
 - Nothing else changes: the requester's timing, Booking Relay's answer within 7 seconds, and `DEADLINE_EXPIRED` when attempt 4 was past its forwarding window before any attempt was forwarded (section 7).
 - Time alone never makes a forwarded create fail. Booking Relay sends `FAILED` for a create that it forwarded only on a definitive result from the owning Provider Portal (section 7). For an owner whose clock is within the tolerance, the longer owner deadline does not delay that result, because the first resend in reconciliation comes about 1 minute after the create, when the 35 seconds have passed. For an owner whose clock may be outside the tolerance, no time limit ends the create: a bare `BOOKING_NOT_FOUND` from Squad 10's Provider Portal leaves the result `OUTCOME_UNKNOWN` (section 7).
 - The owning Provider Portal may now create a booking up to 35 seconds after `sentAt` when its clock is within the tolerance, or later when it is not, while the requester already has `OUTCOME_UNKNOWN`. That order stays paid, without a refund, and waits for `CREATE_RESOLVED` (section 7).
@@ -386,9 +387,9 @@ Team 17 agreed to this for Booking Relay on 2026-11-30 (D18-18 on PR #6). After 
 **A refusal to a resend (part 3, section 3; Team 18 and Team 19 on PR #11, 2026-12-01).** A resend of a create, the one after 1 second or one in reconciliation, can reach the owning Provider Portal while an earlier attempt of the same key is still running there. A refusal of that resend, for example `SUBSCRIPTION_INACTIVE` after the end of the subscription (section 3), can then race the commit of the earlier attempt. So a refusal that answers a resend of a create that Booking Relay already forwarded ends the create only when the owning Provider Portal has durably recorded the refusal for the same `pmsBookingId`, so that no competing create can commit, and says so with `error.details.keyClosed` `true`, with the same meaning as for `BOOKING_NOT_FOUND` above.
 - **With the flag** the refusal is definitive. Booking Relay ends the create with `FAILED` and the code that it passes on to the requester as its `failureCode` (part 3, section 13 sends `SUBSCRIPTION_INACTIVE` and `LISTING_NOT_PUBLISHED` as `ROOM_NOT_FOUND`): as the error answer to the create when it still answers within 7 seconds, and in `CREATE_RESOLVED` in every case.
 - **Without the flag** the refusal is bare, like a bare `BOOKING_NOT_FOUND`: Booking Relay answers `OUTCOME_UNKNOWN`, or keeps that answer, and keeps reconciling with the same key and the original `deadlineAt`. The requester keeps the order pending without a refund until a definitive result arrives.
-- **Squad 9's Provider Portal sends the flag.** It records every refusal of a create as the stored result of the key before it answers, and a resend that arrives while an earlier attempt of the key is still running gets a retryable answer, never a refusal (part 3, section 3).
+- **Squad 9's Provider Portal sends the flag.** It records every refusal of a create as the stored result of the key before it answers, and a resend that arrives while an earlier attempt of the key is still running gets a retryable answer, never a refusal (part 3, section 3). A create that fails the identity binding is the exception: it carries no flag (part 4, section 4).
 - **Squad 10's Provider Portal, M1.** It does not persist a separate rejection record (`Quang6574` on PR #6, 2026-11-30) and has not confirmed the flag, so for M1 its refusal of a resend is bare (part 3, section 14, point 2; `ncpz` on PR #11).
-- **A refusal that Booking Relay cannot attribute to one attempt (`ncpz` on PR #6, 2026-12-01; Team 18 on PR #11).** A response on the Provider Portal leg does not say which attempt it answers: `attempt` is on requests only (part 1, section 4.1), and a resend keeps the `correlationId` (rule 8.3) and the `pmsBookingId`. So once Booking Relay has sent a resend of a key, it cannot tell a late refusal of the forwarded attempt from a refusal of the resend. Booking Relay therefore counts every refusal of a key that it reads after it has sent a resend of that key as a refusal to a resend: without `keyClosed` `true` it is bare, the create stays `OUTCOME_UNKNOWN`, and nobody refunds until a definitive result arrives. Booking Relay forwards only one attempt of the requester (section 4.3), so more than one attempt of a key can be in flight only after it has sent a resend. A refusal that Booking Relay reads before it sends any resend answers the forwarded attempt and stays definitive. This changes nothing on the wire, and nothing for Squad 9's Provider Portal, whose refusals carry the flag. A response that says which attempt it answers, and a check of this at run time, stay for M2 (section 12, point 10).
+- **A refusal that Booking Relay cannot attribute to one attempt (`ncpz` on PR #6, 2026-12-01; Team 18 on PR #11).** A response on the Provider Portal leg does not say which attempt it answers: `attempt` is on requests only (part 1, section 4.1), and a resend keeps the `correlationId` (rule 8.3) and the `pmsBookingId`. So once Booking Relay has sent a resend of a key, it cannot tell a late refusal of the forwarded attempt from a refusal of the resend. Booking Relay therefore counts every refusal of a key that it reads after it has sent a resend of that key as a refusal to a resend: without `keyClosed` `true` it is bare, the create stays `OUTCOME_UNKNOWN`, and nobody refunds until a definitive result arrives. Booking Relay forwards only one attempt of the requester (section 4.3), so more than one attempt of a key can be in flight only after it has sent a resend. A refusal that Booking Relay reads before it sends any resend answers the forwarded attempt and stays definitive. This changes nothing on the wire, and nothing for Squad 9's Provider Portal, whose refusals carry the flag, except the refusal of a failed identity binding (part 4, section 4). Such a refusal read after a resend is bare: when that order was paid, the create then ends through the refund message of part 4, section 6. A response that says which attempt it answers, and a check of this at run time, stay for M2 (section 12, point 10).
 - A create that Booking Relay can prove it never forwarded is not affected. Booking Relay's own `ROOM_NOT_FOUND` at the end of the subscription (section 3) is final, because no attempt of the key reached the owning Provider Portal.
 
 The example is the last row of the Tokyo table of section 3: an attempt forwarded at 14:59:58, and a resend after 15:00:00 that Squad 10's Provider Portal refuses with `SUBSCRIPTION_INACTIVE` and no `keyClosed`. Booking Relay cannot tell whether the first attempt booked the room, so it keeps reconciling, and the customer is not refunded until a definitive result arrives.
@@ -517,7 +518,8 @@ The customer cancels a booking of the other squad's room, including one whose re
 
 **Rules**
 - The owner decides the cancellation by the `cancellationPolicy` of the quote and by `requestedAt` (part 4, section 7). The requester sends every cancellation of a room of another squad. Booking Relay refuses a `requestedAt` that is later than its own reading time plus 5 seconds with `INVALID_REQUEST`.
-- The owning Provider Portal accepts the cancellation of a booking that is `PENDING_APPROVAL` or `CONFIRMED` and whose `checkOut` date has not passed. It releases the rooms, refunds as part 4, section 7 says, and answers with the refund (`refund` on the Provider Portal leg, `funds` for the requester).
+- For a booking that is `PENDING_APPROVAL` or `CONFIRMED` and whose `checkOut` date has not passed, the `cancellationPolicy` of the quote and `requestedAt` decide. When the policy allows the cancellation, the owning Provider Portal releases the rooms, refunds as part 4, section 7 says, and answers with the refund (`refund` on the Provider Portal leg, `funds` for the requester). When it does not, the answer is `CANCELLATION_NOT_ALLOWED`, which is final: the booking stays as it is, no room is released and nothing is refunded.
+- **The one exception is `createUnresolved` `true`** (part 4, section 7): the owner accepts the cancellation and refunds in full without judging the policy. Booking Relay does not send the flag to `SQUAD-4`.
 - While the result of the create is unknown, Booking Relay forwards the cancellation by key. The owning Provider Portal cancels the booking if it exists, or records the cancelled key so that a late create makes no booking.
 - **A cancellation that finds the booking** is a normal cancellation. The owning Provider Portal returns the booking with `status` `CANCELLED`, and that answer is final without any flag: `keyClosed` matters only when a cancellation finds no booking (part 3, section 9). If the result of the create was still unresolved, it is `CREATED`, and the cancellation is applied separately (section 7).
 - **A cancellation that meets no booking on the Provider Portal leg (part 3, section 9; Team 17 D18-20).** It is final only when the owning Provider Portal answers `BOOKING_NOT_FOUND` for the same `pmsBookingId` with `error.details.keyClosed` `true`. The owner sends the flag only after it has committed the cancelled key, so no later or still-running create with that key can book. Booking Relay then answers `CANCELLED` with `booking` null and sends `BOOKING_CANCELLED` with `bookingId` null. If the result of the create was still unresolved, it also ends the create with one `CREATE_RESOLVED` with `FAILED` and `failureCode` `CANCELLED`, not `NOT_CREATED` (section 7). The owner refunds the payment once (part 4, section 7), and the requester shows the refund state.
@@ -587,7 +589,35 @@ Example payloads (the envelope is as in section 7, with `type` `CancellationRequ
 }
 ```
 
-Errors: `BOOKING_NOT_FOUND` (Customer Portal leg, key `orderId`), `BOOKING_ENDED` (section 11).
+**Example of a refusal by the policy.** This is another booking than the one above. Its quote says "Free cancellation before check-in. No cancellation from check-in onwards." The booking of 24 to 27 December is `CONFIRMED`, and the customer asks on 25 December (`requestedAt` `2026-12-25T03:00:00Z`, noon in Tokyo), after check-in and before `checkOut`. The `CancellationResult` is an error:
+
+```json
+{
+  "messageId": "b3d8f1a6-4c2e-4a9b-8d7f-5e1c0a3b9f62",
+  "correlationId": "e9a2c6f4-7b1d-4e3a-a8c5-2f0d9b6e4a17",
+  "type": "CancellationResult",
+  "version": 1,
+  "source": "PMS",
+  "squadCode": "SQUAD-9",
+  "sentAt": "2026-12-25T03:00:02Z",
+  "status": "ERROR",
+  "error": {
+    "code": "CANCELLATION_NOT_ALLOWED",
+    "message": "The cancellation was requested at or after check-in.",
+    "retryable": false,
+    "details": {
+      "orderId": "1a7f3c9e-4b2d-4e8a-9c6f-3d5b1e8a2f47",
+      "pmsBookingId": "9b4e2d7a-1c8f-4a3b-b5e6-7f0a2c9d4e18",
+      "denyReason": "PAST_CHECKIN"
+    }
+  },
+  "payload": null
+}
+```
+
+The booking stays `CONFIRMED` and nothing is refunded. Booking Relay sends one `CANCELLATION_REFUSED` outcome (part 4, section 7).
+
+Errors: `BOOKING_NOT_FOUND` (Customer Portal leg, key `orderId`), `BOOKING_ENDED`, `CANCELLATION_NOT_ALLOWED`, `INVALID_REQUEST` (section 11).
 
 ## 9. PMS-API-09 Booking outcome
 
