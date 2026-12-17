@@ -61,7 +61,7 @@ There is no status lookup operation (Team 18 K82). `pms.booking.outcome` keeps m
 The flow of one booking:
 1. The customer chooses a room of the other squad from a part 1 answer, with its `roomId` and `squadCode`. The requester asks for a quote (PMS-API-06). Booking Relay forwards it to the owning Provider Portal, which calculates the price.
 2. The customer pays on the owner's payment page (`paymentUrl` of the quote) before the quote expires. The requester captures nothing (part 4, section 3).
-3. When the customer returns through `successUrl`, the requester sends the booking (PMS-API-07) with `payment.mode` `OWNER_COLLECTED` and the `paymentSessionId`. The owning Provider Portal verifies the payment, checks the rooms again and holds them as `PENDING_APPROVAL`, or rejects the booking (part 4, section 4).
+3. When the customer returns through `successUrl`, the requester sends the booking (PMS-API-07) with `payment.mode` `OWNER_COLLECTED` and the `paymentSessionId`. The owning Provider Portal verifies the payment, checks the rooms again and holds them as `PENDING_APPROVAL`, or rejects the booking (part 4, section 4). When the customer opened the payment page and did not return, the requester may send the booking from a job (part 4, section 4).
 4. The owning squad's receptionist approves or cancels the booking. Booking Relay sends the decision to the requester as an outcome (PMS-API-09).
 5. The customer may cancel (PMS-API-08). The owner decides by the `cancellationPolicy` of the quote, and refunds when it rejects or cancels the booking (part 4, section 7).
 
@@ -583,12 +583,12 @@ Example payloads (the envelope is as in section 7, with `type` `CancellationRequ
     "cancelledBy": "CUSTOMER",
     "cancellationReason": "Change of travel plans",
     "paymentReference": null,
-    "funds": { "movement": "NONE", "status": "NOT_APPLICABLE", "amount": null, "reference": null, "failureReason": null },
+    "funds": { "movement": "OWNER_REFUND", "status": "PENDING", "amount": { "currency": "USD", "value": "360.00" }, "reference": null, "failureReason": null, "version": 1 },
     "createdAt": "2026-11-30T09:05:01Z",
     "updatedAt": "2026-12-02T08:30:01Z",
     "squadCode": "SQUAD-10"
   },
-  "funds": { "movement": "NONE", "status": "NOT_APPLICABLE", "amount": null, "reference": null, "failureReason": null }
+  "funds": { "movement": "OWNER_REFUND", "status": "PENDING", "amount": { "currency": "USD", "value": "360.00" }, "reference": null, "failureReason": null, "version": 1 }
 }
 ```
 
@@ -618,7 +618,7 @@ Example payloads (the envelope is as in section 7, with `type` `CancellationRequ
 }
 ```
 
-The booking stays `CONFIRMED` and nothing is refunded. Booking Relay sends one `CANCELLATION_REFUSED` outcome (part 4, section 7).
+The booking stays `CONFIRMED` and nothing is refunded. Booking Relay sends one `CANCELLATION_REFUSED` outcome with `failureCode` `CANCELLATION_NOT_ALLOWED` and `denyReason` `PAST_CHECKIN` (section 9).
 
 Errors: `BOOKING_NOT_FOUND` (Customer Portal leg, key `orderId`), `BOOKING_ENDED`, `CANCELLATION_NOT_ALLOWED`, `INVALID_REQUEST` (section 11).
 
@@ -630,7 +630,9 @@ Booking Relay tells the requester what happened to a booking: the receptionist's
 |---|---|---|---|
 | `CREATE_RESOLVED` | Booking Relay knows the final result of a create (section 7) | The booking's status with `CREATED`, normally `PENDING_APPROVAL`; null with `FAILED` | `result`; `booking` with `CREATED`; `failureCode` with `FAILED` |
 | `BOOKING_CONFIRMED` | The owning squad's receptionist approves the booking | `CONFIRMED` | |
-| `BOOKING_CANCELLED` | The receptionist cancels, or a customer cancellation is completed (section 8) | `CANCELLED` | `cancelledBy`, `reason` |
+| `BOOKING_CANCELLED` | The receptionist cancels, or a customer cancellation is completed (section 8) | `CANCELLED` | `cancelledBy`, `reason`, `funds` |
+| `CANCELLATION_REFUSED` | A cancellation is refused for good (section 8; part 4, section 7) | null: the refusal does not change the booking | `failureCode` with the refusal code; `denyReason` when the owner sent one |
+| `FUNDS_UPDATED` | The refund state of an order changes (part 4, section 6) | null | `funds`, `version` |
 
 `BookingOutcome` is the type of CP-API-04 with these differences:
 
@@ -642,9 +644,10 @@ Booking Relay tells the requester what happened to a booking: the receptionist's
 | `pmsBookingId` | string or null | **Added.** Always present, except in `FUNDS_UPDATED` when Booking Relay has not read any create of the order (a refund of an unused payment): then null |
 | `squadCode` | string | **Added.** The squad that owns the room |
 | `bookingId` | string (UUID) or null | **Changed:** null with `FAILED`, in the `BOOKING_CANCELLED` of a booking that was never created, and in `FUNDS_UPDATED` when no booking exists |
-| `status` | BookingStatus or null | **Changed:** null with `FAILED` |
+| `status` | BookingStatus or null | **Changed:** null with `FAILED`, `CANCELLATION_REFUSED` and `FUNDS_UPDATED` |
 | `result` | CreateResult or null | **Added.** `CREATED` or `FAILED` with `CREATE_RESOLVED`; null otherwise |
-| `failureCode` | string or null | **Added.** With `FAILED`: a rejection code of section 11, `NOT_CREATED` when the owner finality condition is met on a resend of the create, `DEADLINE_EXPIRED`, or `CANCELLED` when the customer's cancellation ended the create before any booking was made (section 7); null otherwise |
+| `failureCode` | string or null | **Added.** With `FAILED`: a rejection code of section 11, `NOT_CREATED` when the owner finality condition is met on a resend of the create, `DEADLINE_EXPIRED`, or `CANCELLED` when the customer's cancellation ended the create before any booking was made (section 7). With `CANCELLATION_REFUSED`: the code of the refusal, `CANCELLATION_NOT_ALLOWED`, `BOOKING_ENDED` or `INVALID_REQUEST`. Null otherwise |
+| `denyReason` | string or null | **Added.** With `CANCELLATION_REFUSED`, the `denyReason` of the owner (`PAST_CHECKIN` or `INVALID_STATUS`, part 4, section 7); null when the owner sent none, and with every other type |
 | `booking` | PmsBooking or null | **Added.** With `CREATED`, so that a requester that never got the create answer still has the booking; null otherwise |
 | `cancelledBy` | CancelledBy or null | Set when `status` is `CANCELLED` |
 | `reason` | string or null | Up to 500 characters; shown to the customer |
@@ -653,7 +656,7 @@ Booking Relay tells the requester what happened to a booking: the receptionist's
 | `inventory.releasedQuantity` | integer or null | Optional, as in CP-API-04: rooms released when the booking was cancelled |
 | `occurredAt` | timestamp | When the owning Provider Portal or Booking Relay recorded the event |
 
-What the requester does: on `CREATE_RESOLVED` with `CREATED` it records the booking, as for a `CREATED` answer; on `FAILED` and on `BOOKING_CANCELLED` it records the end of the order and shows the refund state from `funds` and from `FUNDS_UPDATED` (part 4, section 6), whatever the order in which these outcomes and the cancellation answer arrive; on `CANCELLATION_REFUSED` it tells the customer that the cancellation was refused; on `BOOKING_CONFIRMED` it marks the order confirmed and tells the customer (CP-MONEY-S01).
+What the requester does: on `CREATE_RESOLVED` with `CREATED` it records the booking, as for a `CREATED` answer; on `FAILED` and on `BOOKING_CANCELLED` it records the end of the order and shows the refund state from `funds` and from `FUNDS_UPDATED` (part 4, section 6), whatever the order in which these outcomes and the cancellation answer arrive; on `CANCELLATION_REFUSED` it tells the customer that the cancellation was refused, with `failureCode` and `denyReason`, drops the pending cancellation and keeps the latest booking status that it holds; on `BOOKING_CONFIRMED` it marks the order confirmed and tells the customer (CP-MONEY-S01).
 
 **Booking outcomes and funds outcomes are separate.** `FUNDS_UPDATED` updates `funds` only. It never ends a create and never reopens a cancelled order. When a create is still unresolved and the owner reports an unused payment that is refunded in full (part 4, section 6), Booking Relay publishes **two** outcomes, each with its own `outcomeId`: `FUNDS_UPDATED` for the refund, and a separate `CREATE_RESOLVED` with `FAILED` and `failureCode` `NOT_CREATED`, only after the owner has verified the full refund and durably closed the key of the create. If the order had already ended as `CANCELLED`, that result stays and only `FUNDS_UPDATED` follows. A replay publishes the stored outcomes again with the same `outcomeId`.
 

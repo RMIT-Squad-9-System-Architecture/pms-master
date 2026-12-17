@@ -489,6 +489,7 @@ The owning squad's receptionist approves or cancels a partner booking. The ownin
 | `cancelledBy` | `CancelledBy` or null | `RECEPTIONIST` when the receptionist cancels |
 | `reason` | string or null | At most 500 characters, shown to the customer |
 | `occurredAt` | timestamp | When the owning Provider Portal recorded the decision |
+| `refund` | object or null | **Added.** With `CANCELLED`: the `refund` object of part 4, section 6 (`amount`, `status`, `version`, and `failureReason` of a failed refund). Null when nothing is refunded, and with `CONFIRMED` |
 
 ```json
 {
@@ -507,8 +508,20 @@ The owning squad's receptionist approves or cancels a partner booking. The ownin
     "status": "CONFIRMED",
     "cancelledBy": null,
     "reason": null,
+    "refund": null,
     "occurredAt": "2026-11-30T11:19:58Z"
   }
+}
+```
+
+Booking Relay turns `refund` into `funds` and `version` of the `BOOKING_CANCELLED` that it sends (part 2, section 9): `OWNER_REFUND` with the amount and `PENDING` while the refund runs, or `NONE` when `refund` is null. Example, the fields of the payload that differ when the receptionist cancels and the booking is refunded in full:
+
+```json
+{
+  "status": "CANCELLED",
+  "cancelledBy": "RECEPTIONIST",
+  "reason": "The room is closed for repairs",
+  "refund": { "amount": { "currency": "USD", "value": "360.00" }, "status": "REFUND_PENDING", "version": 1 }
 }
 ```
 
