@@ -18,7 +18,7 @@ aliases: [PMS Project Rules, PMS Agent Instructions]
 | Contract PMS giữa các squad | Chưa có. Provider Portal SRS mục 2.9 yêu cầu các squad thống nhất field, identifier, operation được phép và trách nhiệm triển khai |
 | Milestone 1 | Active |
 | Milestone 2 | N/A |
-| Repository ứng dụng | Chưa clone; `codebase/` đang để trống và được Git ignore |
+| Repository ứng dụng | [`pms-service`](https://github.com/RMIT-Squad-9-System-Architecture/pms-service) (private): mã Shared PMS, tách khỏi thư mục `pms-service/` của repo này ngày 2026-12-17, giữ lịch sử commit. Clone vào `codebase/pms-service`; `codebase/` được Git ignore |
 | DevOps variable registry | Chưa khai báo biến triển khai; cập nhật tại `technical-documents/devops/` trước khi cấu hình deploy |
 
 Chỉ cập nhật trạng thái khi có bằng chứng trong tài liệu hoặc xác nhận của người dùng. Không tự suy diễn tiến độ, quyết định đã duyệt, squad đối tác, đóng góp thành viên hay trạng thái triển khai.
