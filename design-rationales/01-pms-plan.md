@@ -41,6 +41,7 @@ The full PMS answers of the lecturer (threads 3, 5, 6 and 18) are in [[assignmen
 | Squad 9 | Team 18, Customer Portal | Reviewed PM14 to PM17 on PR #12 of this repository: agreed the five points it was asked about (no `keyClosed` from Squad 4 accepted for M2) and asked for changes, which section 13 now carries | 2026-12-10 |
 | Squad 4 | Provider Portal | Answered Squad 9's questions about joining. The answers are not an agreement | 2026-12-10 |
 | Squad 10 | Team 19, Customer Portal | `Vinhle1710` reviewed PM14 to PM17 on PR #12 of this repository: agrees that Squad 4 takes part with its Provider Portal only and that ratings and reviews are shared, and asked for changes, which sections 7 and 13 and the contract now carry. Not a sign-off for Team 20 or Squad 4 | 2026-12-11 |
+| Squad 10 | Team 19, Customer Portal | `s4045608` agreed to Team 18's message 31 on ratings (message 32): each Customer Portal keeps and calculates its own customers' reviews, review texts pass through the PMS without being stored, and the 10-minute, 24-hour and missing-source rules. The messages of contract part 5 are not confirmed yet | 2026-12-15 |
 
 PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Team 18's Decisions Log. A point becomes **Agreed** only when Squad 10 confirms it ([[AGENTS|Project Rules]], section 3).
 
@@ -49,7 +50,7 @@ PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Tea
 | Data | Source | Kept until |
 |---|---|---|
 | Shared listings, static data only: room ID, name, type, description, city, address, public image URLs, amenities, base price in USD, total number of rooms, `squadCode`, `listingVersion`, and the provider's `subscriptionValidTo` (section 8), which Listing Search filters on and never returns | The Provider Portal of the owning squad, only for providers whose PMS subscription is active (PP-PMS-S02) | The room is withdrawn or the subscription ends |
-| Latest rating summaries and reviews of shared providers | The Customer Portal of the owning squad, which answers the PMS directly (PM8, CP K57) | Replaced by the next answer |
+| Latest rating summary of each shared provider from each Customer Portal in the PMS. Review texts are passed on and not stored | The Customer Portal of the customers who wrote the reviews, which answers the PMS directly (PM8, CP K57; contract part 5) | Replaced by a newer answer, and used for at most 24 hours |
 | Booking routing records: PMS booking reference, owning squad, requesting squad, status, `providerId`, `total` and `currency`, and the booking outcomes that Booking Relay published, without their free text (`reason`, `booking.cancellationReason`) | The PMS, Booking Relay | While the booking is open, then in an archive table; never deleted |
 
 - Availability and the final price never come from the copy: every quote goes to the owning Provider Portal (PM6). A customer may therefore learn that a room is full only at the quote step, or, if the last room goes while they pay, when the booking reaches the owning Provider Portal (section 7).
@@ -64,7 +65,7 @@ PM1 to PM13 are the points of Team 17's proposal. K numbers are decisions in Tea
 | PMS module **Listing Publication**: receives publish and withdraw requests and keeps the copy of shared listings | Squad 10, Provider Portal team |
 | PMS module **Listing Search**: answers searches over the copy | Squad 9, Team 18 (Customer Portal) |
 | PMS module **Booking Relay**: forwards quotes, bookings and cancellations to the owning Provider Portal and returns the outcomes | Squad 9, Team 17 (Provider Portal) |
-| PMS module **Rating Sharing**: asks the owning Customer Portal for rating summaries and reviews and keeps the latest copy | Squad 10, Customer Portal team |
+| PMS module **Rating Sharing**: asks each Customer Portal for the summaries and reviews of its own customers, keeps the latest summaries and passes the reviews on | Squad 10, Customer Portal team |
 | Connector in each Customer Portal: search, booking, ratings | Each Customer Portal team |
 | Publisher in each Provider Portal: rooms, subscription check, booking decisions | Each Provider Portal team |
 | Mock of the other squad's portals, for tests and the demo | Each squad |
@@ -125,7 +126,8 @@ flowchart LR
 | Booking outcome for the customer (`BOOKING_CONFIRMED`, `BOOKING_CANCELLED`, `CREATE_RESOLVED`), one-way | PMS, Booking Relay | Customer Portal | `pms.booking.outcome` | Order Service (Team 18) | Booking (Team 18), PR #6, PMS-API-09 |
 | Forward a quote, booking or cancellation to the owning squad | PMS, Booking Relay | Provider Portal | `pms.reservation.quote`, `pms.reservation.create`, `pms.reservation.cancel` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 | Receptionist decision, one-way | Provider Portal | PMS, Booking Relay | `pms.reservation.outcome` | Provider Portal (Team 17) | Provider Portals (Team 17) |
-| Rating summaries and reviews of the owning squad's providers | PMS, Rating Sharing | Customer Portal | `pms.rating.summaries`, `pms.rating.reviews` | Review Service (Team 18) | Ratings (Team 18) |
+| Rating summaries and reviews that a squad's own customers wrote | PMS, Rating Sharing | Customer Portal | `pms.rating.summaries`, `pms.rating.reviews` | Review Service (Team 18) | Ratings (Team 18), part 5, PMS-API-17 and PMS-API-18 |
+| Rating summaries and reviews that customers of the other squad wrote | Customer Portal | PMS, Rating Sharing | `pms.rating.partner-summaries`, `pms.rating.partner-reviews` | Review Service (Team 18) | Ratings (Team 18), part 5, PMS-API-19 and PMS-API-20 |
 | Rating summary from the partner platforms, one-way | PMS, Rating Sharing | Provider Portal | `pms.rating.snapshot` | Provider Portal (Team 17) | Provider Portals (Team 17) |
 
 The search and rating topics mirror `rs.search.providers`, `rs.search.rooms`, `rs.rating.summaries` and `rs.rating.reviews` of the Squad 9 contract, so each Customer Portal can reuse its request and response types.
@@ -168,8 +170,8 @@ The lecturer's later answer changes what a mock is worth for the PMS. Project Di
 3. Network access between the squads for Machine 5 and the two brokers: an IP allowlist with authentication, VPC peering or a VPN. Squad 10 also says how the PMS connects to its broker: the protocol and port, and which CA signs the broker's certificate, so that the PMS can trust it as it trusts Squad 9's (section 5).
 4. Final topic names, and who creates each topic on each broker.
 5. Squad 10's Customer Portal reads `availableQuantity` and the prices of PMS search answers as listed quantity and base price, not as availability for a stay (section 5, searches without dates). First answer, `ncpz` on PR #5, 29 November 2026: "CP will show catalogue quantities and base prices as indicative, never as confirmed availability or the final price." **Confirmed by Group 19** (`ncpz` on PR #5, 30 November 2026): "we'll treat catalogue counts and base prices as indicative. The owning PP quote confirms availability and the final amount before CP charges." Section 12 of the search part records the same answer as its open point 3.
-6. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them (PM8, and the rating snapshot of the Provider Portal).
-7. Dates. Squad 9 has written two parts of the PMS contract, each for review by a member of the other squad: the search part (PR #5, 28 November 2026) and the booking part (PR #6, 29 November 2026; Squad 10's review asked for by 23:59 on 30 November). The Ratings part (Team 18) and the Provider Portals part (Team 17) are not written yet, and their dates are set at this meeting. The lecturer asked for a copy in each squad: "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository."
+6. Reviews written on one platform about the other squad's providers: where they are stored and how each portal shows them. **Settled for every squad by Team 18 and Team 19 on 15 December 2026** (messages 31 and 32): the Customer Portal of the customer who wrote a review stores it and calculates its summary, and the other portal reads both through the PMS. The messages are proposed in [[technical-documents/pms-contract/05-rating-operations|part 5 of the contract]].
+7. Dates. Squad 9 has written two parts of the PMS contract, each for review by a member of the other squad: the search part (PR #5, 28 November 2026) and the booking part (PR #6, 29 November 2026; Squad 10's review asked for by 23:59 on 30 November). The Provider Portals part (Team 17) followed on PR #11, and the Ratings part (Team 18) on 17 December 2026 (part 5). The lecturer asked for a copy in each squad: "This will be another API contract that you develop with the other squad. Each of you keep a copy of your PMS contract in your repository."
 
 ## 11. Alternatives considered
 
@@ -198,7 +200,7 @@ The lecturer's later answer changes what a mock is worth for the PMS. Project Di
 | A customer sees that a room is full only at the quote step | Usability | Accepted: the owning Provider Portal decides, so no room is sold twice |
 | A partner customer pays and the last room goes before the booking reaches the owning Provider Portal | Usability, Business | Automatic refund by the squad that collected the payment (section 7). The bank may take "a day or a few hours" (thread 8), and Squad 9 loses the PayPal fee on the refunded capture, about 4 USD per 100 USD booking (Team 18 K67) |
 | The result of a partner booking stays unknown (lost answer, PMS restart) | Reliability | `OUTCOME_UNKNOWN`, reconciliation and cancellation by key (section 5). Booking Relay logs every resend, and a log-based alert fires when a key has waited more than 30 minutes (Team 17 D18-6). The alert policy belongs to the owner of project C, where Machine 5 runs (Team 18 K79) |
-| A Customer Portal is down | Resilience | The PMS shows the latest copy of the ratings |
+| A Customer Portal is down | Resilience | The PMS uses the latest copy of its rating summaries for at most 24 hours, then names the source as missing (contract part 5) |
 | The 3-second wait for the Provider Portal is an estimate | Performance | Measure in Milestone 2 |
 | The lecturer may read PP-PMS-S02 more strictly than PM11 for bookings made before the subscription ended | Requirements | Ask the lecturer for a confirmation that quotes his answer of 25 November (thread 5), which already settles access to the rooms (PM10) |
 
@@ -224,18 +226,19 @@ The lecturer allows Squad 4 to take part in the PMS with its Provider Portal onl
 
 ### PM15. Ratings of a squad without a Customer Portal
 
-No Customer Portal of Squad 4 answers Rating Sharing. For a provider of such a squad, Rating Sharing combines the summaries that the Customer Portals of the other squads send about the reviews their own customers wrote (the same summaries that feed PMS-API-16):
+No Customer Portal of Squad 4 answers Rating Sharing. For a provider of such a squad, as for every other provider (contract part 5, section 3.4), Rating Sharing combines the summaries that the Customer Portals of the other squads send about the reviews their own customers wrote (the same summaries that feed PMS-API-16):
 
 | `RatingSummary` field | Value |
 |---|---|
-| `reviewCount` | Sum of `reviewCount` over the summaries received |
-| `overallAverage` | Average of `overallAverage` weighted by `reviewCount`, one decimal; null when the sum is 0 |
-| `asOf` | Oldest `asOf` of the summaries combined; the time of the answer when none has arrived |
+| `reviewCount` | Sum of `reviewCount` over the summaries received; null when none has arrived |
+| `overallAverage` | Average of `overallAverage` weighted by `reviewCount`, one decimal, rounded half up; null when the sum is 0 or none has arrived |
+| `asOf` | Oldest `asOf` of the summaries combined; null when none has arrived |
+| `missingSources` | The squads whose Customer Portal has given no summary in the last 24 hours |
 
-- Reviews follow the ratings: for a provider of such a squad, Rating Sharing also combines the reviews that those portals send, so that a review written on Squad 9 or Squad 10 is shown on the other. The lecturer wrote in thread 18: "This mean, to get the full grade, the ratings and reviews must be displayed to the customers of another platform as well." The Ratings part defines the order and the paging.
+- Reviews follow the ratings: Rating Sharing passes on the reviews of each of those portals, so that a review written on Squad 9 or Squad 10 is shown on the other. The lecturer wrote in thread 18: "This mean, to get the full grade, the ratings and reviews must be displayed to the customers of another platform as well." Part 5 defines the order and the paging: each page comes from one portal, newest first.
 - A provider of Squad 4 shows no rating until a customer of Squad 9 or Squad 10 has reviewed it. Ratings by Squad 4's own customers are not shown.
-- The review is stored by the Customer Portal of the customer who wrote it. This answers open point 6 of section 10 for providers of Squad 4 only. The point stays open for reviews that customers of Squad 9 and Squad 10 write about each other's providers, so that the Ratings part settles it once for every squad.
-- The Ratings part writes the messages. It is not written yet. It also settles what an answer shows when a portal's summary is missing, how an edited or hidden review is updated and which review fields are shared (`Vinhle1710` on PR #12). The snapshot that a Provider Portal receives stays the aggregate only.
+- The review is stored by the Customer Portal of the customer who wrote it. The same holds for reviews that customers of Squad 9 and Squad 10 write about each other's providers (section 10, point 6).
+- [[technical-documents/pms-contract/05-rating-operations|Part 5]] writes the messages. It also proposes what an answer shows when a portal's summary is missing, how an edited or hidden review is updated and which review fields are shared (`Vinhle1710` on PR #12). The snapshot that a Provider Portal receives stays the aggregate only.
 
 ### PM16. Broker access
 
