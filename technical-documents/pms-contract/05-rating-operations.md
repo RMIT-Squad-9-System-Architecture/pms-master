@@ -96,7 +96,7 @@ Who combines:
 - **Search results and provider details of another squad** (PMS-API-02 and PMS-API-03): Rating Sharing combines the rows of every source, the requesting squad included. The Customer Portal shows the result as it is.
 - **A squad's own shared providers**: the Customer Portal combines its own current summary with the rows of PMS-API-19. It starts from its own average rounded to one decimal, as the PMS does. When the PMS does not answer, it shows its own customers' rating and that some ratings are not available.
 
-The two platforms can differ for about 10 minutes after a new review, until the copy is refreshed.
+When every refresh succeeds, the two platforms can differ for about 10 minutes after a new review, until the copy is refreshed. While a source does not answer, Rating Sharing may use a summary that is up to 24 hours old (section 3.2), so the two platforms can differ for up to 24 hours.
 
 ### 3.5 Review texts
 
@@ -239,7 +239,10 @@ Errors: `INVALID_REQUEST`, `RATING_SOURCE_UNAVAILABLE` (section 10).
 | `items` | array | Active reviews by customers of this portal, newest first: by `createdAt`, then by `reviewId`, both descending. Empty when there is none |
 | `items[].reviewId` | string (UUID) | Lets a reader drop a review that it already has. It identifies no customer |
 | `items[].overall` | integer | 1 to 5, entered by the customer on its own (CP-RATING-S02) |
-| `items[].subcategoryScores` | object or null | Keys `SERVICE`, `FRIENDLINESS` and `ROOM`, values 1 to 5 (CP-RATING-M01). Null for a review without subcategory scores. A missing score is never shown as zero |
+| `items[].subcategoryScores` | object or null | Keys `SERVICE`, `FRIENDLINESS` and `ROOM`, values 1 to 5 (CP-RATING-M01). Each score is optional on its own: the object holds only the keys that the customer scored, and it is null when the customer scored none. A missing score is never shown as zero |
+| `items[].presetFeedback` | array | The preset feedback options that the customer chose (CP-RATING-M02), as the labels that the source shows in public. Empty when none was chosen. At most 6 items, at most 2 for each subcategory |
+| `items[].presetFeedback[].subcategory` | string | `SERVICE`, `FRIENDLINESS` or `ROOM` |
+| `items[].presetFeedback[].label` | string | The text of the option as the source shows it, 1 to 120 characters |
 | `items[].comment` | string or null | At most 1,000 words (CP-RATING-S03) |
 | `items[].reviewerName` | string | The display name that the source shows in public, `"Anonymous"` when there is none |
 | `items[].createdAt` | timestamp | When the review was written |
@@ -247,7 +250,7 @@ Errors: `INVALID_REQUEST`, `RATING_SOURCE_UNAVAILABLE` (section 10).
 | `nextCursor` | string or null | Null on the last page |
 
 - A page can hold fewer than `limit` items while `nextCursor` is not null, so that long texts keep the message below Kafka's default limit of 1 MB.
-- **The preset feedback options are not sent** (CP-RATING-M02, `selectedOptionIds` in CP-API-03). Each Customer Portal has its own list of options and IDs, so an ID of one portal means nothing on the other.
+- **Preset feedback is sent as labels, not as IDs** (CP-RATING-M02, `selectedOptionIds` in CP-API-03). Each Customer Portal has its own list of options and IDs, so an ID of one portal means nothing on the other. The source sends the label and the subcategory of each chosen option, and the portal that shows them treats each label as plain text, as it does a comment (section 3.5). A review with preset feedback and no comment keeps its feedback.
 
 The example of section 8 shows the payload.
 
@@ -378,7 +381,23 @@ Example: Linh opens hotel A of Squad 10 on the Customer Portal of Squad 9, which
         "comment": "Great stay. Clean rooms, friendly staff and a convenient location by the river.",
         "reviewerName": "Minh T.",
         "createdAt": "2026-12-25T10:12:00Z",
-        "updatedAt": "2026-12-25T10:12:00Z"
+        "updatedAt": "2026-12-25T10:12:00Z",
+        "presetFeedback": [
+          { "subcategory": "SERVICE", "label": "Quick check-in" }
+        ]
+      },
+      {
+        "reviewId": "b74d1e3a-6c2f-4a85-9e0b-1d7f3c8a5e62",
+        "overall": 4,
+        "subcategoryScores": { "SERVICE": 5 },
+        "comment": null,
+        "reviewerName": "Anonymous",
+        "createdAt": "2026-12-24T18:40:00Z",
+        "updatedAt": "2026-12-24T18:40:00Z",
+        "presetFeedback": [
+          { "subcategory": "SERVICE", "label": "Staff were helpful" },
+          { "subcategory": "SERVICE", "label": "Quick check-in" }
+        ]
       }
     ],
     "nextCursor": null
@@ -419,8 +438,9 @@ Every error is a response with `status` `ERROR`, the `error` object and a null `
 | 6 | Minh edits a review, then deletes it | Squad 9 shows the new text, then no longer shows the review, within 60 seconds each time |
 | 7 | A review is added between page 1 and page 2 | Page 2 repeats no review and skips none of the older ones |
 | 8 | The Customer Portal of Squad 10 is stopped, and Squad 9 asks for its reviews | `RATING_SOURCE_UNAVAILABLE` after about 7 seconds. Squad 9 shows its own reviews and that the others are not available |
-| 9 | A review text contains `<script>` | It is shown as text |
+| 9 | A review text or a preset label contains `<script>` | It is shown as text |
 | 10 | A PMS-API-19 request mixes shared and unshared providers | The unshared ones are in neither array, and the status is `OK` |
+| 11 | Minh chooses two Service options and writes no comment | The other platform shows the review with its two labels under Service |
 
 ## 12. Open points
 
@@ -428,7 +448,7 @@ Messages 31 and 32 agreed on the directions. The points below are new in this dr
 
 1. **Team 19:** the topics `pms.rating.partner-summaries.*` and `pms.rating.partner-reviews.*` for the requester leg, instead of one `pms.rating.reviews` for both legs (section 2).
 2. **Team 19:** `reviewCount` and `asOf` are null when every source is missing, and `missingSources` is added to `RatingSummary` of part 1 (section 9).
-3. **Team 19:** the fields of a review (section 6). `subcategoryScores` answers Team 19's question M7a of 16 December 2026. `reviewId` and `updatedAt` come from CP-API-03 and were not in message 31. The preset options are not sent.
+3. **Team 19:** the fields of a review (section 6). `subcategoryScores` answers Team 19's question M7a of 16 December 2026. `reviewId` and `updatedAt` come from CP-API-03 and were not in message 31. Preset feedback is sent as labels with their subcategory, and each subcategory score is optional on its own, as Team 19 asked in its review of 17 December 2026.
 4. **Team 19:** the waiting times of Rating Sharing (3 seconds for summaries, 7 seconds for reviews), the cache of at most 60 seconds and the retention of 1 hour on the review response topics.
 5. **Team 19:** rounding half up in decimal arithmetic in both Customer Portals and in Rating Sharing (section 3.4).
 6. **Team 17:** PMS-API-16 in PR #16 says that a provider with no row and no entry in `missingSources` shows "No reviews yet". With section 3.3 this case cannot happen, so that sentence can go once this part is confirmed, together with the note that its section is provisional.
