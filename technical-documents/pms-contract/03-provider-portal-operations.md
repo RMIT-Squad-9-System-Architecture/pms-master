@@ -658,8 +658,7 @@ Example, a Provider Portal of Squad 10 asks for two providers. `SQUAD-9` did not
 ```
 
 **What the Provider Portal shows**
-- A row with `overallAverage` null and `reviewCount` 0 means that the source answered and counts no review. The Provider Portal shows "No reviews yet", never zero stars.
-- A provider with no row and no entry in `missingSources` has no summary at all. It shows "No reviews yet".
+- A row with `overallAverage` null and `reviewCount` 0 means that the source answered and counts no review. The Provider Portal shows "No reviews yet" for that source, never zero stars.
 - A `missingSources` entry means that a source is not available. The Provider Portal shows the rows that it has and says that some sources are missing. **An unavailable source is never zero reviews.**
 - The Provider Portal consumes the summary only, never the reviews behind it. It shows each partner squad's row, and may add up the rows weighted by `reviewCount`.
 
@@ -668,6 +667,8 @@ Example, a Provider Portal of Squad 10 asks for two providers. `SQUAD-9` did not
 - It answers `INVALID_REQUEST` (`retryable` false, `details.providerIds` with the ids concerned) when a `providerId` is not a provider of the requesting squad with a shared room, or when `providerIds` is empty or has more than 100 entries.
 
 **This section is provisional** until the Customer Portal rating contract (the Ratings part) is reviewed, as part 1, open point 7 says. The request and the answer do not depend on how Rating Sharing fills its rows from the Customer Portals.
+
+The display rule for missing sources follows the [[design-rationales/01-pms-plan#PM15. Ratings of a squad without a Customer Portal|PM15 rationale]] and [Team 18's review of PR #16](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/16#issuecomment-7832840261).
 
 ## 12. Subscription and renewal
 
