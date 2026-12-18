@@ -60,8 +60,8 @@ There is no status lookup operation (Team 18 K82). `pms.booking.outcome` keeps m
 
 The flow of one booking:
 1. The customer chooses a room of another squad from a part 1 answer, with its `roomId` and `squadCode`. The requester asks for a quote (PMS-API-06). Booking Relay forwards it to the owning Provider Portal, which calculates the price.
-2. The customer pays on the owner's payment page (`paymentUrl` of the quote) before the quote expires. The requester captures nothing (part 4, section 3).
-3. When the customer returns through `successUrl`, the requester sends the booking (PMS-API-07) with `payment.mode` `OWNER_COLLECTED` and the `paymentSessionId`, unless the order is `REPLACED` (part 4, section 3). The owning Provider Portal verifies the payment, checks the rooms again and holds them as `PENDING_APPROVAL`, or rejects the booking (part 4, section 4). When the customer opened the payment page and did not return, the requester may send the booking from a job (part 4, section 4).
+2. The customer pays on the owner's payment page (`paymentUrl` of the quote) before the quote expires. The requester captures nothing. If `CREATE_QUEUED` already won and a replacement quote arrives, the requester releases its link only after the customer explicitly chooses to book and pay for a separate stay (part 4, section 3).
+3. The customer's return through `successUrl`, or the job of part 4, section 4, can queue a booking (PMS-API-07). When `CREATE_QUEUED` wins, the requester records the decision with the create command, including `payment.mode` `OWNER_COLLECTED` and the `paymentSessionId`, and recovers the same command after a restart (part 4, section 3). The owning Provider Portal verifies the payment, checks the rooms again and holds them as `PENDING_APPROVAL`, or rejects the booking (part 4, section 4).
 4. The owning squad's receptionist approves or cancels the booking. Booking Relay sends the decision to the requester as an outcome (PMS-API-09).
 5. The customer may cancel (PMS-API-08). The owner decides by the `cancellationPolicy` of the quote, and refunds when it rejects or cancels the booking (part 4, section 7).
 
