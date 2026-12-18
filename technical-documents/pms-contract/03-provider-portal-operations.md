@@ -362,7 +362,7 @@ Booking Relay adds the Customer Portal's `orderId`, the owning `squadCode`, `pro
 - A quote that expired is still accepted when the verified payment came at or before the quote's `expiresAt`, because the customer paid in time. A payment after it is refused with `QUOTE_EXPIRED` and refunded in full (part 4, section 4).
 
 **Which `BOOKING_NOT_FOUND` is final (part 2, section 7, open point 3).** A `BOOKING_NOT_FOUND` on this leg ends the create only when the owning Provider Portal guarantees that no delayed or already-running create can still commit for that `pmsBookingId`. **This part names the reply that carries the guarantee:** the error's `details.keyClosed` is `true`.
-- An owning Provider Portal sets `keyClosed` to `true` only after it has committed a closed record for the key, so that a later or still-running create with that key finds the record and books nothing. Squad 9's Provider Portal does this for every `BOOKING_NOT_FOUND` on this leg (Team 17 D18-14). The one exception is a create whose payment is pending or unknown at the owner: the reply is then bare, also from Squad 9's Provider Portal (part 4, section 4).
+- An owning Provider Portal sets `keyClosed` to `true` only after it has committed a closed record for the key, so that a later or still-running create with that key finds the record and books nothing. Squad 9's Provider Portal does this for every `BOOKING_NOT_FOUND` on this leg (Team 17 D18-14). The one exception is a create whose payment is pending or unknown at the owner, or is paid and not yet refunded: the reply is then bare, also from Squad 9's Provider Portal (part 4, section 4).
 - A `BOOKING_NOT_FOUND` without `keyClosed`, or with `false`, is **bare**: Booking Relay keeps the create `OUTCOME_UNKNOWN` and keeps resending it with the original `deadlineAt` (part 2, section 7; Team 18 K90; Team 17 D18-18). Squad 10's Provider Portal stores no closed record for M1, so its `BOOKING_NOT_FOUND` on a create miss is bare until Team 20 stores closed keys durably (Team 20's M1 position, [`Quang6574` on PR #11](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/11#issuecomment-7305397926); open point 2).
 - Booking Relay never passes this leg's `BOOKING_NOT_FOUND` on to the Customer Portal. It sends `CREATE_RESOLVED` with `FAILED` and `failureCode` `NOT_CREATED` only after a `BOOKING_NOT_FOUND` with `keyClosed` `true`.
 
@@ -537,7 +537,7 @@ Example of a bare answer, and how Squad 10's reply is treated for M1. Team 20 re
 
 **Cancel while the create is still running (D18-1).** The owning Provider Portal answers `BOOKING_IN_PROGRESS` (`retryable` true) and changes nothing. Booking Relay sends the cancellation again, after 1 second and then in reconciliation, until the create has finished.
 
-**A stay that has ended (D18-9).** For a booking that is `PENDING_APPROVAL` or `CONFIRMED`, while today, in the branch's time zone, is not after `checkOut`, the `cancellationPolicy` of the quote and `requestedAt` decide: the owning Provider Portal cancels the booking, or answers `CANCELLATION_NOT_ALLOWED` (above; example in part 2, section 8). The exception is `createUnresolved` `true`, which it accepts without judging the policy. After `checkOut` it answers `BOOKING_ENDED` and changes nothing. A cancellation of a booking that is already `CANCELLED` returns the stored result.
+**A stay that has ended (D18-9).** For a booking that is `PENDING_APPROVAL` or `CONFIRMED`, while today, in the branch's time zone, is not after `checkOut`, the `cancellationPolicy` of the quote and `requestedAt` decide: the owning Provider Portal cancels the booking, or answers `CANCELLATION_NOT_ALLOWED` (above; example in part 2, section 8). The exception is `createUnresolved` `true`, which it accepts without judging the policy. After `checkOut` it answers `BOOKING_ENDED` and changes nothing. Squad 4's Provider Portal is the exception for `PENDING_APPROVAL`: it cancels such a booking at any time, also after `checkOut`, with a full refund (section 16.2). A cancellation of a booking that is already `CANCELLED` returns the stored result.
 
 ## 10. PMS-API-15 Receptionist decision (one-way)
 
@@ -695,7 +695,7 @@ Every error is a response with `status` `ERROR`, the `error` object of part 1, s
 | `INVALID_REQUEST`, `QUOTE_SUPERSEDED`, `CANCELLATION_NOT_ALLOWED` | false | New in part 4, section 9. `INVALID_REQUEST` at the quote, the create and the cancellation, and at the rating request (section 11); `QUOTE_SUPERSEDED` only at the create; `CANCELLATION_NOT_ALLOWED` at the cancellation | PMS-API-12, PMS-API-13, PMS-API-14, PMS-API-16 |
 | `BOOKING_NOT_FOUND` | false | No booking for this `pmsBookingId`. Final only with `details.keyClosed` `true`: on a create the key is closed (section 8), on a cancel the cancellation is recorded and bars any later create (section 9). Without the flag the create or the cancellation stays pending | PMS-API-13, PMS-API-14 |
 | `BOOKING_IN_PROGRESS` | true | A cancellation arrives while the create of that key is still running | PMS-API-14 |
-| `BOOKING_ENDED` | false | The stay has ended in the branch's time zone | PMS-API-14 |
+| `BOOKING_ENDED` | false | The stay has ended in the branch's time zone (not for a `PENDING_APPROVAL` booking of Squad 4, section 16.2) | PMS-API-14 |
 | `BOOKING_UNAVAILABLE` | true | The owning Provider Portal has no result within its time budget. For a create or a cancel, Booking Relay treats it as no answer and reconciles; it never turns it into `FAILED`. The owner also answers it itself in the cases of part 4, sections 3 and 4 | PMS-API-12 to PMS-API-14 |
 
 **Codes towards the Customer Portal.** Booking Relay passes these codes on to the Customer Portal as part 2, section 11 lists them, except `LISTING_NOT_PUBLISHED` and `SUBSCRIPTION_INACTIVE`, which it sends as `ROOM_NOT_FOUND`, and this leg's `BOOKING_NOT_FOUND` and `BOOKING_IN_PROGRESS`, which it never passes on (section 8, part 2, section 7).
@@ -751,11 +751,11 @@ One timeout or one empty lookup is not a failure. `GATEWAY_UNAVAILABLE` needs an
 | State of the order at the owner | Answer | Refund |
 |---|---|---|
 | A final result is already stored | The stored result, with the current `correlationId` | The stored refund, never a second one |
-| `PENDING_APPROVAL` | `OK`, `CANCELLED`, until the last day of the stay has passed | The full amount, `REFUND_PENDING` |
+| `PENDING_APPROVAL` | `OK`, `CANCELLED`, at any time, also after the last day of the stay (a pending booking does not expire at Squad 4, and the customer never got the service) | The full amount, `REFUND_PENDING` |
 | `CONFIRMED`, `requestedAt` before check-in | `OK`, `CANCELLED`, even when the message arrives after check-in | The full amount, `REFUND_PENDING` |
 | `CONFIRMED`, `requestedAt` at or after check-in | `CANCELLATION_NOT_ALLOWED`, `denyReason` `PAST_CHECKIN` | None, `refund` null |
 | Another state that cannot be cancelled, including a rejected booking | `CANCELLATION_NOT_ALLOWED`, `denyReason` `INVALID_STATUS` | None. An earlier refund stays |
-| The last day of the stay has passed | `BOOKING_ENDED` (before the two refusals above) | None |
+| `CONFIRMED`, and the last day of the stay has passed | `BOOKING_ENDED` (before the two refusals above) | None |
 | The create is still running | `BOOKING_IN_PROGRESS`, `retryable` true | None from this request |
 | No booking, and the key is closed by this cancellation | `BOOKING_NOT_FOUND`, `details.keyClosed` true, `refund` null | A late payment is recovered on its own (part 4, section 5) |
 
