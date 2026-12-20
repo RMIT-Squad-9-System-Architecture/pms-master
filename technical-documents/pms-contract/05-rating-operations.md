@@ -19,7 +19,7 @@ created: 2026-12-17
 | Written by | Squad 9, Team 18 (Customer Portal). Team 19 (Squad 10, Customer Portal) builds Rating Sharing (PM3) |
 | Source portals | The Customer Portals of Squad 9 and Squad 10. In Squad 9 this is Review Service (Team 18 K57). Squad 4 has no Customer Portal in the PMS (PM14), so it is never a source |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
-| Not in this part | The Provider Portal leg `pms.rating.request` and `pms.rating.response` (PMS-API-16, part 3, section 11), which Team 17 writes in PR #16 |
+| Not in this part | The Provider Portal leg `pms.rating.request` and `pms.rating.response` (PMS-API-16, part 3, section 11), which Team 17 wrote (PR #16) |
 
 | Source | Text |
 |---|---|
@@ -258,7 +258,7 @@ Errors: `INVALID_REQUEST`, `INVALID_CURSOR`, `RATING_SOURCE_UNAVAILABLE` (sectio
 
 ## 7. PMS-API-19 Rating summaries written on the other platforms
 
-A Customer Portal asks for the rows that the other source portals gave its providers, to show the combined rating of section 3.4. The payloads have the fields of PMS-API-16 (part 3, section 11, in PR #16), so Rating Sharing can serve both with the same code. Two rules differ: the squad that asks gets no row of its own, and a provider that is not shared is not an error.
+A Customer Portal asks for the rows that the other source portals gave its providers, to show the combined rating of section 3.4. The payloads have the fields of PMS-API-16 (part 3, section 11), so Rating Sharing can serve both with the same code. Two rules differ: the squad that asks gets no row of its own, and a provider that is not shared is not an error.
 
 **Request** `PartnerRatingRequest`:
 
@@ -412,7 +412,7 @@ Errors: `INVALID_REQUEST`, `INVALID_CURSOR`, `PROVIDER_NOT_FOUND`, `RATING_SOURC
 | Part | What follows from this part |
 |---|---|
 | Part 1, `RatingSummary` in PMS-API-02 and PMS-API-03 | The combined rating of section 3.4, with the added field `missingSources` (squad codes). `reviewCount` and `asOf` are null when every source is missing. This answers open point 7 of part 1 |
-| Part 3, PMS-API-16 | The rows of section 3.2 for the provider, one for each source, the squad of the Provider Portal included, and `missingSources` of section 3.3. Rating Sharing answers within about 3 seconds (section 4.3). The payload in PR #16 does not change |
+| Part 3, PMS-API-16 | The rows of section 3.2 for the provider, one for each source, the squad of the Provider Portal included, and `missingSources` of section 3.3. Rating Sharing answers within about 3 seconds (section 4.3). The payload of part 3 does not change. Part 3, section 11 links to sections 3.2 and 3.3 and is no longer provisional |
 
 ## 10. Errors
 
@@ -420,7 +420,7 @@ Every error is a response with `status` `ERROR`, the `error` object and a null `
 
 | Code | Retryable | When | Operations |
 |---|---|---|---|
-| `INVALID_REQUEST` | false | `providerIds` is empty, has more than 100 entries or holds a value that is not a UUID; `providerId` is missing or not a UUID; `limit` is out of range; `partnerSquadCode` is missing, is the squad that asks, or is a squad without a Customer Portal in the PMS. PR #16 adds the same code to parts 2 and 3 | All |
+| `INVALID_REQUEST` | false | `providerIds` is empty, has more than 100 entries or holds a value that is not a UUID; `providerId` is missing or not a UUID; `limit` is out of range; `partnerSquadCode` is missing, is the squad that asks, or is a squad without a Customer Portal in the PMS. Parts 2 and 3 use the same code | All |
 | `INVALID_CURSOR` | false | `cursor` was not issued by the source, or was issued for another `providerId` | PMS-API-18, PMS-API-20 |
 | `PROVIDER_NOT_FOUND` | false | The provider is unknown to the PMS or not shared (section 3.7) | PMS-API-20 |
 | `RATING_SOURCE_UNAVAILABLE` | true | PMS-API-17 and PMS-API-18: the source portal cannot read its reviews. PMS-API-20: the source did not answer within 7 seconds or sent this error, and `details.partnerSquadCode` names it | PMS-API-17, PMS-API-18, PMS-API-20 |
@@ -451,7 +451,7 @@ Messages 31 and 32 agreed on the directions. The points below are new in this dr
 3. **Team 19:** the fields of a review (section 6). `subcategoryScores` answers Team 19's question M7a of 16 December 2026. `reviewId` and `updatedAt` come from CP-API-03 and were not in message 31. Preset feedback is sent as labels with their subcategory, and each subcategory score is optional on its own, as Team 19 asked in its review of 17 December 2026.
 4. **Team 19:** the waiting times of Rating Sharing (3 seconds for summaries, 7 seconds for reviews), the cache of at most 60 seconds and the retention of 1 hour on the review response topics.
 5. **Team 19:** rounding half up in decimal arithmetic in both Customer Portals and in Rating Sharing (section 3.4).
-6. **Team 17:** PMS-API-16 in PR #16 says that a provider with no row and no entry in `missingSources` shows "No reviews yet". With section 3.3 this case cannot happen, so that sentence can go once this part is confirmed, together with the note that its section is provisional.
+6. **Team 17:** PR #16 already dropped the sentence that a provider with no row and no entry in `missingSources` shows "No reviews yet", which section 3.3 rules out. This part removes the note that part 3, section 11 is provisional and links it to sections 3.2 and 3.3, as Team 19 asked when it approved this part on 18 December 2026. Team 17 to confirm.
 
 ## 13. Alternatives considered
 
