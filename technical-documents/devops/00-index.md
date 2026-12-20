@@ -2,7 +2,7 @@
 tags: [moc, technical-documents, devops, pms]
 aliases: [DevOps and Deployment Configuration]
 ---
-# DevOps — Mục lục
+# DevOps - Mục lục
 
 > [!abstract] Phạm vi
 > Nơi lưu quy trình build/deploy và registry các biến kiểm soát triển khai. Chỉ ghi biến đã xác định từ thiết kế hoặc cấu hình thực tế; không bịa tên/giá trị và không lưu secrets.
