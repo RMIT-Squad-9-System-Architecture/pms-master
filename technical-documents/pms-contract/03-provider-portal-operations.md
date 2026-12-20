@@ -663,10 +663,8 @@ Example, a Provider Portal of Squad 10 asks for two providers. `SQUAD-9` did not
 - The Provider Portal consumes the summary only, never the reviews behind it. It shows each partner squad's row, and may add up the rows weighted by `reviewCount`.
 
 **What Rating Sharing does for the Provider Portal**
-- It answers with the rows that it has and lists the sources that it lacks, instead of waiting for them past the 5 seconds of section 4.3. How it gets and refreshes the summaries from the Customer Portals, and how long it keeps an older one, is decided in the Ratings part (Team 18 and Team 19). The Provider Portal only sees `asOf` and `missingSources`.
+- It answers with the rows that it has and lists the sources that it lacks, instead of waiting for them past the 5 seconds of section 4.3. How it gets and refreshes the summaries from the Customer Portals, and how long it keeps an older one, is in [[technical-documents/pms-contract/05-rating-operations#3.2 The copy in Rating Sharing|part 5, section 3.2]] and [[technical-documents/pms-contract/05-rating-operations#3.3 Missing source and zero reviews|section 3.3]]. The Provider Portal only sees `asOf` and `missingSources`.
 - It answers `INVALID_REQUEST` (`retryable` false, `details.providerIds` with the ids concerned) when a `providerId` is not a provider of the requesting squad with a shared room, or when `providerIds` is empty or has more than 100 entries.
-
-**This section is provisional** until the Customer Portal rating contract (the Ratings part) is reviewed, as part 1, open point 7 says. The request and the answer do not depend on how Rating Sharing fills its rows from the Customer Portals.
 
 The display rule for missing sources follows the [[design-rationales/01-pms-plan#PM15. Ratings of a squad without a Customer Portal|PM15 rationale]] and [Team 18's review of PR #16](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/16#issuecomment-7832840261).
 

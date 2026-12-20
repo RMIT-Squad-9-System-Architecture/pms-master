@@ -21,7 +21,7 @@ created: 2026-11-28
 | Responder | The PMS, module Listing Search, on Machine 5 |
 | Level | Ultimo, Kafka only (BE-U09). There is no REST version |
 | Status | Proposed by Squad 9 on 2026-11-28. Squad 10 reviewed it on 2026-11-29 (`ncpz`, `Vinhle1710` on PR #5), and this revision answers that review in sections 3, 4.3, 7 and 10. The same evening Group 20 of Squad 10 (`Quang6574`) agreed to open points 1, 2, 4 and 5 of section 12 as an initial answer, and `subscriptionValidTo` became a date after its answer (sections 3 and 10). Draft 0.1 was merged on 2026-11-30. Draft 0.2 records Group 19's answer of 30 November (`ncpz` on PR #5): it confirmed open point 3 and the `ALL` rule of open point 6, asked that the rating fields stay provisional (section 3, open point 7), and asked for an example in the other direction (section 9). Draft 0.2 also requires `https://` image and logo URLs (section 3, open point 8), which Group 20 accepted for image previews (`Quang6574` on PR #7); logos are still open. Not yet agreed: `ncpz` wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", and that Group 19 does not sign off those details or the whole PMS contract. On 11 December 2026 `Vinhle1710` reviewed PR #12 for Squad 10's Customer Portal and asked for changes: the owner of a room on a direct link (section 3) and the order of `ANY` results (section 7). That review is not a sign-off, for Team 19 as a whole, for Team 20 or for Squad 4 |
-| Other parts | Booking (T66, Team 18), ratings, and the Provider Portal part with Listing Publication. They use the envelope and the rules of section 3 |
+| Other parts | Booking (T66, Team 18), ratings (part 5), and the Provider Portal part with Listing Publication. They use the envelope and the rules of section 3 |
 
 | Source | Text |
 |---|---|
@@ -85,9 +85,9 @@ Example with two owners. Squad 10 has published the Standard Double Room of Saku
 | Squad 9 opens a fresh link with `SQUAD-10`, `JP-TYO`, the `providerId` and the `roomId` | PMS-API-05 answers Squad 10's room, with `squadCode` `SQUAD-10` |
 | A request pairs the `providerId` of a provider of Squad 4 with that `roomId` | `ROOM_NOT_FOUND`: the room is not a room of that provider |
 
-**Ratings.** `rating` is the latest summary that the PMS module Rating Sharing holds for the provider (PM8). Its values come from the Customer Portal of the provider's squad, and `asOf` is when that portal calculated them. If Rating Sharing holds no summary yet, `overallAverage` is null, `reviewCount` is 0 and `asOf` is the time of the answer. When the provider's squad has no Customer Portal in the PMS (Squad 4), Rating Sharing combines the summaries of the other squads' Customer Portals instead: `reviewCount` is their sum, `overallAverage` is their average weighted by `reviewCount` (one decimal, null when the sum is 0) and `asOf` is the oldest of theirs ([[design-rationales/01-pms-plan#13. Squad 4 joins with its Provider Portal|PMS plan section 13]], PM15).
+**Ratings.** `rating` combines the latest summaries that the PMS module Rating Sharing holds for the provider, one from each Customer Portal in the PMS (Squad 9 and Squad 10), each about the reviews of that portal's own customers ([[technical-documents/pms-contract/05-rating-operations|part 5]], section 3.4). `reviewCount` is their sum, `overallAverage` is their average weighted by `reviewCount` (one decimal, rounded half up, null when the sum is 0) and `asOf` is the oldest of theirs. The rule is the same for providers of every squad.
 
-**The rating fields are provisional** until the Ratings part is reviewed (open point 7). With the rule above, a provider whose summary has not reached Rating Sharing looks the same as a provider whose Customer Portal counted zero reviews. Group 19 asked on 30 November to keep the two apart: "CP needs to distinguish 'no summary received' from a verified zero, so we don't show a false zero rating count." The Ratings part decides how an answer shows that no summary has arrived, and this paragraph changes with it.
+**Missing ratings.** `missingSources` lists the squads whose Customer Portal has given no summary in the last 24 hours. Group 19 asked on 30 November to keep them apart from zero reviews: "CP needs to distinguish 'no summary received' from a verified zero, so we don't show a false zero rating count." When every source is missing, `overallAverage`, `reviewCount` and `asOf` are null, and a requester shows that ratings are not available. It shows "No reviews yet" only when `reviewCount` is 0 and `missingSources` is empty. Listing Search never waits for a Customer Portal: it answers with the summaries that Rating Sharing holds. The rating fields stay proposed until Team 19 confirms part 5 (open point 7).
 
 **Public data only (BE-M05).** Answers are built from the public listing data of section 10. No answer contains a provider's login email or phone, PayPal account or other private account data. No request contains customer data, because a guest may search without signing in.
 
@@ -179,13 +179,14 @@ These types are copied from Squad 9's contract (`01-shared-types.md`) so that Sq
 | `address` | string | Street address |
 | `city` | CityRef | |
 
-`RatingSummary`, provisional until the Ratings part is reviewed (section 3, open point 7)
+`RatingSummary`, proposed with part 5 (section 3, open point 7)
 
 | Field | Type | Rule |
 |---|---|---|
-| `overallAverage` | number or null | One decimal; null when there is no review |
-| `reviewCount` | integer | Number of active reviews |
-| `asOf` | timestamp | When the provider's Customer Portal calculated the values (section 3) |
+| `overallAverage` | number or null | One decimal; null when there is no review or every source is missing |
+| `reviewCount` | integer or null | Number of active reviews; null when every source is missing |
+| `asOf` | timestamp or null | The oldest `asOf` of the summaries combined (section 3); null when every source is missing |
+| `missingSources` | string[] | **Added.** Squad codes of the sources without a summary from the last 24 hours; empty when none is missing |
 
 `DiscountPolicy` is not needed: `premiumDiscount` is always null in a PMS answer.
 
@@ -363,7 +364,7 @@ Example: a Squad 9 customer searches Double rooms in Tokyo for 24 to 27 December
         "availableQuantity": 10,
         "lowestPricePerNight": { "currency": "USD", "value": "120.00" },
         "hasPremiumDiscount": false,
-        "rating": { "overallAverage": 4.5, "reviewCount": 86, "asOf": "2026-11-28T09:00:00Z" },
+        "rating": { "overallAverage": 4.5, "reviewCount": 86, "asOf": "2026-11-28T09:00:00Z", "missingSources": [] },
         "matchScore": 0,
         "squadCode": "SQUAD-10"
       }
@@ -430,7 +431,7 @@ Example payloads (the envelope is as in section 7)
       "availableQuantity": 16,
       "lowestPricePerNight": { "currency": "USD", "value": "120.00" },
       "hasPremiumDiscount": false,
-      "rating": { "overallAverage": 4.5, "reviewCount": 86, "asOf": "2026-11-28T09:00:00Z" },
+      "rating": { "overallAverage": 4.5, "reviewCount": 86, "asOf": "2026-11-28T09:00:00Z", "missingSources": [] },
       "squadCode": "SQUAD-10",
       "description": "Business hotel five minutes from Shinjuku Station, with a 24-hour front desk.",
       "publicContact": { "website": "https://sakura-hotel.example", "phone": "+81333561234" }
@@ -723,7 +724,7 @@ Example of an error response
 4. Squad 10 lists its city codes in the pattern `^[A-Z]{2}-[A-Z]{3}$`. The examples above use `JP-TYO` and `KR-SEL` from PM12.
 5. Squad 10 sets the quota of the PMS user on its own broker (section 4.4).
 6. Squad 10 confirms the `ALL` rule of section 7 (every selected amenity on one listing) and the subscription rule of section 3. **Group 19 confirmed the `ALL` rule** (`ncpz` on PR #5, 30 November 2026): "one listing must satisfy the selected room type and all requested amenities." The subscription rule is still open.
-7. The Ratings part decides how an answer shows that Rating Sharing holds no summary for a provider yet, so that a requester can tell it apart from a provider with zero reviews (Group 19, 30 November). Until then the rating fields are provisional (section 3).
+7. The Ratings part decides how an answer shows that Rating Sharing holds no summary for a provider yet, so that a requester can tell it apart from a provider with zero reviews (Group 19, 30 November). **Proposed in [[technical-documents/pms-contract/05-rating-operations|part 5]]** (17 December 2026): `missingSources`, and null values when every source is missing (section 3). The point closes when Team 19 confirms part 5.
 8. Squad 10's Provider Portal publishes only `https://` image and logo URLs, and its storage serves them to any browser without a sign-in, including on Squad 9's pages (section 3). Squad 9 added this point on 30 November, when it drew where its frontend loads the images of Squad 10's rooms. Group 19 then asked whether Group 20 "can publish stable HTTPS URLs that the other squad's browser can load without signing in or needing a short-lived link". **Answer for Group 20** (`Quang6574` on PR #7, 30 November 2026): "ok. this apply for images previews only." Squad 9 asks Group 20 whether "images previews" includes the provider logo (`logoUrl`). Until Group 20 answers, the rule for `logoUrl` stays open.
 9. Squad 10 confirms the order of `ANY` results and its snapshot (section 7): a higher rating first with a null average last, `squadCode` then `providerId` as the last keys, and a snapshot of the order for 10 minutes. Asked after `Vinhle1710`'s reviews of PR #12 (11 and 15 December 2026).
 
