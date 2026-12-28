@@ -8,7 +8,7 @@ updated: 2026-12-28
 # 📏 Coding Convention của pms-service
 
 > [!abstract] Phạm vi
-> Quy ước code chung để code của các team trong `pms-service` đọc như một. **Squad 9 đề xuất.** Ranh giới module, các tầng, message, migration, test và secret đã có trong [AGENTS.md của pms-service](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/blob/main/AGENTS.md), không chép lại ở đây.
+> Quy ước code chung để code của các team trong `pms-service` đọc như một. Ranh giới module, các tầng, message, migration, test và secret đã có trong [AGENTS.md của pms-service](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/blob/main/AGENTS.md), không chép lại ở đây.
 
 **Điều hướng:** ⬆ [Code Styles](00-index.md)
 
@@ -37,9 +37,9 @@ updated: 2026-12-28
 
 ## 4. Branch, commit, PR
 
-- Branch: `feature/<tên>/<việc>`, tách từ `main`.
+- Branch: `feature/<team>/<phase>`, tách từ `main`. `<team>` là `team-17` đến `team-20` hoặc `squad-4`; `<phase>` là `phase-1` đến `phase-3`. Ví dụ `feature/team-18/phase-1`.
 - Commit: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
-- Một card một PR. Tiêu đề có mã card, ví dụ `feat(search): LS-01 list cities`.
+- Commit có mã card. Mở PR vào `main` khi xong một card hoặc cả phase; tiêu đề ghi mã các card, ví dụ `feat(search): LS-01 list cities`.
 
 ## 5. Review
 
