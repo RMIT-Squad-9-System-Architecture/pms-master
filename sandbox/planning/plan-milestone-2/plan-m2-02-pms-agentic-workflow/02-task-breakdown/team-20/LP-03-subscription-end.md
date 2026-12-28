@@ -5,7 +5,7 @@ team: team-20
 pic: "Nguyen Phu Minh Quang"
 status: ⚪
 depends: [LP-01]
-due: "02/01"
+due: "01/01"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Nguyen Phu Minh Quang | 02/01 | [LP-01](LP-01-publish.md) |
+| Code trong `pms-service` | Nguyen Phu Minh Quang | 01/01 | [LP-01](LP-01-publish.md) |
 
 ## Đọc
 

@@ -5,7 +5,7 @@ team: team-17
 pic: "Tran Nhat Minh"
 status: ⚪
 depends: []
-due: "29/12"
+due: "30/12"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Hạ tầng | Tran Nhat Minh | 29/12 | Không |
+| Hạ tầng | Tran Nhat Minh | 30/12 | Không |
 
 ## Đọc
 

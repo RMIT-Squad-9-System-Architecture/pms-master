@@ -13,15 +13,26 @@ aliases: ["PLAN-PMS-M2-02 Team 19"]
 
 **PIC của team:** Vinh Le.
 
-## 🚦 Thứ tự làm
+## 🚦 Ba phase
 
-Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
+Mỗi phase một hạn, xong hết card của phase rồi mới sang phase sau. Trong phase, làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
 
-| # | Card | Việc | Hạn | Cần trước | Trạng thái |
-|---|---|---|---|---|---|
-| 1 | [RS-01](RS-01-summary-copy.md) | Bản sao điểm rating và cách gộp (PMS-API-17) | 31/12 | Không | ⚪ Chưa làm |
-| 2 | [RS-02](RS-02-review-relay.md) | Chuyển review giữa hai platform (PMS-API-18, 20) | 02/01 | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
-| 3 | [RS-03](RS-03-partner-summaries.md) | Trả điểm cho CP và PP (PMS-API-16, 19) | 02/01 | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
+### Phase 1: Nền, hạn Thứ Tư 30/12
+
+| # | Card | Việc | Cần trước | Trạng thái |
+|---|---|---|---|---|
+| 1 | [RS-01](RS-01-summary-copy.md) | Bản sao điểm rating và cách gộp (PMS-API-17) | Không | ⚪ Chưa làm |
+
+### Phase 2: Luồng chính, hạn Thứ Sáu 01/01
+
+| # | Card | Việc | Cần trước | Trạng thái |
+|---|---|---|---|---|
+| 1 | [RS-02](RS-02-review-relay.md) | Chuyển review giữa hai platform (PMS-API-18, 20) | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
+| 2 | [RS-03](RS-03-partner-summaries.md) | Trả điểm cho CP và PP (PMS-API-16, 19) | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
+
+### Phase 3: Hoàn thiện và chạy thử, hạn Chủ nhật 03/01
+
+Không có card mới: ghép với portal, chạy thử từ đầu đến cuối, sửa lỗi, rồi đóng băng.
 
 ## Lưu ý
 

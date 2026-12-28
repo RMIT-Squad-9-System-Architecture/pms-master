@@ -5,7 +5,7 @@ team: squad-4
 pic: "Khong Quoc Khanh, Le Nguyen Khuong Duy"
 status: ⚪
 depends: [BR-03, BR-05]
-due: "02/01"
+due: "03/01"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Khong Quoc Khanh, Le Nguyen Khuong Duy | 02/01 | [BR-03](../team-17/BR-03-reconcile-create-resolved.md), [BR-05](../team-17/BR-05-receptionist-decision.md) |
+| Code trong `pms-service` | Khong Quoc Khanh, Le Nguyen Khuong Duy | 03/01 | [BR-03](../team-17/BR-03-reconcile-create-resolved.md), [BR-05](../team-17/BR-05-receptionist-decision.md) |
 
 ## Đọc
 

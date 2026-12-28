@@ -5,7 +5,7 @@ team: team-18
 pic: "Dao Duc Lam"
 status: ⚪
 depends: [LS-01]
-due: "02/01"
+due: "01/01"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Dao Duc Lam | 02/01 | [LS-01](LS-01-cities.md) |
+| Code trong `pms-service` | Dao Duc Lam | 01/01 | [LS-01](LS-01-cities.md) |
 
 ## Đọc
 

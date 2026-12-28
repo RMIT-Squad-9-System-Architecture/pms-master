@@ -5,7 +5,7 @@ team: team-19
 pic: "Vinh Le"
 status: ⚪
 depends: [RS-01]
-due: "02/01"
+due: "01/01"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Vinh Le | 02/01 | [RS-01](RS-01-summary-copy.md) |
+| Code trong `pms-service` | Vinh Le | 01/01 | [RS-01](RS-01-summary-copy.md) |
 
 ## Đọc
 
