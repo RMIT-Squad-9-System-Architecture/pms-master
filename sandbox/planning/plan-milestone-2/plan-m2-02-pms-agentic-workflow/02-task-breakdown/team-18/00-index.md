@@ -15,24 +15,13 @@ aliases: ["PLAN-PMS-M2-02 Team 18"]
 
 ## 🚦 Ba phase
 
-Mỗi phase một hạn, xong hết card của phase rồi mới sang phase sau. Trong phase, làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
+Mỗi phase một thư mục và một hạn: xong hết card của phase rồi mới sang phase sau.
 
-### Phase 1: Nền, hạn Thứ Tư 30/12
-
-| # | Card | Việc | Cần trước | Trạng thái |
-|---|---|---|---|---|
-| 1 | [LS-01](LS-01-cities.md) | Danh sách thành phố của squad khác (PMS-API-01) | Không | ⚪ Chưa làm |
-
-### Phase 2: Luồng chính, hạn Thứ Sáu 01/01
-
-| # | Card | Việc | Cần trước | Trạng thái |
-|---|---|---|---|---|
-| 1 | [LS-02](LS-02-providers.md) | Tìm provider và chi tiết provider (PMS-API-02, 03) | [LS-01](LS-01-cities.md) | ⚪ Chưa làm |
-| 2 | [LS-03](LS-03-rooms.md) | Danh sách phòng và chi tiết phòng (PMS-API-04, 05) | [LS-01](LS-01-cities.md) | ⚪ Chưa làm |
-
-### Phase 3: Hoàn thiện và chạy thử, hạn Chủ nhật 03/01
-
-Không có card mới: ghép với portal, chạy thử từ đầu đến cuối, sửa lỗi, rồi đóng băng.
+| Phase | Hạn | Card |
+|---|---|---|
+| [Phase 1: Nền](phase-1/00-index.md) | Thứ Tư 30/12 | [LS-01](phase-1/LS-01-cities.md) |
+| [Phase 2: Luồng chính](phase-2/00-index.md) | Thứ Sáu 01/01 | [LS-02](phase-2/LS-02-providers.md), [LS-03](phase-2/LS-03-rooms.md) |
+| [Phase 3: Hoàn thiện và chạy thử](phase-3/00-index.md) | Chủ nhật 03/01 | Ghép và chạy thử |
 
 ## Lưu ý
 

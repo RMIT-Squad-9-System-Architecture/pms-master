@@ -15,25 +15,13 @@ aliases: ["PLAN-PMS-M2-02 Team 20"]
 
 ## 🚦 Ba phase
 
-Mỗi phase một hạn, xong hết card của phase rồi mới sang phase sau. Trong phase, làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
+Mỗi phase một thư mục và một hạn: xong hết card của phase rồi mới sang phase sau.
 
-### Phase 1: Nền, hạn Thứ Tư 30/12
-
-| # | Card | Việc | Cần trước | Trạng thái |
-|---|---|---|---|---|
-| 1 | [NET-10](NET-10-broker-access.md) | Cho PMS vào broker của Squad 10 | Không | ⚪ Chưa làm |
-| 2 | [LP-01](LP-01-publish.md) | Nhận đăng và cập nhật phòng (PMS-API-10) | Không | ⚪ Chưa làm |
-
-### Phase 2: Luồng chính, hạn Thứ Sáu 01/01
-
-| # | Card | Việc | Cần trước | Trạng thái |
-|---|---|---|---|---|
-| 1 | [LP-02](LP-02-withdraw.md) | Gỡ phòng, kể cả khi lệnh gỡ đến trước (PMS-API-11) | [LP-01](LP-01-publish.md) | ⚪ Chưa làm |
-| 2 | [LP-03](LP-03-subscription-end.md) | Gỡ phòng khi gói hết hạn và đăng lại khi gia hạn | [LP-01](LP-01-publish.md) | ⚪ Chưa làm |
-
-### Phase 3: Hoàn thiện và chạy thử, hạn Chủ nhật 03/01
-
-Không có card mới: ghép với portal, chạy thử từ đầu đến cuối, sửa lỗi, rồi đóng băng.
+| Phase | Hạn | Card |
+|---|---|---|
+| [Phase 1: Nền](phase-1/00-index.md) | Thứ Tư 30/12 | [NET-10](phase-1/NET-10-broker-access.md), [LP-01](phase-1/LP-01-publish.md) |
+| [Phase 2: Luồng chính](phase-2/00-index.md) | Thứ Sáu 01/01 | [LP-02](phase-2/LP-02-withdraw.md), [LP-03](phase-2/LP-03-subscription-end.md) |
+| [Phase 3: Hoàn thiện và chạy thử](phase-3/00-index.md) | Chủ nhật 03/01 | Ghép và chạy thử |
 
 ## Lưu ý
 

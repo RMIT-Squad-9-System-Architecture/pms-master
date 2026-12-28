@@ -15,32 +15,13 @@ aliases: ["PLAN-PMS-M2-02 Team 17"]
 
 ## 🚦 Ba phase
 
-Mỗi phase một hạn, xong hết card của phase rồi mới sang phase sau. Trong phase, làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
+Mỗi phase một thư mục và một hạn: xong hết card của phase rồi mới sang phase sau.
 
-### Phase 1: Nền, hạn Thứ Tư 30/12
-
-| # | Card | Việc | Cần trước | Trạng thái |
-|---|---|---|---|---|
-| 1 | [PC-08](PC-08-squad9-broker-user.md) | Cho PMS vào broker của Squad 9 | Không | ⚪ Chưa làm |
-| 2 | [PC-09](PC-09-deploy-machine-5.md) | Đưa PMS có nghiệp vụ lên Máy 5 | [PC-08](PC-08-squad9-broker-user.md) | ⚪ Chưa làm |
-| 3 | [BR-01](BR-01-quote-relay.md) | Chuyển báo giá (PMS-API-06, 12) | Không | ⚪ Chưa làm |
-
-### Phase 2: Luồng chính, hạn Thứ Sáu 01/01
-
-| # | Card | Việc | Cần trước | Trạng thái |
-|---|---|---|---|---|
-| 1 | [BR-02](BR-02-create-relay.md) | Chuyển tạo booking (PMS-API-07, 13) | [BR-01](BR-01-quote-relay.md) | ⚪ Chưa làm |
-| 2 | [BR-03](BR-03-reconcile-create-resolved.md) | Đối soát và CREATE_RESOLVED | [BR-02](BR-02-create-relay.md) | ⚪ Chưa làm |
-| 3 | [BR-04](BR-04-cancel-relay.md) | Chuyển hủy (PMS-API-08, 14) | [BR-02](BR-02-create-relay.md) | ⚪ Chưa làm |
-| 4 | [BR-05](BR-05-receptionist-decision.md) | Chuyển quyết định của lễ tân (PMS-API-15, 09) | [BR-02](BR-02-create-relay.md) | ⚪ Chưa làm |
-
-### Phase 3: Hoàn thiện và chạy thử, hạn Chủ nhật 03/01
-
-| # | Card | Việc | Cần trước | Trạng thái |
-|---|---|---|---|---|
-| 1 | [BR-07](BR-07-operator-replay.md) | Gửi lại outcome khi squad báo bị mất | [BR-03](BR-03-reconcile-create-resolved.md), ⏳ [BR-06](../squad-4/BR-06-refund-outcome.md) (Squad 4) | ⚪ Chưa làm |
-
-Sau đó ghép với portal, chạy thử từ đầu đến cuối, sửa lỗi, rồi đóng băng.
+| Phase | Hạn | Card |
+|---|---|---|
+| [Phase 1: Nền](phase-1/00-index.md) | Thứ Tư 30/12 | [PC-08](phase-1/PC-08-squad9-broker-user.md), [PC-09](phase-1/PC-09-deploy-machine-5.md), [BR-01](phase-1/BR-01-quote-relay.md) |
+| [Phase 2: Luồng chính](phase-2/00-index.md) | Thứ Sáu 01/01 | [BR-02](phase-2/BR-02-create-relay.md), [BR-03](phase-2/BR-03-reconcile-create-resolved.md), [BR-04](phase-2/BR-04-cancel-relay.md), [BR-05](phase-2/BR-05-receptionist-decision.md) |
+| [Phase 3: Hoàn thiện và chạy thử](phase-3/00-index.md) | Chủ nhật 03/01 | [BR-07](phase-3/BR-07-operator-replay.md) |
 
 ## Lưu ý
 
