@@ -11,10 +11,9 @@ aliases: [Code Styles]
 
 ## 📚 Danh sách
 
-Chưa có quy ước code nào được ghi nhận.
-
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| 01 | [Coding Convention](01-coding-convention.md) | Format, đặt tên, ngôn ngữ, commit và PR của `pms-service` |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/00-index|Technical Documents]]

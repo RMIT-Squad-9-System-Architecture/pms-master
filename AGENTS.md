@@ -58,6 +58,9 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 - **Biên bản họp PMS dùng khung của `templates/01-meeting-minutes/01-meeting-minutes-template.md`** nhưng dán toàn văn vào issue ở cột Documentation trên GitHub Project của team ghi biên bản, không lưu file trong repo này (câu trả lời của thầy ngày 23/11). Giữ đủ các mục của mẫu; mục nào không có nội dung thì ghi "Không", không xóa mục.
 - Một nội dung về PMS (field, identifier, operation, topic, trách nhiệm, máy deploy) chỉ được ghi là "Đã chốt" khi mọi squad tham gia đã xác nhận. Trước đó ghi là đề xuất và nêu squad đề xuất.
 - Khi viết report hoặc tài liệu teamwork có nhắc tới cách các squad phối hợp, đối chiếu và trích dẫn `communications-chanel/`; nếu thực tế khác tài liệu, hỏi người dùng trước khi cập nhật.
+- **Code trong `pms-service`** theo [[technical-documents/codestyles/01-coding-convention|Coding Convention]]. Áp dụng cho người và agent. Branch đặt theo `feature/<team>/<phase>`.
+
+- **Nhắc khi làm việc cho Team 19, Team 20 hoặc Squad 4** (hạn 29/12). Người của team gửi riêng cho Squad 9, không ghi vào repo, PR, issue, card và không dán cho agent: Team 20 và Squad 4 gửi địa chỉ, cổng, user, mật khẩu, CA của broker (user của PMS cần quyền tạo, đọc, ghi trên `pms.*`, gồm `.dlt`, và consumer group `pms`); Team 19 gửi origin của `successUrl` (test, demo, production).
 
 ## 4. Quy trình cập nhật và lưu vết
 
