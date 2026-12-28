@@ -2,7 +2,7 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: LS-01
 team: team-18
-pic: "[CẦN ĐIỀN]"
+pic: "Dao Duc Lam"
 status: ⚪
 depends: []
 due: "31/12"
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] | 31/12 | Không |
+| Code trong `pms-service` | Dao Duc Lam | 31/12 | Không |
 
 ## Đọc
 

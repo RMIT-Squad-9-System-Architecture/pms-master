@@ -2,7 +2,7 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: LP-02
 team: team-20
-pic: "[CẦN ĐIỀN]"
+pic: "Nguyen Phu Minh Quang"
 status: ⚪
 depends: [LP-01]
 due: "01/01"
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] | 01/01 | [LP-01](LP-01-publish.md) |
+| Code trong `pms-service` | Nguyen Phu Minh Quang | 01/01 | [LP-01](LP-01-publish.md) |
 
 ## Đọc
 

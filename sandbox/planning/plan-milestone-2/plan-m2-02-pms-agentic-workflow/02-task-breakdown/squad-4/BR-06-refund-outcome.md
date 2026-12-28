@@ -2,7 +2,7 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: BR-06
 team: squad-4
-pic: "[CẦN ĐIỀN] (Squad 4)"
+pic: "Khong Quoc Khanh, Le Nguyen Khuong Duy"
 status: ⚪
 depends: [BR-03, BR-05]
 due: "05/01"
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] (Squad 4) | 05/01 | [BR-03](../team-17/BR-03-reconcile-create-resolved.md), [BR-05](../team-17/BR-05-receptionist-decision.md) |
+| Code trong `pms-service` | Khong Quoc Khanh, Le Nguyen Khuong Duy | 05/01 | [BR-03](../team-17/BR-03-reconcile-create-resolved.md), [BR-05](../team-17/BR-05-receptionist-decision.md) |
 
 ## Đọc
 

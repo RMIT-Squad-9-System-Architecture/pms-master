@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] (đề xuất: Tran Dinh Hai) | 31/12 | Không |
+| Code trong `pms-service` | Tran Nhat Minh | 31/12 | Không |
 
 ## Đọc
 

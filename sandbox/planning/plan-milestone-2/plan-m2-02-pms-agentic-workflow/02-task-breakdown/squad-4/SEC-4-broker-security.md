@@ -2,7 +2,7 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: SEC-4
 team: squad-4
-pic: "[CẦN ĐIỀN]"
+pic: "Khong Quoc Khanh, Le Nguyen Khuong Duy"
 status: ⚪
 depends: []
 due: "31/12"
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Hạ tầng | [CẦN ĐIỀN] | 31/12 | Không |
+| Hạ tầng | Khong Quoc Khanh, Le Nguyen Khuong Duy | 31/12 | Không |
 
 ## Đọc
 

@@ -2,7 +2,7 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: RS-03
 team: team-19
-pic: "[CẦN ĐIỀN]"
+pic: "Vinh Le"
 status: ⚪
 depends: [RS-01]
 due: "05/01"
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] | 05/01 | [RS-01](RS-01-summary-copy.md) |
+| Code trong `pms-service` | Vinh Le | 05/01 | [RS-01](RS-01-summary-copy.md) |
 
 ## Đọc
 

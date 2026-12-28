@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Hạ tầng | [CẦN ĐIỀN] (đề xuất: Luong Chi Bach) | 29/12 | Không |
+| Hạ tầng | Tran Nhat Minh | 29/12 | Không |
 
 ## Đọc
 

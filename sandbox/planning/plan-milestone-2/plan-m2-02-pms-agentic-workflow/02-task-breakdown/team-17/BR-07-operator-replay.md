@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] (đề xuất: Tran Dinh Hai) | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), [BR-06](../squad-4/BR-06-refund-outcome.md) |
+| Code trong `pms-service` | Tran Nhat Minh | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), [BR-06](../squad-4/BR-06-refund-outcome.md) |
 
 ## Đọc
 

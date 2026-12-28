@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Hạ tầng | [CẦN ĐIỀN] (đề xuất: Luong Chi Bach) | 30/12 | [PC-08](PC-08-squad9-broker-user.md) |
+| Hạ tầng | Tran Nhat Minh | 30/12 | [PC-08](PC-08-squad9-broker-user.md) |
 
 ## Việc cần làm
 

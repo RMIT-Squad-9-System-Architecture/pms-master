@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] (đề xuất: Tran Dinh Hai) | 03/01 | [BR-02](BR-02-create-relay.md) |
+| Code trong `pms-service` | Tran Nhat Minh | 03/01 | [BR-02](BR-02-create-relay.md) |
 
 ## Đọc
 

@@ -49,7 +49,7 @@ aliases: [PMS Task Breakdown]
 
 ## 🔁 Cách làm một card
 
-1. Chọn card đã đủ mục "Cần trước", ghi tên vào PIC, tạo issue trên GitHub Project.
+1. Chọn card đã đủ mục "Cần trước", tạo issue trên GitHub Project. PIC đang ghi là PIC của team; giao cho người khác thì sửa.
 2. Tách branch `feature/<tên>/<việc>` từ `main` của `pms-service`.
 3. Giao card cho agent (chạy từ thư mục `pms-master`, `pms-service` nằm ở `codebase/pms-service`), duyệt kế hoạch rồi mới cho code:
 
