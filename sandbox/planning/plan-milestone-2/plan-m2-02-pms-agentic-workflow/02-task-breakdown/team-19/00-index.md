@@ -14,26 +14,13 @@ aliases: ["PLAN-PMS-M2-02 Team 19"]
 
 ## 🚦 Thứ tự làm
 
-Bắt đầu bằng card số 1 của mỗi bảng, rồi làm từ trên xuống. Phần trong `pms-service` đi trước vì team khác chờ. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract, hoặc làm card ở bảng còn lại. PC-02 đến PC-07 đã ở `main` nên không ghi trong cột "Cần trước".
-
-### Trong pms-service (rating)
+Chỉ gồm việc cho PMS (code trong `pms-service`, broker, deploy); card portal do team tự sắp. Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract. PC-02 đến PC-07 đã ở `main` nên không ghi trong cột "Cần trước".
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
 | 1 | [RS-01](RS-01-summary-copy.md) | Bản sao điểm rating và cách gộp (PMS-API-17) | 04/01 | Không |
 | 2 | [RS-02](RS-02-review-relay.md) | Chuyển review giữa hai platform (PMS-API-18, 20) | 05/01 | [RS-01](RS-01-summary-copy.md) |
 | 3 | [RS-03](RS-03-partner-summaries.md) | Trả điểm cho CP và PP (PMS-API-16, 19) | 05/01 | [RS-01](RS-01-summary-copy.md) |
-
-### Customer Portal
-
-| # | Card | Việc | Hạn | Cần trước |
-|---|---|---|---|---|
-| 1 | [CP10-05](CP10-05-rating-source.md) | Trả lời rating của khách mình (PMS-API-17, 18) | 04/01 | Không |
-| 2 | [CP10-01](CP10-01-search-client.md) | Tìm phòng của squad khác trên CP | 02/01 | ⏳ [LS-01](../team-18/LS-01-cities.md) (Team 18) |
-| 3 | [CP10-02](CP10-02-quote-and-pay.md) | Báo giá và chuyển khách sang trang trả tiền | 03/01 | [CP10-01](CP10-01-search-client.md), ⏳ [BR-01](../team-17/BR-01-quote-relay.md) (Team 17), ⏳ [BR-08](../squad-4/BR-08-payment-quote.md) (Squad 4) |
-| 4 | [CP10-03](CP10-03-create-booking.md) | Tạo booking khi khách trả xong | 04/01 | [CP10-02](CP10-02-quote-and-pay.md), ⏳ [BR-02](../team-17/BR-02-create-relay.md) (Team 17), ⏳ [BR-09](../squad-4/BR-09-payment-create.md) (Squad 4) |
-| 5 | [CP10-04](CP10-04-cancel-and-outcome.md) | Hủy phòng và xử lý outcome | 05/01 | [CP10-03](CP10-03-create-booking.md), ⏳ [BR-04](../team-17/BR-04-cancel-relay.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17), ⏳ [BR-10](../squad-4/BR-10-payment-cancel.md) (Squad 4) |
-| 6 | [CP10-06](CP10-06-rating-display.md) | Hiện rating và review của platform khác | 05/01 | [CP10-05](CP10-05-rating-source.md), [RS-02](RS-02-review-relay.md), [RS-03](RS-03-partner-summaries.md) |
 
 ## 📚 Danh sách
 

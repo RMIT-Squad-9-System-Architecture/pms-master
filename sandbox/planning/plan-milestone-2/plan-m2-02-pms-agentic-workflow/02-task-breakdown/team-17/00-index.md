@@ -14,9 +14,7 @@ aliases: ["PLAN-PMS-M2-02 Team 17"]
 
 ## 🚦 Thứ tự làm
 
-Bắt đầu bằng card số 1 của mỗi bảng, rồi làm từ trên xuống. Phần trong `pms-service` đi trước vì team khác chờ. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract, hoặc làm card ở bảng còn lại. PC-02 đến PC-07 đã ở `main` nên không ghi trong cột "Cần trước".
-
-### PMS: broker, deploy và Booking Relay
+Chỉ gồm việc cho PMS (code trong `pms-service`, broker, deploy); card portal do team tự sắp. Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract. PC-02 đến PC-07 đã ở `main` nên không ghi trong cột "Cần trước".
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
@@ -28,21 +26,6 @@ Bắt đầu bằng card số 1 của mỗi bảng, rồi làm từ trên xuốn
 | 6 | [BR-04](BR-04-cancel-relay.md) | Chuyển hủy (PMS-API-08, 14) | 03/01 | [BR-02](BR-02-create-relay.md) |
 | 7 | [BR-05](BR-05-receptionist-decision.md) | Chuyển quyết định của lễ tân (PMS-API-15, 09) | 04/01 | [BR-02](BR-02-create-relay.md) |
 | 8 | [BR-07](BR-07-operator-replay.md) | Gửi lại outcome khi squad báo bị mất | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), ⏳ [BR-06](../squad-4/BR-06-refund-outcome.md) (Squad 4) |
-
-### Provider Portal
-
-| # | Card | Việc | Hạn | Cần trước |
-|---|---|---|---|---|
-| 1 | [S5-57](S5-57-pp-infra.md) | Topic và biến môi trường cho PMS Integration | 28/12 | Không |
-| 2 | [S5-54](S5-54-subscription.md) | Mua, gia hạn, tự động gia hạn gói PMS 200 USD | 30/12 | [S5-57](S5-57-pp-infra.md) |
-| 3 | [S5-56](S5-56-replica.md) | Bản sao provider, chi nhánh, phòng từ event | 03/01 | [S5-57](S5-57-pp-infra.md) |
-| 4 | [S5-55](S5-55-subscription-expired.md) | Gói hết hạn thì chặn thao tác PMS | 03/01 | [S5-54](S5-54-subscription.md) |
-| 5 | [S6-15](S6-15-share-room-toggle.md) | API và nút bật chia sẻ phòng | 04/01 | [S5-54](S5-54-subscription.md) |
-| 6 | [S6-13](S6-13-publish-rooms.md) | Đăng và gỡ phòng lên Shared PMS | 04/01 | [S5-54](S5-54-subscription.md), [S5-56](S5-56-replica.md), [S6-15](S6-15-share-room-toggle.md), ⏳ [LP-01](../team-20/LP-01-publish.md) (Team 20) |
-| 7 | [S6-16](S6-16-booking-listener.md) | Booking nhận quote, create, cancel từ PMS | 05/01 | [S5-57](S5-57-pp-infra.md) |
-| 8 | [S6-14](S6-14-partner-booking-bridge.md) | PMS Integration chuyển booking partner sang Booking | 06/01 | [S6-13](S6-13-publish-rooms.md), [S6-16](S6-16-booking-listener.md) |
-| 9 | [PP9-01](PP9-01-partner-payment.md) | Thu tiền PayPal cho booking partner | 05/01 | [S6-16](S6-16-booking-listener.md) |
-| 10 | [PP9-02](PP9-02-partner-refunds.md) | Hoàn tiền và báo trạng thái hoàn | 06/01 | [PP9-01](PP9-01-partner-payment.md) |
 
 ## 📚 Danh sách
 

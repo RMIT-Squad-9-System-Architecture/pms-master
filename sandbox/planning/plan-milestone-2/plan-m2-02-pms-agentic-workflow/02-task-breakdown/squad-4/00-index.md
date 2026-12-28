@@ -14,28 +14,15 @@ aliases: ["PLAN-PMS-M2-02 Squad 4"]
 
 ## 🚦 Thứ tự làm
 
-Bắt đầu bằng card số 1 của mỗi bảng, rồi làm từ trên xuống. Phần trong `pms-service` đi trước vì team khác chờ. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract, hoặc làm card ở bảng còn lại. PC-02 đến PC-07 đã ở `main` nên không ghi trong cột "Cần trước".
-
-### Trong pms-service (thanh toán)
-
-| # | Card | Việc | Hạn | Cần trước |
-|---|---|---|---|---|
-| 1 | [BR-08](BR-08-payment-quote.md) | Payment trong báo giá (PMS-API-06, 12) | 01/01 | Không |
-| 2 | [BR-09](BR-09-payment-create.md) | Payment khi tạo booking (PMS-API-07, 13) | 03/01 | [BR-08](BR-08-payment-quote.md), ⏳ [BR-02](../team-17/BR-02-create-relay.md) (Team 17) |
-| 3 | [BR-10](BR-10-payment-cancel.md) | Payment khi hủy và khi lễ tân quyết định (PMS-API-08, 14, 15) | 04/01 | [BR-08](BR-08-payment-quote.md), ⏳ [BR-04](../team-17/BR-04-cancel-relay.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17) |
-| 4 | [BR-06](BR-06-refund-outcome.md) | Chuyển trạng thái hoàn tiền (FUNDS_UPDATED) | 05/01 | ⏳ [BR-03](../team-17/BR-03-reconcile-create-resolved.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17) |
-
-### Provider Portal và broker
+Chỉ gồm việc cho PMS (code trong `pms-service`, broker, deploy); card portal do team tự sắp. Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract. PC-02 đến PC-07 đã ở `main` nên không ghi trong cột "Cần trước".
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
 | 1 | [SEC-4](SEC-4-broker-security.md) | Bật TLS, SCRAM và ACL trên broker Squad 4 | 31/12 | Không |
-| 2 | [PP4-01](PP4-01-publish-rooms.md) | Đăng và gỡ phòng từ Provider Portal | 02/01 | [SEC-4](SEC-4-broker-security.md) |
-| 3 | [PP4-02](PP4-02-partner-quote.md) | Trả báo giá kèm link trả tiền | 03/01 | ⏳ [BR-01](../team-17/BR-01-quote-relay.md) (Team 17), [BR-08](BR-08-payment-quote.md) |
-| 4 | [PP4-03](PP4-03-partner-create.md) | Tạo booking partner sau khi kiểm tiền | 03/01 | [PP4-02](PP4-02-partner-quote.md), ⏳ [BR-02](../team-17/BR-02-create-relay.md) (Team 17), [BR-09](BR-09-payment-create.md) |
-| 5 | [PP4-04](PP4-04-cancel-and-decision.md) | Hủy booking và quyết định của lễ tân | 04/01 | [PP4-03](PP4-03-partner-create.md), ⏳ [BR-04](../team-17/BR-04-cancel-relay.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17), [BR-10](BR-10-payment-cancel.md) |
-| 6 | [PP4-05](PP4-05-refunds.md) | Hoàn tiền và báo trạng thái hoàn | 06/01 | [PP4-03](PP4-03-partner-create.md), [BR-06](BR-06-refund-outcome.md) |
-| 7 | [PP4-06](PP4-06-partner-ratings.md) | Xem rating từ platform khác | 06/01 | ⏳ [RS-03](../team-19/RS-03-partner-summaries.md) (Team 19) |
+| 2 | [BR-08](BR-08-payment-quote.md) | Payment trong báo giá (PMS-API-06, 12) | 01/01 | Không |
+| 3 | [BR-09](BR-09-payment-create.md) | Payment khi tạo booking (PMS-API-07, 13) | 03/01 | [BR-08](BR-08-payment-quote.md), ⏳ [BR-02](../team-17/BR-02-create-relay.md) (Team 17) |
+| 4 | [BR-10](BR-10-payment-cancel.md) | Payment khi hủy và khi lễ tân quyết định (PMS-API-08, 14, 15) | 04/01 | [BR-08](BR-08-payment-quote.md), ⏳ [BR-04](../team-17/BR-04-cancel-relay.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17) |
+| 5 | [BR-06](BR-06-refund-outcome.md) | Chuyển trạng thái hoàn tiền (FUNDS_UPDATED) | 05/01 | ⏳ [BR-03](../team-17/BR-03-reconcile-create-resolved.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17) |
 
 ## 📚 Danh sách
 
