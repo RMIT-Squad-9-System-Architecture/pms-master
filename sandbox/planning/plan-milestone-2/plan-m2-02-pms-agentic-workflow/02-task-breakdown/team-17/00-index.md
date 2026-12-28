@@ -13,20 +13,15 @@ aliases: ["PLAN-PMS-M2-02 Team 17"]
 
 **PIC của team:** Tran Nhat Minh.
 
-## 🚦 Thứ tự làm
+## 🚦 Ba phase
 
-Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
+Mỗi phase một thư mục và một hạn: xong hết card của phase rồi mới sang phase sau.
 
-| #   | Card                                        | Việc                                          | Hạn   | Cần trước                                                                                            | Trạng thái |
-| --- | ------------------------------------------- | --------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------- | ---------- |
-| 1   | [PC-08](PC-08-squad9-broker-user.md)        | Cho PMS vào broker của Squad 9                | 29/12 | Không                                                                                                | ⚪ Chưa làm |
-| 2   | [PC-09](PC-09-deploy-machine-5.md)          | Đưa PMS có nghiệp vụ lên Máy 5                | 30/12 | [PC-08](PC-08-squad9-broker-user.md)                                                                 | ⚪ Chưa làm |
-| 3   | [BR-01](BR-01-quote-relay.md)               | Chuyển báo giá (PMS-API-06, 12)               | 31/12 | Không                                                                                                | ⚪ Chưa làm |
-| 4   | [BR-02](BR-02-create-relay.md)              | Chuyển tạo booking (PMS-API-07, 13)           | 02/01 | [BR-01](BR-01-quote-relay.md)                                                                        | ⚪ Chưa làm |
-| 5   | [BR-03](BR-03-reconcile-create-resolved.md) | Đối soát và CREATE_RESOLVED                   | 03/01 | [BR-02](BR-02-create-relay.md)                                                                       | ⚪ Chưa làm |
-| 6   | [BR-04](BR-04-cancel-relay.md)              | Chuyển hủy (PMS-API-08, 14)                   | 03/01 | [BR-02](BR-02-create-relay.md)                                                                       | ⚪ Chưa làm |
-| 7   | [BR-05](BR-05-receptionist-decision.md)     | Chuyển quyết định của lễ tân (PMS-API-15, 09) | 04/01 | [BR-02](BR-02-create-relay.md)                                                                       | ⚪ Chưa làm |
-| 8   | [BR-07](BR-07-operator-replay.md)           | Gửi lại outcome khi squad báo bị mất          | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), ⏳ [BR-06](../squad-4/BR-06-refund-outcome.md) (Squad 4) | ⚪ Chưa làm |
+| Phase | Hạn | Card |
+|---|---|---|
+| [Phase 1: Nền](phase-1/00-index.md) | Thứ Tư 30/12 | [PC-08](phase-1/PC-08-squad9-broker-user.md), [PC-09](phase-1/PC-09-deploy-machine-5.md), [BR-01](phase-1/BR-01-quote-relay.md) |
+| [Phase 2: Luồng chính](phase-2/00-index.md) | Thứ Sáu 01/01 | [BR-02](phase-2/BR-02-create-relay.md), [BR-03](phase-2/BR-03-reconcile-create-resolved.md), [BR-04](phase-2/BR-04-cancel-relay.md), [BR-05](phase-2/BR-05-receptionist-decision.md) |
+| [Phase 3: Hoàn thiện và chạy thử](phase-3/00-index.md) | Chủ nhật 03/01 | [BR-07](phase-3/BR-07-operator-replay.md) |
 
 ## Lưu ý
 

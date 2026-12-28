@@ -13,17 +13,15 @@ aliases: ["PLAN-PMS-M2-02 Squad 4"]
 
 **PIC của team:** Khong Quoc Khanh, Le Nguyen Khuong Duy.
 
-## 🚦 Thứ tự làm
+## 🚦 Ba phase
 
-Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
+Mỗi phase một thư mục và một hạn: xong hết card của phase rồi mới sang phase sau.
 
-| #   | Card                              | Việc                                                          | Hạn   | Cần trước                                                                                                                                              | Trạng thái |
-| --- | --------------------------------- | ------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| 1   | [SEC-4](SEC-4-broker-security.md) | Bật TLS, SCRAM và ACL trên broker Squad 4                     | 31/12 | Không                                                                                                                                                  | ⚪ Chưa làm |
-| 2   | [BR-08](BR-08-payment-quote.md)   | Payment trong báo giá (PMS-API-06, 12)                        | 01/01 | Không                                                                                                                                                  | ⚪ Chưa làm |
-| 3   | [BR-09](BR-09-payment-create.md)  | Payment khi tạo booking (PMS-API-07, 13)                      | 03/01 | [BR-08](BR-08-payment-quote.md), ⏳ [BR-02](../team-17/BR-02-create-relay.md) (Team 17)                                                                 | ⚪ Chưa làm |
-| 4   | [BR-10](BR-10-payment-cancel.md)  | Payment khi hủy và khi lễ tân quyết định (PMS-API-08, 14, 15) | 04/01 | [BR-08](BR-08-payment-quote.md), ⏳ [BR-04](../team-17/BR-04-cancel-relay.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17) | ⚪ Chưa làm |
-| 5   | [BR-06](BR-06-refund-outcome.md)  | Chuyển trạng thái hoàn tiền (FUNDS_UPDATED)                   | 05/01 | ⏳ [BR-03](../team-17/BR-03-reconcile-create-resolved.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17)                     | ⚪ Chưa làm |
+| Phase | Hạn | Card |
+|---|---|---|
+| [Phase 1: Nền](phase-1/00-index.md) | Thứ Tư 30/12 | [SEC-4](phase-1/SEC-4-broker-security.md), [BR-08](phase-1/BR-08-payment-quote.md) |
+| [Phase 2: Luồng chính](phase-2/00-index.md) | Thứ Sáu 01/01 | [BR-09](phase-2/BR-09-payment-create.md) |
+| [Phase 3: Hoàn thiện và chạy thử](phase-3/00-index.md) | Chủ nhật 03/01 | [BR-10](phase-3/BR-10-payment-cancel.md), [BR-06](phase-3/BR-06-refund-outcome.md) |
 
 ## Lưu ý
 

@@ -25,8 +25,8 @@ Card đã viết sẵn ở [Task Breakdown](02-task-breakdown/00-index.md), mỗ
 
 | Loại | Card |
 |---|---|
-| Code trong `pms-service` | [LP-02](02-task-breakdown/team-20/LP-02-withdraw.md) |
-| Hạ tầng | [PC-08](02-task-breakdown/team-17/PC-08-squad9-broker-user.md) |
+| Code trong `pms-service` | [LP-02](02-task-breakdown/team-20/phase-2/LP-02-withdraw.md) |
+| Hạ tầng | [PC-08](02-task-breakdown/team-17/phase-1/PC-08-squad9-broker-user.md) |
 
 ## 4. Prompt
 
