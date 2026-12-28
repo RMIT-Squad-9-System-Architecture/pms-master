@@ -54,6 +54,7 @@ Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-b
 ## Ghi chú
 
 - Repo và cách review là của team CP. DoD ghi ở đây là mức tối thiểu để nối được với PMS.
+- Portal đọc `pms.rating.partner-reviews.response` nên là bên tạo topic: đặt retention 1 giờ (P5 §3.5).
 
 ## Câu hỏi
 
