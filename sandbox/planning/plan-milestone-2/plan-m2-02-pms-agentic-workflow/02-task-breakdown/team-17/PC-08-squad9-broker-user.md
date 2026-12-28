@@ -14,7 +14,7 @@ updated: 2026-12-28
 > [!abstract] Mục tiêu
 > PMS trên Máy 5 nối được broker Máy 4 của Squad 9 với user riêng, chỉ đụng topic `pms.*`.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/00-index|Team 17]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Team 17](00-index.md) · [Task Breakdown](../00-index.md)
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
@@ -55,8 +55,8 @@ Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## Ghi chú
 
-- 28/12, theo code trên `main`: PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Biến: `PMS_KAFKA_SQUAD9_BOOTSTRAP_SERVERS`, `_USERNAME`, `_PASSWORD`, `_TRUSTSTORE` (file CA dạng PEM).
+- PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Biến: `PMS_KAFKA_SQUAD9_BOOTSTRAP_SERVERS`, `_USERNAME`, `_PASSWORD`, `_TRUSTSTORE` (file CA dạng PEM).
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Definition of Done chung](../01-definition-of-done.md)
+- [Agent Kit](../../04-agent-kit.md)

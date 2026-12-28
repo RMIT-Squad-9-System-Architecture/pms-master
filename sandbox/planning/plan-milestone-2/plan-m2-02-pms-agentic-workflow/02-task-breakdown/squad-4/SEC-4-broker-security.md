@@ -14,7 +14,7 @@ updated: 2026-12-28
 > [!abstract] Mục tiêu
 > PMS nối được broker Squad 4 mà dữ liệu khách không đi dạng rõ.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/00-index|Squad 4]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Squad 4](00-index.md) · [Task Breakdown](../00-index.md)
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
@@ -54,8 +54,8 @@ Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## Ghi chú
 
-- 28/12, theo code trên `main` của pms-service: PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Gửi Squad 9 địa chỉ, cổng, user, mật khẩu và file CA qua kênh riêng.
+- PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Gửi Squad 9 địa chỉ, cổng, user, mật khẩu và file CA qua kênh riêng.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Definition of Done chung](../01-definition-of-done.md)
+- [Agent Kit](../../04-agent-kit.md)
