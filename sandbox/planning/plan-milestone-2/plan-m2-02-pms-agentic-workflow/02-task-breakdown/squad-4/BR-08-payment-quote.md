@@ -5,7 +5,7 @@ team: squad-4
 pic: "Khong Quoc Khanh, Le Nguyen Khuong Duy"
 status: ⚪
 depends: []
-due: "01/01"
+due: "30/12"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Khong Quoc Khanh, Le Nguyen Khuong Duy | 01/01 | Không |
+| Code trong `pms-service` | Khong Quoc Khanh, Le Nguyen Khuong Duy | 30/12 | Không |
 
 ## Đọc
 

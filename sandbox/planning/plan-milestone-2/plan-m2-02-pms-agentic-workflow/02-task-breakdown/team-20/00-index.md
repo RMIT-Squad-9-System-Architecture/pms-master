@@ -19,7 +19,7 @@ Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ t
 
 | # | Card | Việc | Hạn | Cần trước | Trạng thái |
 |---|---|---|---|---|---|
-| 1 | [NET-10](NET-10-broker-access.md) | Cho PMS vào broker của Squad 10 | 31/12 | Không | ⚪ Chưa làm |
+| 1 | [NET-10](NET-10-broker-access.md) | Cho PMS vào broker của Squad 10 | 30/12 | Không | ⚪ Chưa làm |
 | 2 | [LP-01](LP-01-publish.md) | Nhận đăng và cập nhật phòng (PMS-API-10) | 31/12 | Không | ⚪ Chưa làm |
 | 3 | [LP-02](LP-02-withdraw.md) | Gỡ phòng, kể cả khi lệnh gỡ đến trước (PMS-API-11) | 01/01 | [LP-01](LP-01-publish.md) | ⚪ Chưa làm |
 | 4 | [LP-03](LP-03-subscription-end.md) | Gỡ phòng khi gói hết hạn và đăng lại khi gia hạn | 02/01 | [LP-01](LP-01-publish.md) | ⚪ Chưa làm |

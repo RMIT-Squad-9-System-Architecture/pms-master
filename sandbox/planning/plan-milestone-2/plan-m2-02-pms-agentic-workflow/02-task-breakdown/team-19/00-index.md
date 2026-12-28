@@ -19,13 +19,12 @@ Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ t
 
 | # | Card | Việc | Hạn | Cần trước | Trạng thái |
 |---|---|---|---|---|---|
-| 1 | [RS-01](RS-01-summary-copy.md) | Bản sao điểm rating và cách gộp (PMS-API-17) | 04/01 | Không | ⚪ Chưa làm |
-| 2 | [RS-02](RS-02-review-relay.md) | Chuyển review giữa hai platform (PMS-API-18, 20) | 05/01 | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
-| 3 | [RS-03](RS-03-partner-summaries.md) | Trả điểm cho CP và PP (PMS-API-16, 19) | 05/01 | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
+| 1 | [RS-01](RS-01-summary-copy.md) | Bản sao điểm rating và cách gộp (PMS-API-17) | 31/12 | Không | ⚪ Chưa làm |
+| 2 | [RS-02](RS-02-review-relay.md) | Chuyển review giữa hai platform (PMS-API-18, 20) | 02/01 | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
+| 3 | [RS-03](RS-03-partner-summaries.md) | Trả điểm cho CP và PP (PMS-API-16, 19) | 02/01 | [RS-01](RS-01-summary-copy.md) | ⚪ Chưa làm |
 
 ## Lưu ý
 
-- RS-01 hạn 04/01, nhưng mốc 31/12 cần đã có PR đầu tiên.
 - Handler `partner-reviews` trả `Deduplication.NONE` để PMS không lưu nội dung review.
 
 ## 🔗 Liên kết kiến thức

@@ -5,7 +5,7 @@ team: squad-4
 pic: "Khong Quoc Khanh, Le Nguyen Khuong Duy"
 status: ⚪
 depends: []
-due: "31/12"
+due: "30/12"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Hạ tầng | Khong Quoc Khanh, Le Nguyen Khuong Duy | 31/12 | Không |
+| Hạ tầng | Khong Quoc Khanh, Le Nguyen Khuong Duy | 30/12 | Không |
 
 ## Đọc
 

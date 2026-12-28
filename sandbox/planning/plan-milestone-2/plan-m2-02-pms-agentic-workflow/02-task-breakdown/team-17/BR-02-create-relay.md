@@ -5,7 +5,7 @@ team: team-17
 pic: "Tran Nhat Minh"
 status: ⚪
 depends: [BR-01]
-due: "02/01"
+due: "31/12"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Tran Nhat Minh | 02/01 | [BR-01](BR-01-quote-relay.md) |
+| Code trong `pms-service` | Tran Nhat Minh | 31/12 | [BR-01](BR-01-quote-relay.md) |
 
 ## Đọc
 

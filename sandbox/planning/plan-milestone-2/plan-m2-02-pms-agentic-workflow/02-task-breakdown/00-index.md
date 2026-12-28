@@ -7,7 +7,7 @@ aliases: [PMS Task Breakdown]
 # 🧩 Task Breakdown: việc trong pms-service
 
 > [!abstract] Phạm vi
-> 23 card, chỉ gồm việc để `pms-service` chạy được: code, broker, deploy. Việc trong portal của từng squad do team đó tự lên kế hoạch. Hạn là đề xuất.
+> 23 card, chỉ gồm việc để `pms-service` chạy được: code, broker, deploy. Việc trong portal của từng squad do team đó tự lên kế hoạch. Hạn cuối: Chủ nhật 03/01/2027.
 
 **Điều hướng:** ⬆ [PLAN-PMS-M2-02](../00-index.md) · [Definition of Done](01-definition-of-done.md) · [Onboarding](../03-onboarding.md) · [Agent Kit](../04-agent-kit.md)
 
@@ -23,20 +23,21 @@ aliases: [PMS Task Breakdown]
 
 ## 📅 Hạn
 
-| Team | Đến 31/12 | Đến 04/01 | Đến 06/01 |
+Hạn cuối của PMS: **Chủ nhật 03/01/2027**. Hạn từng card là đề xuất.
+
+| Team | Đến 31/12 | Đến 01/01 | Đến 03/01 (CN) |
 |---|---|---|---|
-| Team 17 | [PC-08](team-17/PC-08-squad9-broker-user.md), [PC-09](team-17/PC-09-deploy-machine-5.md), [BR-01](team-17/BR-01-quote-relay.md) | [BR-02](team-17/BR-02-create-relay.md), [BR-03](team-17/BR-03-reconcile-create-resolved.md), [BR-04](team-17/BR-04-cancel-relay.md), [BR-05](team-17/BR-05-receptionist-decision.md) | [BR-07](team-17/BR-07-operator-replay.md) |
-| Team 18 | [LS-01](team-18/LS-01-cities.md) | [LS-02](team-18/LS-02-providers.md), [LS-03](team-18/LS-03-rooms.md) | - |
-| Team 19 | PR đầu của [RS-01](team-19/RS-01-summary-copy.md) | [RS-01](team-19/RS-01-summary-copy.md) | [RS-02](team-19/RS-02-review-relay.md), [RS-03](team-19/RS-03-partner-summaries.md) |
-| Team 20 | [NET-10](team-20/NET-10-broker-access.md), [LP-01](team-20/LP-01-publish.md) | [LP-02](team-20/LP-02-withdraw.md), [LP-03](team-20/LP-03-subscription-end.md) | - |
-| Squad 4 | [SEC-4](squad-4/SEC-4-broker-security.md) | [BR-08](squad-4/BR-08-payment-quote.md), [BR-09](squad-4/BR-09-payment-create.md), [BR-10](squad-4/BR-10-payment-cancel.md) | [BR-06](squad-4/BR-06-refund-outcome.md) |
+| Team 17 | [PC-08](team-17/PC-08-squad9-broker-user.md), [PC-09](team-17/PC-09-deploy-machine-5.md), [BR-01](team-17/BR-01-quote-relay.md), [BR-02](team-17/BR-02-create-relay.md) | [BR-03](team-17/BR-03-reconcile-create-resolved.md), [BR-04](team-17/BR-04-cancel-relay.md), [BR-05](team-17/BR-05-receptionist-decision.md) | [BR-07](team-17/BR-07-operator-replay.md) |
+| Team 18 | [LS-01](team-18/LS-01-cities.md) | [LS-02](team-18/LS-02-providers.md) | [LS-03](team-18/LS-03-rooms.md) |
+| Team 19 | [RS-01](team-19/RS-01-summary-copy.md) | - | [RS-02](team-19/RS-02-review-relay.md), [RS-03](team-19/RS-03-partner-summaries.md) |
+| Team 20 | [NET-10](team-20/NET-10-broker-access.md), [LP-01](team-20/LP-01-publish.md) | [LP-02](team-20/LP-02-withdraw.md) | [LP-03](team-20/LP-03-subscription-end.md) |
+| Squad 4 | [SEC-4](squad-4/SEC-4-broker-security.md), [BR-08](squad-4/BR-08-payment-quote.md) | [BR-09](squad-4/BR-09-payment-create.md) | [BR-10](squad-4/BR-10-payment-cancel.md), [BR-06](squad-4/BR-06-refund-outcome.md) |
 
 | Mốc | Phải có | Nếu không đạt |
 |---|---|---|
-| 31/12 | Mỗi module có PR đầu tiên | Squad 9 làm bản tối thiểu để còn demo (PMS plan §4): Team 17 lo Listing Publication, Team 18 lo Rating Sharing |
-| 04/01 | Đăng, tìm, đặt chạy được giữa Squad 9 và Squad 10 | Cắt rating, giữ đăng, tìm, đặt |
-| 07-08/01 | Chạy thử từ đầu đến cuối bằng portal thật của các team | Sửa trước 09/01 |
-| 09/01 | Đóng băng | Squad nào chưa nối thì tắt cấu hình squad đó, không chặn squad khác |
+| 31/12 | Mỗi module có PR đầu tiên; broker các squad nối được | Squad 9 làm bản tối thiểu để còn demo (PMS plan §4): Team 17 lo Listing Publication, Team 18 lo Rating Sharing |
+| 02/01 | Đăng, tìm, đặt chạy được giữa Squad 9 và Squad 10 | Cắt rating, giữ đăng, tìm, đặt |
+| 03/01 (CN) | Chạy thử từ đầu đến cuối bằng portal thật của các team, rồi đóng băng PMS | Squad nào chưa nối thì tắt cấu hình squad đó, không chặn squad khác |
 
 ## ⏳ Card phải chờ team khác
 

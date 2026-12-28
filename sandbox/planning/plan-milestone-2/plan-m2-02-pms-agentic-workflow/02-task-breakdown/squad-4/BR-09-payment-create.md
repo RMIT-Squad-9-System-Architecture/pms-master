@@ -5,7 +5,7 @@ team: squad-4
 pic: "Khong Quoc Khanh, Le Nguyen Khuong Duy"
 status: ⚪
 depends: [BR-08, BR-02]
-due: "03/01"
+due: "01/01"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Khong Quoc Khanh, Le Nguyen Khuong Duy | 03/01 | [BR-08](BR-08-payment-quote.md), [BR-02](../team-17/BR-02-create-relay.md) |
+| Code trong `pms-service` | Khong Quoc Khanh, Le Nguyen Khuong Duy | 01/01 | [BR-08](BR-08-payment-quote.md), [BR-02](../team-17/BR-02-create-relay.md) |
 
 ## Đọc
 

@@ -5,7 +5,7 @@ team: team-17
 pic: "Tran Nhat Minh"
 status: ⚪
 depends: [BR-03, BR-06]
-due: "06/01"
+due: "03/01"
 created: 2026-12-27
 updated: 2026-12-28
 ---
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Tran Nhat Minh | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), [BR-06](../squad-4/BR-06-refund-outcome.md) |
+| Code trong `pms-service` | Tran Nhat Minh | 03/01 | [BR-03](BR-03-reconcile-create-resolved.md), [BR-06](../squad-4/BR-06-refund-outcome.md) |
 
 ## Đọc
 
