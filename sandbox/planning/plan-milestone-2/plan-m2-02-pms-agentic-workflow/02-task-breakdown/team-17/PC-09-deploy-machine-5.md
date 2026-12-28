@@ -4,7 +4,7 @@ task: PC-09
 team: team-17
 pic: "Tran Nhat Minh"
 status: ⚪
-depends: [PC-03, PC-04, PC-08]
+depends: [PC-08]
 due: "30/12"
 created: 2026-12-27
 updated: 2026-12-28
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Hạ tầng | [CẦN ĐIỀN] (đề xuất: Luong Chi Bach) | 30/12 | [PC-03](PC-03-module-skeleton.md), [PC-04](PC-04-multi-broker-kafka.md), [PC-08](PC-08-squad9-broker-user.md) |
+| Hạ tầng | [CẦN ĐIỀN] (đề xuất: Luong Chi Bach) | 30/12 | [PC-08](PC-08-squad9-broker-user.md) |
 
 ## Việc cần làm
 
@@ -49,7 +49,7 @@ Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## Ghi chú
 
-- 28/12: PC-03 và PC-04 đã ở `main`, còn chờ PC-08. Biến broker là `PMS_KAFKA_SQUAD9_*`, `PMS_KAFKA_SQUAD10_*`, `PMS_KAFKA_SQUAD4_*` (`BOOTSTRAP_SERVERS`, `USERNAME`, `PASSWORD`, `TRUSTSTORE`); squad để trống bootstrap thì không được nối.
+- Chờ PC-08. Biến broker là `PMS_KAFKA_SQUAD9_*`, `PMS_KAFKA_SQUAD10_*`, `PMS_KAFKA_SQUAD4_*` (`BOOTSTRAP_SERVERS`, `USERNAME`, `PASSWORD`, `TRUSTSTORE`); squad để trống bootstrap thì không được nối.
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../01-definition-of-done.md)

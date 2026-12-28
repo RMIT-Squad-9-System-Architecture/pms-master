@@ -45,7 +45,7 @@ updated: 2026-12-28
 
 **Team 20.** Team báo có 4 người, thực tế khoảng 3 (tin ngày 13/12), và từng xin hỗ trợ phần publishing. Vì vậy `listing` chỉ có ba card nhỏ.
 
-**Squad 4.** Không có Customer Portal trong PMS nên không đụng `pms.search.*`, `pms.booking.*`, `pms.rating.summaries`, `pms.rating.reviews`. Broker phải đổi sang SASL/SCRAM qua TLS, ACL chỉ `pms.*`, chỉ nhận từ Máy 5 (PMS plan PM16). Squad 9 gửi địa chỉ Máy 5 qua kênh riêng, không ghi vào repo. Squad 4 code toàn bộ phần thanh toán trong `pms-service` (BR-08, BR-09, BR-10, BR-06, sub-package `booking.payment`) và phần thanh toán trong Provider Portal của mình, nên cần quyền write vào `pms-service`. Code này cũng chạy cho booking giữa Squad 9 và Squad 10; vì broker Squad 4 không có `pms.booking.*`, test bằng broker `SQUAD-9`, `SQUAD-10` local (PC-05). Phần thanh toán trong portal của squad khác do squad đó tự code. Squad 4 không hỗ trợ `listing`.
+**Squad 4.** Không có Customer Portal trong PMS nên không đụng `pms.search.*`, `pms.booking.*`, `pms.rating.summaries`, `pms.rating.reviews`. Broker phải đổi sang SASL/SCRAM qua TLS, ACL chỉ `pms.*`, chỉ nhận từ Máy 5 (PMS plan PM16). Squad 9 gửi địa chỉ Máy 5 qua kênh riêng, không ghi vào repo. Squad 4 code toàn bộ phần thanh toán trong `pms-service` (BR-08, BR-09, BR-10, BR-06, sub-package `booking.payment`) và phần thanh toán trong Provider Portal của mình, nên cần quyền write vào `pms-service`. Code này cũng chạy cho booking giữa Squad 9 và Squad 10; vì broker Squad 4 không có `pms.booking.*`, test bằng broker `SQUAD-9`, `SQUAD-10` local. Phần thanh toán trong portal của squad khác do squad đó tự code. Squad 4 không hỗ trợ `listing`.
 
 ## 🔗 Liên kết kiến thức
 - [Task Breakdown](02-task-breakdown/00-index.md)

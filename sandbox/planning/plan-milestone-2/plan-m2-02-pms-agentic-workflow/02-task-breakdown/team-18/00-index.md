@@ -25,8 +25,7 @@ Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ t
 
 ## Lưu ý
 
-- View `listing.active_listing` đã có, còn trống cho tới khi Team 20 đăng phòng.
-- Topic search không có dead-letter.
+- Search chỉ thấy phòng sau khi Team 20 đăng.
 
 ## 🔗 Liên kết kiến thức
 - [AGENTS.md của pms-service](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/blob/main/AGENTS.md)

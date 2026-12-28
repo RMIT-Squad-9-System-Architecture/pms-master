@@ -20,7 +20,7 @@ updated: 2026-12-27
 | 01 | [Workflow](01-workflow.md) | Hiện trạng, việc chặn, nơi đặt đồ, vòng làm task, cổng người duyệt, theo dõi |
 | 02 | [Task Breakdown](02-task-breakdown/00-index.md) | Folder theo team, mỗi ID một card: việc cần làm và DoD |
 | 03 | [Onboarding](03-onboarding.md) | Bước chung và phần riêng của từng team |
-| 04 | [Agent Kit](04-agent-kit.md) | Nháp `AGENTS.md` cho `pms-service`, mẫu task card, prompt |
+| 04 | [Agent Kit](04-agent-kit.md) | Mẫu task card, prompt |
 | 05 | [Pending Questions (Mục lục)](05-pending-questions/00-index.md) | PQ-3501 trở đi |
 
 ## 🧭 Design Source

@@ -32,17 +32,6 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. `availableQuantity` là tổng số phòng của loại, giá là giá gốc, `premiumDiscount` luôn null; bỏ qua `checkIn`, `checkOut`.
 3. Lỗi: `PROVIDER_NOT_FOUND`, `ROOM_NOT_FOUND`, `INVALID_CURSOR`.
 
-## Đã có trên `main` của pms-service (28/12)
-
-PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
-
-- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
-- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
-- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
-- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
-- Đọc phòng chỉ qua view `listing.active_listing` (không ghi được).
-- Topic search và rating không có dead-letter; handler không đổi dữ liệu được dùng `Deduplication.NONE`.
-
 ## Definition of Done
 
 **Riêng card này**

@@ -13,53 +13,9 @@ updated: 2026-12-27
 
 **Điều hướng:** ⬆ [PLAN-PMS-M2-02](00-index.md) · ← Prev [Onboarding](03-onboarding.md) · Next → [Pending Questions](05-pending-questions/00-index.md)
 
-## 1. Nháp `AGENTS.md` cho `pms-service`
+## 1. `AGENTS.md` của `pms-service`
 
-Đặt cạnh nó một `CLAUDE.md` chỉ có dòng `@AGENTS.md`: `pms-service` được clone bên trong `pms-master`, và Claude Code chỉ đọc thẳng `AGENTS.md` khi không có `CLAUDE.md` nào ở thư mục đó hay thư mục cha.
-
-```md
-# pms-service: rules for people and coding agents
-
-Shared PMS of Squad 9, Squad 10 and Squad 4. Spring Boot, Java 21.
-The contract lives in pms-master (technical-documents/pms-contract) and is the source of truth.
-
-## Modules: change only yours
-| Package   | Module              | Owner   |
-|-----------|---------------------|---------|
-| common    | Shared core         | Team 17 |
-| listing   | Listing Publication | Team 20 |
-| search    | Listing Search      | Team 18 |
-| booking   | Booking Relay       | Team 17 |
-| booking.payment | Payment part of Booking Relay | Squad 4 |
-| rating    | Rating Sharing      | Team 19 |
-
-A change to common/ or to the shared listing table is its own pull request, reviewed by every
-team that reads it.
-
-## Before writing code
-1. Read the task card and only the contract sections it names.
-2. State the acceptance cases and a short plan. Wait for the person to approve.
-
-## While working
-- Tests first, from the examples in the contract (src/test/resources/contract).
-- Database changes go through Flyway, in your module's schema only.
-- A module never imports another module's classes and never writes another module's tables.
-- Every rule of contract part 4 (payment) in Booking Relay lives in booking.payment; booking calls
-  it through an interface.
-- search and booking read listings only through the read-only view that listing owns.
-- Consumers must be safe when the same message arrives twice.
-- Never invent a field, topic or error code. If the contract is unclear, stop and write the
-  question in the card.
-
-## Never
-- Read, print or commit secrets, IP addresses or keys.
-- Push to main, create a tag, or deploy.
-- Use an em-dash in code, comments, commit messages or documents.
-
-## Done
-./mvnw -B -ntp verify passes, the card's cases pass, the PR template is filled, and the report
-says what was run, with its output, and what was not done.
-```
+Agent đọc [AGENTS.md trên `main`](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/blob/main/AGENTS.md).
 
 ## 2. Mẫu task card
 

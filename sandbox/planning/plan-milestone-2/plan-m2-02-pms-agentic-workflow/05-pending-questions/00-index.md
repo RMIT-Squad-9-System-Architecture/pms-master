@@ -6,7 +6,7 @@ aliases: [PLAN-PMS-M2-02 Pending Questions]
 # Pending Questions - Mục lục
 
 > [!abstract] Phạm vi
-> Câu hỏi mở của [PLAN-PMS-M2-02](../00-index.md), mã từ PQ-3501. Mã kế tiếp: **PQ-3508**. Số câu mở: 2.
+> Câu hỏi mở của [PLAN-PMS-M2-02](../00-index.md), mã từ PQ-3501. Mã kế tiếp: **PQ-3509**. Số câu mở: 3.
 
 **Điều hướng:** ⬆ [PLAN-PMS-M2-02](../00-index.md)
 
@@ -14,7 +14,7 @@ aliases: [PLAN-PMS-M2-02 Pending Questions]
 
 | # | Note | Nội dung |
 |---|---|---|
-| 01 | [Open Questions](01-open-questions.md) | PQ-3504, PQ-3505 |
+| 01 | [Open Questions](01-open-questions.md) | PQ-3504, PQ-3505, PQ-3508 |
 | 02 | [Đã chốt](02-closed-history.md) | PQ-3501 → PQ-3503, PQ-3506, PQ-3507 |
 
 ## 🔗 Liên kết kiến thức

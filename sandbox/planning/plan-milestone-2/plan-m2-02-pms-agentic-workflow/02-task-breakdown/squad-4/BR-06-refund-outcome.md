@@ -35,21 +35,6 @@ Mở: [P2](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 5. Cùng `version` mà nội dung khác: giữ bản đầu, ghi log cho người vận hành.
 6. Cho BR-07 phát lại các message hoàn tiền đã lưu, giữ đúng `outcomeId` và `version`.
 
-## Đã có trên `main` của pms-service (28/12)
-
-PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
-
-- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
-- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
-- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
-- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
-- Viết trong `booking.payment`: interface `PaymentRules` (ở `booking`) và lớp `ForwardingPaymentRules` đã có; luật chưa viết đang ném lỗi kèm tên card.
-- Đọc phòng chỉ qua view `listing.active_listing` (không ghi được).
-- Request trả lời sau hoặc không trả lời thì `common` không ghi lại: mỗi lần gửi lại đều vào handler, module tự giữ bản ghi.
-- Response và event chỉ được nhận diện theo `messageId`: tự nhận ra bản gửi lại theo khóa nghiệp vụ.
-- Khi chuyển tiếp cho chủ phòng, envelope mang `squadCode` của squad đang đặt; nhận trả lời thì kiểm `Incoming.squadCode()` là squad chủ phòng.
-- Event hoàn tiền lặp cùng `correlationId`: nhận ra bản gửi lại theo `outcomeId` hoặc `version`.
-
 ## Definition of Done
 
 **Riêng card này**

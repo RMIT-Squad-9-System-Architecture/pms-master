@@ -32,16 +32,6 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. PMS-API-16 (PP hỏi): 1 đến 100 provider của chính squad có phòng chia sẻ, sai thì `INVALID_REQUEST` kèm `details.providerIds`; có dòng của mọi nguồn.
 3. Trả lời trong khoảng 3 giây với những gì đang có.
 
-## Đã có trên `main` của pms-service (28/12)
-
-PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
-
-- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
-- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
-- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
-- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
-- Topic search và rating không có dead-letter; handler không đổi dữ liệu được dùng `Deduplication.NONE`.
-
 ## Definition of Done
 
 **Riêng card này**

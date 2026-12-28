@@ -4,7 +4,7 @@ task: BR-08
 team: squad-4
 pic: "[CẦN ĐIỀN] (Squad 4)"
 status: ⚪
-depends: [PC-03, PC-07]
+depends: []
 due: "01/01"
 created: 2026-12-27
 updated: 2026-12-28
@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] (Squad 4) | 01/01 | [PC-03](../team-17/PC-03-module-skeleton.md), [PC-07](../team-17/PC-07-contract-fixtures.md) |
+| Code trong `pms-service` | [CẦN ĐIỀN] (Squad 4) | 01/01 | Không |
 
 ## Đọc
 
@@ -28,26 +28,12 @@ Mở: [P2](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 ## Việc cần làm
 
-1. Viết phần báo giá của `booking.payment`; Booking Relay (BR-01) gọi qua interface do PC-03 tạo.
+1. Viết phần báo giá của `booking.payment`; Booking Relay (BR-01) gọi qua interface `PaymentRules`.
 2. Chuyển `orderId`, `replacesOrderId`, `guests`, `successUrl`, `cancelUrl` tới chủ phòng.
 3. Chuyển `payment.mode`, `paymentUrl`, `paymentSessionId`, `cancellationPolicy`, `expiresAt` về CP.
 4. Giữ nguyên `details.reason` (`PREVIOUS_SESSION_NOT_CLOSED`, `PREVIOUS_ORDER_PAID`) và mã đi kèm.
 5. Không lưu lỗi retryable của báo giá làm kết quả của `correlationId`: mỗi lần gửi lại đều được chuyển và kiểm lại, kể cả sau 4 attempt.
 6. Đưa `quoteId`, `paymentSessionId` vào routing record.
-
-## Đã có trên `main` của pms-service (28/12)
-
-PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
-
-- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
-- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
-- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
-- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
-- Viết trong `booking.payment`: interface `PaymentRules` (ở `booking`) và lớp `ForwardingPaymentRules` đã có; luật chưa viết đang ném lỗi kèm tên card.
-- Đọc phòng chỉ qua view `listing.active_listing` (không ghi được).
-- Request trả lời sau hoặc không trả lời thì `common` không ghi lại: mỗi lần gửi lại đều vào handler, module tự giữ bản ghi.
-- Response và event chỉ được nhận diện theo `messageId`: tự nhận ra bản gửi lại theo khóa nghiệp vụ.
-- Khi chuyển tiếp cho chủ phòng, envelope mang `squadCode` của squad đang đặt; nhận trả lời thì kiểm `Incoming.squadCode()` là squad chủ phòng.
 
 ## Definition of Done
 
@@ -69,7 +55,7 @@ PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Archi
 
 ## Ghi chú
 
-- Broker Squad 4 không có topic `pms.booking.*`: test với broker `SQUAD-9`, `SQUAD-10` local (PC-05).
+- Broker Squad 4 không có topic `pms.booking.*`: test với broker `SQUAD-9`, `SQUAD-10` local.
 
 ## Câu hỏi
 

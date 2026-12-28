@@ -55,7 +55,7 @@ Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## Ghi chú
 
-- 28/12, theo code trên `main`: PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Biến: `PMS_KAFKA_SQUAD9_BOOTSTRAP_SERVERS`, `_USERNAME`, `_PASSWORD`, `_TRUSTSTORE` (file CA dạng PEM).
+- PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Biến: `PMS_KAFKA_SQUAD9_BOOTSTRAP_SERVERS`, `_USERNAME`, `_PASSWORD`, `_TRUSTSTORE` (file CA dạng PEM).
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../01-definition-of-done.md)

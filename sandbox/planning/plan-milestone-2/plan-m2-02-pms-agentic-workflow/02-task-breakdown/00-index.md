@@ -7,7 +7,7 @@ aliases: [PMS Task Breakdown]
 # 🧩 Task Breakdown: việc trong pms-service
 
 > [!abstract] Phạm vi
-> 29 card, chỉ gồm việc để `pms-service` chạy được: code, broker, deploy. Việc trong portal của từng squad do team đó tự lên kế hoạch. Hạn là đề xuất.
+> 23 card, chỉ gồm việc để `pms-service` chạy được: code, broker, deploy. Việc trong portal của từng squad do team đó tự lên kế hoạch. Hạn là đề xuất.
 
 **Điều hướng:** ⬆ [PLAN-PMS-M2-02](../00-index.md) · [Definition of Done](01-definition-of-done.md) · [Onboarding](../03-onboarding.md) · [Agent Kit](../04-agent-kit.md)
 
@@ -15,7 +15,7 @@ aliases: [PMS Task Breakdown]
 
 | Team | PIC | Package | Card | Bắt đầu bằng |
 |---|---|---|---|---|
-| [Team 17](team-17/00-index.md) | Tran Nhat Minh | `common`, `booking` | 14 | [PC-08](team-17/PC-08-squad9-broker-user.md) |
+| [Team 17](team-17/00-index.md) | Tran Nhat Minh | `common`, `booking` | 8 | [PC-08](team-17/PC-08-squad9-broker-user.md) |
 | [Team 18](team-18/00-index.md) | Dao Duc Lam | `search` | 3 | [LS-01](team-18/LS-01-cities.md) |
 | [Team 19](team-19/00-index.md) | Vinh Le | `rating` | 3 | [RS-01](team-19/RS-01-summary-copy.md) |
 | [Team 20](team-20/00-index.md) | Nguyen Phu Minh Quang | `listing` | 4 | [NET-10](team-20/NET-10-broker-access.md) |

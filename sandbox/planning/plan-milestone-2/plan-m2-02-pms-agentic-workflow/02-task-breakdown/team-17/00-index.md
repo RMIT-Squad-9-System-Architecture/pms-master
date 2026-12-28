@@ -17,35 +17,22 @@ aliases: ["PLAN-PMS-M2-02 Team 17"]
 
 Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ team khác: nếu chưa xong thì viết test trước từ ví dụ contract.
 
-| # | Card | Việc | Hạn | Cần trước | Trạng thái |
-|---|---|---|---|---|---|
-| 1 | [PC-08](PC-08-squad9-broker-user.md) | Cho PMS vào broker của Squad 9 | 29/12 | Không | ⚪ Chưa làm |
-| 2 | [PC-09](PC-09-deploy-machine-5.md) | Đưa PMS có nghiệp vụ lên Máy 5 | 30/12 | [PC-08](PC-08-squad9-broker-user.md) | ⚪ Chưa làm |
-| 3 | [BR-01](BR-01-quote-relay.md) | Chuyển báo giá (PMS-API-06, 12) | 31/12 | Không | ⚪ Chưa làm |
-| 4 | [BR-02](BR-02-create-relay.md) | Chuyển tạo booking (PMS-API-07, 13) | 02/01 | [BR-01](BR-01-quote-relay.md) | ⚪ Chưa làm |
-| 5 | [BR-03](BR-03-reconcile-create-resolved.md) | Đối soát và CREATE_RESOLVED | 03/01 | [BR-02](BR-02-create-relay.md) | ⚪ Chưa làm |
-| 6 | [BR-04](BR-04-cancel-relay.md) | Chuyển hủy (PMS-API-08, 14) | 03/01 | [BR-02](BR-02-create-relay.md) | ⚪ Chưa làm |
-| 7 | [BR-05](BR-05-receptionist-decision.md) | Chuyển quyết định của lễ tân (PMS-API-15, 09) | 04/01 | [BR-02](BR-02-create-relay.md) | ⚪ Chưa làm |
-| 8 | [BR-07](BR-07-operator-replay.md) | Gửi lại outcome khi squad báo bị mất | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), ⏳ [BR-06](../squad-4/BR-06-refund-outcome.md) (Squad 4) | ⚪ Chưa làm |
-
-## ✅ Đã vào `main`
-
-pms-service PR #4 và #5. Còn các ô chưa tick ghi trong từng card.
-
-| # | Card | Việc | Hạn | Cần trước | Trạng thái |
-|---|---|---|---|---|---|
-| 1 | [PC-02](PC-02-agent-kit.md) | AGENTS.md và bộ kit cho agent trong pms-service | 28/12 | Không | 🟡 Đã merge, chưa đủ DoD |
-| 2 | [PC-03](PC-03-module-skeleton.md) | Khung bốn module, database và test ranh giới | 29/12 | Không | 🟡 Đã merge, chưa đủ DoD |
-| 3 | [PC-04](PC-04-multi-broker-kafka.md) | Kafka nhiều broker theo từng squad | 29/12 | Không | 🟡 Đã merge, chưa đủ DoD |
-| 4 | [PC-05](PC-05-local-compose.md) | Môi trường local cho mọi squad | 29/12 | Không | 🟡 Đã merge, chưa đủ DoD |
-| 5 | [PC-06](PC-06-listing-read-view.md) | Bảng listing dùng chung và view chỉ đọc | 29/12 | Không | 🟡 Đã merge, chưa đủ DoD |
-| 6 | [PC-07](PC-07-contract-fixtures.md) | Fixture từ ví dụ trong contract | 29/12 | Không | 🟡 Đã merge, chưa đủ DoD |
+| #   | Card                                        | Việc                                          | Hạn   | Cần trước                                                                                            | Trạng thái |
+| --- | ------------------------------------------- | --------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | [PC-08](PC-08-squad9-broker-user.md)        | Cho PMS vào broker của Squad 9                | 29/12 | Không                                                                                                | ⚪ Chưa làm |
+| 2   | [PC-09](PC-09-deploy-machine-5.md)          | Đưa PMS có nghiệp vụ lên Máy 5                | 30/12 | [PC-08](PC-08-squad9-broker-user.md)                                                                 | ⚪ Chưa làm |
+| 3   | [BR-01](BR-01-quote-relay.md)               | Chuyển báo giá (PMS-API-06, 12)               | 31/12 | Không                                                                                                | ⚪ Chưa làm |
+| 4   | [BR-02](BR-02-create-relay.md)              | Chuyển tạo booking (PMS-API-07, 13)           | 02/01 | [BR-01](BR-01-quote-relay.md)                                                                        | ⚪ Chưa làm |
+| 5   | [BR-03](BR-03-reconcile-create-resolved.md) | Đối soát và CREATE_RESOLVED                   | 03/01 | [BR-02](BR-02-create-relay.md)                                                                       | ⚪ Chưa làm |
+| 6   | [BR-04](BR-04-cancel-relay.md)              | Chuyển hủy (PMS-API-08, 14)                   | 03/01 | [BR-02](BR-02-create-relay.md)                                                                       | ⚪ Chưa làm |
+| 7   | [BR-05](BR-05-receptionist-decision.md)     | Chuyển quyết định của lễ tân (PMS-API-15, 09) | 04/01 | [BR-02](BR-02-create-relay.md)                                                                       | ⚪ Chưa làm |
+| 8   | [BR-07](BR-07-operator-replay.md)           | Gửi lại outcome khi squad báo bị mất          | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), ⏳ [BR-06](../squad-4/BR-06-refund-outcome.md) (Squad 4) | ⚪ Chưa làm |
 
 ## Lưu ý
 
 - Một người làm cả `common` và `booking` (PQ-3503).
 - Squad 4 chờ BR-01 đến BR-05 mới làm tiếp được phần thanh toán, nên làm các card này sớm.
-- Thanh toán trong booking do Squad 4 code; Booking Relay gọi qua interface `PaymentRules`.
+- Thanh toán trong booking do Squad 4 code.
 
 ## 🔗 Liên kết kiến thức
 - [AGENTS.md của pms-service](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/blob/main/AGENTS.md)

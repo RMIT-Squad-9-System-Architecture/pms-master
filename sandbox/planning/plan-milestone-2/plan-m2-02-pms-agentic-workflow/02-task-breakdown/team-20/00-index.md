@@ -27,7 +27,6 @@ Làm từ trên xuống, bắt đầu bằng card số 1. ⏳ là phải chờ t
 ## Lưu ý
 
 - Search, Booking và Rating đọc phòng từ dữ liệu của team qua view, nên các team khác chờ dữ liệu này.
-- Bảng và view đã có (migration V2); muốn đổi thì thêm migration mới.
 
 ## 🔗 Liên kết kiến thức
 - [AGENTS.md của pms-service](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/blob/main/AGENTS.md)
