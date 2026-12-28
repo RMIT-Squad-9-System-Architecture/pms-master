@@ -42,7 +42,7 @@ PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Archi
 - Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
 - Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
 - Topic search và rating không có dead-letter; handler không đổi dữ liệu được dùng `Deduplication.NONE`.
-- Retention 1 giờ của `pms.rating.reviews.response` (bước 4): `common` đặt khi tạo topic (pms-service PR [#6](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/6), chờ merge).
+- Retention 1 giờ của `pms.rating.reviews.response` (bước 4): `common` đặt khi tạo topic (pms-service PR [#6](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/6), đã merge ngày 28/12).
 - Handler của `partner-reviews` trả `Deduplication.NONE`, để `common` không lưu nội dung review (P5 §3.5: PMS không lưu review).
 
 ## Definition of Done
