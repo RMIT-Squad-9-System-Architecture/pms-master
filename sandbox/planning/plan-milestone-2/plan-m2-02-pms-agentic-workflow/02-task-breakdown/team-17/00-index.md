@@ -20,29 +20,29 @@ Bắt đầu bằng card số 1 của mỗi bảng, rồi làm từ trên xuốn
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
-| 1 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PC-08-squad9-broker-user\|PC-08]] | Cho PMS vào broker của Squad 9 | 29/12 | Không |
-| 2 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PC-09-deploy-machine-5\|PC-09]] | Đưa PMS có nghiệp vụ lên Máy 5 | 30/12 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PC-08-squad9-broker-user\|PC-08]] |
-| 3 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-01-quote-relay\|BR-01]] | Chuyển báo giá (PMS-API-06, 12) | 31/12 | Không |
-| 4 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-02-create-relay\|BR-02]] | Chuyển tạo booking (PMS-API-07, 13) | 02/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-01-quote-relay\|BR-01]] |
-| 5 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-03-reconcile-create-resolved\|BR-03]] | Đối soát và CREATE_RESOLVED | 03/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-02-create-relay\|BR-02]] |
-| 6 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-04-cancel-relay\|BR-04]] | Chuyển hủy (PMS-API-08, 14) | 03/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-02-create-relay\|BR-02]] |
-| 7 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-05-receptionist-decision\|BR-05]] | Chuyển quyết định của lễ tân (PMS-API-15, 09) | 04/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-02-create-relay\|BR-02]] |
-| 8 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-07-operator-replay\|BR-07]] | Gửi lại outcome khi squad báo bị mất | 06/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-03-reconcile-create-resolved\|BR-03]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-06-refund-outcome\|BR-06]] (Squad 4) |
+| 1 | [PC-08](PC-08-squad9-broker-user.md) | Cho PMS vào broker của Squad 9 | 29/12 | Không |
+| 2 | [PC-09](PC-09-deploy-machine-5.md) | Đưa PMS có nghiệp vụ lên Máy 5 | 30/12 | [PC-08](PC-08-squad9-broker-user.md) |
+| 3 | [BR-01](BR-01-quote-relay.md) | Chuyển báo giá (PMS-API-06, 12) | 31/12 | Không |
+| 4 | [BR-02](BR-02-create-relay.md) | Chuyển tạo booking (PMS-API-07, 13) | 02/01 | [BR-01](BR-01-quote-relay.md) |
+| 5 | [BR-03](BR-03-reconcile-create-resolved.md) | Đối soát và CREATE_RESOLVED | 03/01 | [BR-02](BR-02-create-relay.md) |
+| 6 | [BR-04](BR-04-cancel-relay.md) | Chuyển hủy (PMS-API-08, 14) | 03/01 | [BR-02](BR-02-create-relay.md) |
+| 7 | [BR-05](BR-05-receptionist-decision.md) | Chuyển quyết định của lễ tân (PMS-API-15, 09) | 04/01 | [BR-02](BR-02-create-relay.md) |
+| 8 | [BR-07](BR-07-operator-replay.md) | Gửi lại outcome khi squad báo bị mất | 06/01 | [BR-03](BR-03-reconcile-create-resolved.md), ⏳ [BR-06](../squad-4/BR-06-refund-outcome.md) (Squad 4) |
 
 ### Provider Portal
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
-| 1 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-57-pp-infra\|S5-57]] | Topic và biến môi trường cho PMS Integration | 28/12 | Không |
-| 2 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-54-subscription\|S5-54]] | Mua, gia hạn, tự động gia hạn gói PMS 200 USD | 30/12 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-57-pp-infra\|S5-57]] |
-| 3 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-56-replica\|S5-56]] | Bản sao provider, chi nhánh, phòng từ event | 03/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-57-pp-infra\|S5-57]] |
-| 4 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-55-subscription-expired\|S5-55]] | Gói hết hạn thì chặn thao tác PMS | 03/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-54-subscription\|S5-54]] |
-| 5 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-15-share-room-toggle\|S6-15]] | API và nút bật chia sẻ phòng | 04/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-54-subscription\|S5-54]] |
-| 6 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-13-publish-rooms\|S6-13]] | Đăng và gỡ phòng lên Shared PMS | 04/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-54-subscription\|S5-54]], [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-56-replica\|S5-56]], [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-15-share-room-toggle\|S6-15]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-01-publish\|LP-01]] (Team 20) |
-| 7 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-16-booking-listener\|S6-16]] | Booking nhận quote, create, cancel từ PMS | 05/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S5-57-pp-infra\|S5-57]] |
-| 8 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-14-partner-booking-bridge\|S6-14]] | PMS Integration chuyển booking partner sang Booking | 06/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-13-publish-rooms\|S6-13]], [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-16-booking-listener\|S6-16]] |
-| 9 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PP9-01-partner-payment\|PP9-01]] | Thu tiền PayPal cho booking partner | 05/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/S6-16-booking-listener\|S6-16]] |
-| 10 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PP9-02-partner-refunds\|PP9-02]] | Hoàn tiền và báo trạng thái hoàn | 06/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PP9-01-partner-payment\|PP9-01]] |
+| 1 | [S5-57](S5-57-pp-infra.md) | Topic và biến môi trường cho PMS Integration | 28/12 | Không |
+| 2 | [S5-54](S5-54-subscription.md) | Mua, gia hạn, tự động gia hạn gói PMS 200 USD | 30/12 | [S5-57](S5-57-pp-infra.md) |
+| 3 | [S5-56](S5-56-replica.md) | Bản sao provider, chi nhánh, phòng từ event | 03/01 | [S5-57](S5-57-pp-infra.md) |
+| 4 | [S5-55](S5-55-subscription-expired.md) | Gói hết hạn thì chặn thao tác PMS | 03/01 | [S5-54](S5-54-subscription.md) |
+| 5 | [S6-15](S6-15-share-room-toggle.md) | API và nút bật chia sẻ phòng | 04/01 | [S5-54](S5-54-subscription.md) |
+| 6 | [S6-13](S6-13-publish-rooms.md) | Đăng và gỡ phòng lên Shared PMS | 04/01 | [S5-54](S5-54-subscription.md), [S5-56](S5-56-replica.md), [S6-15](S6-15-share-room-toggle.md), ⏳ [LP-01](../team-20/LP-01-publish.md) (Team 20) |
+| 7 | [S6-16](S6-16-booking-listener.md) | Booking nhận quote, create, cancel từ PMS | 05/01 | [S5-57](S5-57-pp-infra.md) |
+| 8 | [S6-14](S6-14-partner-booking-bridge.md) | PMS Integration chuyển booking partner sang Booking | 06/01 | [S6-13](S6-13-publish-rooms.md), [S6-16](S6-16-booking-listener.md) |
+| 9 | [PP9-01](PP9-01-partner-payment.md) | Thu tiền PayPal cho booking partner | 05/01 | [S6-16](S6-16-booking-listener.md) |
+| 10 | [PP9-02](PP9-02-partner-refunds.md) | Hoàn tiền và báo trạng thái hoàn | 06/01 | [PP9-01](PP9-01-partner-payment.md) |
 
 ## 📚 Danh sách
 

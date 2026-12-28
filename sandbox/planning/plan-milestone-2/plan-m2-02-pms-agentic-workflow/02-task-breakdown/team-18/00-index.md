@@ -20,20 +20,20 @@ Bắt đầu bằng card số 1 của mỗi bảng, rồi làm từ trên xuốn
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
-| 1 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/LS-01-cities\|LS-01]] | Danh sách thành phố của squad khác (PMS-API-01) | 31/12 | Không |
-| 2 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/LS-02-providers\|LS-02]] | Tìm provider và chi tiết provider (PMS-API-02, 03) | 01/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/LS-01-cities\|LS-01]] |
-| 3 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/LS-03-rooms\|LS-03]] | Danh sách phòng và chi tiết phòng (PMS-API-04, 05) | 02/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/LS-01-cities\|LS-01]] |
+| 1 | [LS-01](LS-01-cities.md) | Danh sách thành phố của squad khác (PMS-API-01) | 31/12 | Không |
+| 2 | [LS-02](LS-02-providers.md) | Tìm provider và chi tiết provider (PMS-API-02, 03) | 01/01 | [LS-01](LS-01-cities.md) |
+| 3 | [LS-03](LS-03-rooms.md) | Danh sách phòng và chi tiết phòng (PMS-API-04, 05) | 02/01 | [LS-01](LS-01-cities.md) |
 
 ### Customer Portal
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
-| 1 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-01-search-client\|CP9-01]] | Tìm phòng của squad khác trên CP | 02/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/LS-01-cities\|LS-01]] |
-| 2 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-05-rating-source\|CP9-05]] | Trả lời rating của khách mình (PMS-API-17, 18) | 04/01 | Không |
-| 3 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-02-quote-and-pay\|CP9-02]] | Báo giá và chuyển khách sang trang trả tiền | 03/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-01-search-client\|CP9-01]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-01-quote-relay\|BR-01]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-08-payment-quote\|BR-08]] (Squad 4) |
-| 4 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-03-create-booking\|CP9-03]] | Tạo booking khi khách trả xong | 04/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-02-quote-and-pay\|CP9-02]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-02-create-relay\|BR-02]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-09-payment-create\|BR-09]] (Squad 4) |
-| 5 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-04-cancel-and-outcome\|CP9-04]] | Hủy phòng và xử lý outcome | 05/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-03-create-booking\|CP9-03]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-04-cancel-relay\|BR-04]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-05-receptionist-decision\|BR-05]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-10-payment-cancel\|BR-10]] (Squad 4) |
-| 6 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-06-rating-display\|CP9-06]] | Hiện rating và review của platform khác | 05/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-18/CP9-05-rating-source\|CP9-05]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-19/RS-02-review-relay\|RS-02]] (Team 19), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-19/RS-03-partner-summaries\|RS-03]] (Team 19) |
+| 1 | [CP9-01](CP9-01-search-client.md) | Tìm phòng của squad khác trên CP | 02/01 | [LS-01](LS-01-cities.md) |
+| 2 | [CP9-05](CP9-05-rating-source.md) | Trả lời rating của khách mình (PMS-API-17, 18) | 04/01 | Không |
+| 3 | [CP9-02](CP9-02-quote-and-pay.md) | Báo giá và chuyển khách sang trang trả tiền | 03/01 | [CP9-01](CP9-01-search-client.md), ⏳ [BR-01](../team-17/BR-01-quote-relay.md) (Team 17), ⏳ [BR-08](../squad-4/BR-08-payment-quote.md) (Squad 4) |
+| 4 | [CP9-03](CP9-03-create-booking.md) | Tạo booking khi khách trả xong | 04/01 | [CP9-02](CP9-02-quote-and-pay.md), ⏳ [BR-02](../team-17/BR-02-create-relay.md) (Team 17), ⏳ [BR-09](../squad-4/BR-09-payment-create.md) (Squad 4) |
+| 5 | [CP9-04](CP9-04-cancel-and-outcome.md) | Hủy phòng và xử lý outcome | 05/01 | [CP9-03](CP9-03-create-booking.md), ⏳ [BR-04](../team-17/BR-04-cancel-relay.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17), ⏳ [BR-10](../squad-4/BR-10-payment-cancel.md) (Squad 4) |
+| 6 | [CP9-06](CP9-06-rating-display.md) | Hiện rating và review của platform khác | 05/01 | [CP9-05](CP9-05-rating-source.md), ⏳ [RS-02](../team-19/RS-02-review-relay.md) (Team 19), ⏳ [RS-03](../team-19/RS-03-partner-summaries.md) (Team 19) |
 
 ## 📚 Danh sách
 

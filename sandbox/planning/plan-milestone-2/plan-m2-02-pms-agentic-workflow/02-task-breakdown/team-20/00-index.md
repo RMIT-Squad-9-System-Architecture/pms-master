@@ -20,21 +20,21 @@ Bắt đầu bằng card số 1 của mỗi bảng, rồi làm từ trên xuốn
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
-| 1 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-01-publish\|LP-01]] | Nhận đăng và cập nhật phòng (PMS-API-10) | 31/12 | Không |
-| 2 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-02-withdraw\|LP-02]] | Gỡ phòng, kể cả khi lệnh gỡ đến trước (PMS-API-11) | 01/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-01-publish\|LP-01]] |
-| 3 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-03-subscription-end\|LP-03]] | Gỡ phòng khi gói hết hạn và đăng lại khi gia hạn | 02/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-01-publish\|LP-01]] |
+| 1 | [LP-01](LP-01-publish.md) | Nhận đăng và cập nhật phòng (PMS-API-10) | 31/12 | Không |
+| 2 | [LP-02](LP-02-withdraw.md) | Gỡ phòng, kể cả khi lệnh gỡ đến trước (PMS-API-11) | 01/01 | [LP-01](LP-01-publish.md) |
+| 3 | [LP-03](LP-03-subscription-end.md) | Gỡ phòng khi gói hết hạn và đăng lại khi gia hạn | 02/01 | [LP-01](LP-01-publish.md) |
 
 ### Provider Portal và broker
 
 | # | Card | Việc | Hạn | Cần trước |
 |---|---|---|---|---|
-| 1 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/NET-10-broker-access\|NET-10]] | Cho PMS vào broker của Squad 10 | 31/12 | Không |
-| 2 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-01-publish-rooms\|PP10-01]] | Đăng và gỡ phòng từ Provider Portal | 02/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-01-publish\|LP-01]] |
-| 3 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-02-partner-quote\|PP10-02]] | Trả báo giá kèm link trả tiền | 03/01 | ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-01-quote-relay\|BR-01]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-08-payment-quote\|BR-08]] (Squad 4) |
-| 4 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-03-partner-create\|PP10-03]] | Tạo booking partner sau khi kiểm tiền | 03/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-02-partner-quote\|PP10-02]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-02-create-relay\|BR-02]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-09-payment-create\|BR-09]] (Squad 4) |
-| 5 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-04-cancel-and-decision\|PP10-04]] | Hủy booking và quyết định của lễ tân | 04/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-03-partner-create\|PP10-03]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-04-cancel-relay\|BR-04]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-05-receptionist-decision\|BR-05]] (Team 17), ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-10-payment-cancel\|BR-10]] (Squad 4) |
-| 6 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-05-refunds\|PP10-05]] | Hoàn tiền và báo trạng thái hoàn | 06/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-03-partner-create\|PP10-03]], ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-06-refund-outcome\|BR-06]] (Squad 4) |
-| 7 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/PP10-06-partner-ratings\|PP10-06]] | Xem rating từ platform khác | 06/01 | ⏳ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-19/RS-03-partner-summaries\|RS-03]] (Team 19) |
+| 1 | [NET-10](NET-10-broker-access.md) | Cho PMS vào broker của Squad 10 | 31/12 | Không |
+| 2 | [PP10-01](PP10-01-publish-rooms.md) | Đăng và gỡ phòng từ Provider Portal | 02/01 | [LP-01](LP-01-publish.md) |
+| 3 | [PP10-02](PP10-02-partner-quote.md) | Trả báo giá kèm link trả tiền | 03/01 | ⏳ [BR-01](../team-17/BR-01-quote-relay.md) (Team 17), ⏳ [BR-08](../squad-4/BR-08-payment-quote.md) (Squad 4) |
+| 4 | [PP10-03](PP10-03-partner-create.md) | Tạo booking partner sau khi kiểm tiền | 03/01 | [PP10-02](PP10-02-partner-quote.md), ⏳ [BR-02](../team-17/BR-02-create-relay.md) (Team 17), ⏳ [BR-09](../squad-4/BR-09-payment-create.md) (Squad 4) |
+| 5 | [PP10-04](PP10-04-cancel-and-decision.md) | Hủy booking và quyết định của lễ tân | 04/01 | [PP10-03](PP10-03-partner-create.md), ⏳ [BR-04](../team-17/BR-04-cancel-relay.md) (Team 17), ⏳ [BR-05](../team-17/BR-05-receptionist-decision.md) (Team 17), ⏳ [BR-10](../squad-4/BR-10-payment-cancel.md) (Squad 4) |
+| 6 | [PP10-05](PP10-05-refunds.md) | Hoàn tiền và báo trạng thái hoàn | 06/01 | [PP10-03](PP10-03-partner-create.md), ⏳ [BR-06](../squad-4/BR-06-refund-outcome.md) (Squad 4) |
+| 7 | [PP10-06](PP10-06-partner-ratings.md) | Xem rating từ platform khác | 06/01 | ⏳ [RS-03](../team-19/RS-03-partner-summaries.md) (Team 19) |
 
 ## 📚 Danh sách
 
