@@ -14,11 +14,11 @@ updated: 2026-12-28
 > [!abstract] Mục tiêu
 > Create chỉ đi tiếp khi đúng đơn, đúng quote, đúng phiên trả tiền, và lỗi thanh toán về CP đúng mã.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/00-index|Squad 4]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Squad 4](00-index.md) · [Task Breakdown](../00-index.md)
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] (Squad 4) | 03/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/squad-4/BR-08-payment-quote\|BR-08]], [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/BR-02-create-relay\|BR-02]] |
+| Code trong `pms-service` | [CẦN ĐIỀN] (Squad 4) | 03/01 | [BR-08](BR-08-payment-quote.md), [BR-02](../team-17/BR-02-create-relay.md) |
 
 ## Đọc
 
@@ -74,5 +74,5 @@ PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Archi
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Definition of Done chung](../01-definition-of-done.md)
+- [Agent Kit](../../04-agent-kit.md)

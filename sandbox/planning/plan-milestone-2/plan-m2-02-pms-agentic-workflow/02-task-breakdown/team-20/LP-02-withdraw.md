@@ -14,11 +14,11 @@ updated: 2026-12-28
 > [!abstract] Mục tiêu
 > Phòng đã gỡ không sống lại vì một lệnh đăng đến muộn.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/00-index|Team 20]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Team 20](00-index.md) · [Task Breakdown](../00-index.md)
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | [CẦN ĐIỀN] | 01/01 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-20/LP-01-publish\|LP-01]] |
+| Code trong `pms-service` | [CẦN ĐIỀN] | 01/01 | [LP-01](LP-01-publish.md) |
 
 ## Đọc
 
@@ -65,5 +65,5 @@ PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Archi
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Definition of Done chung](../01-definition-of-done.md)
+- [Agent Kit](../../04-agent-kit.md)

@@ -14,11 +14,11 @@ updated: 2026-12-28
 > [!abstract] Mục tiêu
 > PMS thật chạy trên môi trường chung để các squad nối vào. Mốc G3 (29/12) trễ một ngày.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/00-index|Team 17]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Team 17](00-index.md) · [Task Breakdown](../00-index.md)
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Hạ tầng | [CẦN ĐIỀN] (đề xuất: Luong Chi Bach) | 30/12 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PC-03-module-skeleton\|PC-03]], [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PC-04-multi-broker-kafka\|PC-04]], [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PC-08-squad9-broker-user\|PC-08]] |
+| Hạ tầng | [CẦN ĐIỀN] (đề xuất: Luong Chi Bach) | 30/12 | [PC-03](PC-03-module-skeleton.md), [PC-04](PC-04-multi-broker-kafka.md), [PC-08](PC-08-squad9-broker-user.md) |
 
 ## Việc cần làm
 
@@ -52,5 +52,5 @@ Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 - 28/12: PC-03 và PC-04 đã ở `main`, còn chờ PC-08. Biến broker là `PMS_KAFKA_SQUAD9_*`, `PMS_KAFKA_SQUAD10_*`, `PMS_KAFKA_SQUAD4_*` (`BOOTSTRAP_SERVERS`, `USERNAME`, `PASSWORD`, `TRUSTSTORE`); squad để trống bootstrap thì không được nối.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Definition of Done chung](../01-definition-of-done.md)
+- [Agent Kit](../../04-agent-kit.md)

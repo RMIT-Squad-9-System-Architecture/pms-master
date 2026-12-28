@@ -11,7 +11,7 @@ updated: 2026-12-27
 > [!abstract] TL;DR
 > Một card chỉ Done khi đủ DoD riêng của card và checklist chung theo loại dưới đây. Thiếu một ô thì card chưa Done.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Task Breakdown](00-index.md)
 
 ## Code trong `pms-service`
 
@@ -22,24 +22,11 @@ updated: 2026-12-27
 - [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
 
-## Code trong repo portal của team
-
-- [ ] Build và test của repo xanh.
-- [ ] Message gửi và nhận khớp ví dụ trong contract.
-- [ ] Đã chạy thử với PMS local (PC-05) hoặc PMS đã deploy.
-- [ ] Một người trong team review, merge và deploy.
-- [ ] Cập nhật trạng thái card và issue.
-
 ## Hạ tầng
 
 - [ ] Có lệnh kiểm kèm kết quả dán vào issue.
 - [ ] Không secret, IP nào trong repo.
 - [ ] Tên biến mới ghi vào registry DevOps.
-- [ ] Cập nhật trạng thái card và issue.
-
-## Kiểm liên squad
-
-- [ ] Bằng chứng lưu trên issue để đưa vào report.
 - [ ] Cập nhật trạng thái card và issue.
 
 ## 🔗 Liên kết kiến thức

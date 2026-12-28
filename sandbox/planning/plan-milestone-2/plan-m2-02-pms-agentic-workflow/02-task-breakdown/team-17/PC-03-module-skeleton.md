@@ -14,11 +14,11 @@ updated: 2026-12-28
 > [!abstract] Mục tiêu
 > Bốn team code song song trong một repo mà không đè lên nhau. Đóng PQ-804 (cấu trúc nghiệp vụ của Shared PMS).
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/00-index|Team 17]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Team 17](00-index.md) · [Task Breakdown](../00-index.md)
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
-| Code trong `pms-service` | Tran Nhat Minh | 29/12 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/PC-02-agent-kit\|PC-02]] |
+| Code trong `pms-service` | Tran Nhat Minh | 29/12 | [PC-02](PC-02-agent-kit.md) |
 
 ## Việc cần làm
 
@@ -58,5 +58,5 @@ updated: 2026-12-28
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Definition of Done chung](../01-definition-of-done.md)
+- [Agent Kit](../../04-agent-kit.md)

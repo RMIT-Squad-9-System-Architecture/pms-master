@@ -14,7 +14,7 @@ updated: 2026-12-28
 > [!abstract] Mục tiêu
 > Agent của bất kỳ squad nào mở repo đều biết mình được sửa gì, đọc gì, dừng khi nào.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/team-17/00-index|Team 17]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [Team 17](00-index.md) · [Task Breakdown](../00-index.md)
 
 | Loại | PIC | Hạn | Cần trước |
 |---|---|---|---|
@@ -22,7 +22,7 @@ updated: 2026-12-28
 
 ## Việc cần làm
 
-1. Thêm `AGENTS.md` theo [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit mục 1]].
+1. Thêm `AGENTS.md` theo [Agent Kit mục 1](../../04-agent-kit.md).
 2. Thêm `CLAUDE.md` chỉ có dòng `@AGENTS.md`.
 3. Thêm vào PR template ô ghi mã card và ô dán kết quả `./mvnw verify`.
 4. Chép hook chặn secret `.githooks/pre-commit` từ repo tài liệu của PP, ghi cách bật vào README.
@@ -53,5 +53,5 @@ updated: 2026-12-28
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Definition of Done chung](../01-definition-of-done.md)
+- [Agent Kit](../../04-agent-kit.md)

@@ -11,7 +11,7 @@ updated: 2026-12-28
 > [!abstract] TL;DR
 > Contract là đầu vào, mỗi card là một phiên agent và một PR, mỗi module một team chủ. Người quyết giao việc, đổi contract, merge và deploy; agent viết test, code và review nháp. Phải mở quyền `pms-service` cho Squad 10 trước, nhưng phải gỡ runner và token deploy của repo đó trước khi mở.
 
-**Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/00-index|PLAN-PMS-M2-02]] · Next → [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]]
+**Điều hướng:** ⬆ [PLAN-PMS-M2-02](00-index.md) · Next → [Task Breakdown](02-task-breakdown/00-index.md)
 
 ## 1. Hiện trạng (kiểm ngày 27/12)
 
@@ -21,7 +21,7 @@ updated: 2026-12-28
 | H2  | `pms-service` là repo private; collaborator chỉ có thành viên Squad 9 (tài khoản PMS plan ghi là Squad 4 chỉ có quyền đọc). Không có lời mời đang chờ                                                                                                                                                                           | Team 19, Team 20, Squad 4 không clone hay push được phần của họ                                                       |
 | H3  | CI của `pms-service` chạy trên runner tự host ở Máy 3 của PP (`PP_RUNNER`; runner cấp org, group `pp-runners` cho phép `pms-service` theo [PLAN-M2-18](https://github.com/RMIT-Squad-9-System-Architecture/pps-provider-portal-master/blob/main/sandbox/planning/plan-milestone-2/plan-m2-18-cicd-pipeline-fallback/01-problem-and-design.md) D8), repo có secret `PPS_DEPLOY_DISPATCH_TOKEN`, không có branch protection | Ai có quyền write thì chạy được code trên Máy 3, đọc được token, và đẩy tag `pms-v*` để deploy Máy 5           |
 | H4  | `pms-master` là repo public, người của các squad đã là collaborator, có `AGENTS.md`, contract 5 phần và backlog PLAN-PMS-M2-01 (PB-01 → PB-34)                                                                                                                                                                                  | Đây là chỗ đặt onboarding và task card cho mọi squad                                                           |
-| H5  | Backlog đó ghi mỗi module một dòng (PB-23 → PB-26), chưa chia nhỏ                                                                                                                                                                                                                                                               | Chia ở [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index\|Task Breakdown]] |
+| H5  | Backlog đó ghi mỗi module một dòng (PB-23 → PB-26), chưa chia nhỏ                                                                                                                                                                                                                                                               | Chia ở [Task Breakdown](02-task-breakdown/00-index.md) |
 | H6  | Plan M2 của PP không có task nào cho Booking Relay                                                                                                                                                                                                                                                                              | Thêm BR-01 → BR-10 (phần thanh toán BR-06, BR-08 → BR-10 do Squad 4); thu và hoàn tiền phía chủ phòng của Team 17 là PP9-01, PP9-02                                                                                             |
 
 ## 2. Việc chặn: mở quyền `pms-service` an toàn (PQ-3501)
@@ -87,5 +87,5 @@ flowchart TB
 - Bằng chứng teamwork cho report: PR theo squad, kết quả E2E, biên bản.
 
 ## 🔗 Liên kết kiến thức
-- [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/04-agent-kit|Agent Kit]]
+- [Agent Kit](04-agent-kit.md)
 - [PR Review Checklist K1 → K10](https://github.com/RMIT-Squad-9-System-Architecture/pps-provider-portal-master/blob/main/technical-documents/codestyles/01-pr-review-checklist.md)
