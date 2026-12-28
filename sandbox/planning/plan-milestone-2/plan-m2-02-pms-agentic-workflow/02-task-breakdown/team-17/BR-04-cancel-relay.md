@@ -2,12 +2,12 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: BR-04
 team: team-17
-pic: "[CẦN ĐIỀN] (đề xuất: Tran Dinh Hai)"
+pic: "Tran Nhat Minh"
 status: ⚪
 depends: [BR-02]
 due: "03/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🧩 BR-04 Chuyển hủy (PMS-API-08, 14)
 
@@ -34,6 +34,19 @@ Mở: [P2](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 4. `CANCELLED` kèm booking hoặc `BOOKING_NOT_FOUND` có `keyClosed` là kết quả cuối; `BOOKING_IN_PROGRESS`, trả lời trần hay im lặng thì `OUTCOME_UNKNOWN` và gửi lại.
 5. Từ chối cuối (`CANCELLATION_NOT_ALLOWED`, `BOOKING_ENDED`, `INVALID_REQUEST`): response lỗi và đúng một `CANCELLATION_REFUSED`.
 6. Mỗi lần hủy xong phát một `BOOKING_CANCELLED` kèm `funds` lấy từ `booking.payment` (BR-10).
+
+## Đã có trên `main` của pms-service (28/12)
+
+PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
+
+- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
+- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
+- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
+- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
+- Đọc phòng chỉ qua view `listing.active_listing` (không ghi được).
+- Request trả lời sau hoặc không trả lời thì `common` không ghi lại: mỗi lần gửi lại đều vào handler, module tự giữ bản ghi.
+- Response và event chỉ được nhận diện theo `messageId`: tự nhận ra bản gửi lại theo khóa nghiệp vụ.
+- Khi chuyển tiếp cho chủ phòng, envelope mang `squadCode` của squad đang đặt; nhận trả lời thì kiểm `Incoming.squadCode()` là squad chủ phòng.
 
 ## Definition of Done
 

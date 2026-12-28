@@ -7,7 +7,7 @@ status: ⚪
 depends: []
 due: "31/12"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🔧 SEC-4 Bật TLS, SCRAM và ACL trên broker Squad 4
 
@@ -51,6 +51,10 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 ## Câu hỏi
 
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
+
+## Ghi chú
+
+- 28/12, theo code trên `main` của pms-service: PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Gửi Squad 9 địa chỉ, cổng, user, mật khẩu và file CA qua kênh riêng.
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]

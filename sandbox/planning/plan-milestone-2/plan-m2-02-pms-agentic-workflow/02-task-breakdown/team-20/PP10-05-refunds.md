@@ -7,7 +7,7 @@ status: ⚪
 depends: [PP10-03, BR-06]
 due: "06/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP10-05 Hoàn tiền và báo trạng thái hoàn
 
@@ -31,6 +31,10 @@ Mở: [P4](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 1. Quét đơn chưa có booking, chưa hoàn; hoàn đủ sau 5 phút từ `max(paid_at, expiresAt)` (luật R1 đến R8).
 2. Đóng khóa cùng transaction ghi `REFUND_PENDING`; một idempotency key cho mỗi đơn.
 3. Publish `pms.reservation.payment.outcome` với `version` và `failureReason` chuẩn.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

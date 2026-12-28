@@ -7,7 +7,7 @@ status: ⚪
 depends: [PP10-02, BR-02, BR-09]
 due: "03/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP10-03 Tạo booking partner sau khi kiểm tiền
 
@@ -32,6 +32,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Tự hỏi cổng thanh toán; xử lý đủ bảng tình huống P4 §4.
 3. Kiểm còn phòng trong cùng transaction giữ phòng; booking `PENDING_APPROVAL`, không hết hạn.
 4. Gửi `keyClosed` chỉ sau khi đã ghi khóa đóng.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

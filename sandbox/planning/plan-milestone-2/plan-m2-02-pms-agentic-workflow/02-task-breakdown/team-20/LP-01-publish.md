@@ -7,7 +7,7 @@ status: ⚪
 depends: [PC-04, PC-06, PC-07]
 due: "31/12"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🧩 LP-01 Nhận đăng và cập nhật phòng (PMS-API-10)
 
@@ -32,6 +32,16 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Squad đầu tiên được nhận giữ `roomId` và `providerId`; squad khác thì `LISTING_ID_CONFLICT`, kiểm trước version.
 3. Giữ bản `listingVersion` cao nhất, thay cả bản ghi, không gộp field; bản cũ hơn hoặc bằng thì `STALE_LISTING_VERSION`.
 4. `pmsListingId` ổn định; trả `ListingAck` trên đúng broker.
+
+## Đã có trên `main` của pms-service (28/12)
+
+PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
+
+- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
+- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
+- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
+- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
+- Bảng `listing.shared_room`, `listing.provider_holder` và view `listing.active_listing` đã có (migration V2). Đổi bảng thì thêm migration mới, không sửa V2, và các team đọc bảng cần review.
 
 ## Definition of Done
 

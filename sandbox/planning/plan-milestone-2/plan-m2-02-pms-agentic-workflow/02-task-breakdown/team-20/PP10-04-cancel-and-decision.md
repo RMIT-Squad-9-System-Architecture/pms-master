@@ -7,7 +7,7 @@ status: ⚪
 depends: [PP10-03, BR-04, BR-05, BR-10]
 due: "04/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP10-04 Hủy booking và quyết định của lễ tân
 
@@ -31,6 +31,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 1. Consumer cancel: xét theo `cancellationPolicy` và `requestedAt`; `createUnresolved` thì nhận và hoàn đủ.
 2. Đang tạo thì `BOOKING_IN_PROGRESS`; hủy đến trước create thì ghi khóa đã hủy.
 3. Quyết định lễ tân publish `pms.reservation.outcome` qua outbox, kèm `refund` khi hủy.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

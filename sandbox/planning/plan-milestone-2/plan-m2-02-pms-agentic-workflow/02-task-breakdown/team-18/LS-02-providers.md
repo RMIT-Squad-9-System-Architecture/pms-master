@@ -7,7 +7,7 @@ status: ⚪
 depends: [LS-01]
 due: "01/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🧩 LS-02 Tìm provider và chi tiết provider (PMS-API-02, 03)
 
@@ -34,6 +34,17 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 4. Chi tiết provider (`providerId` + `cityCode`) gồm liên hệ công khai và `branches[].roomCount`.
 5. `rating` đọc từ view của RS-01; chưa có thì ghi mọi nguồn vào `missingSources`. Không chờ CP nguồn.
 6. Lỗi: `CITY_REQUIRED`, `UNKNOWN_CITY`, `INVALID_FILTER`, `INVALID_CURSOR`, `PROVIDER_NOT_FOUND`.
+
+## Đã có trên `main` của pms-service (28/12)
+
+PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
+
+- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
+- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
+- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
+- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
+- Đọc phòng chỉ qua view `listing.active_listing` (không ghi được).
+- Topic search và rating không có dead-letter; handler không đổi dữ liệu được dùng `Deduplication.NONE`.
 
 ## Definition of Done
 

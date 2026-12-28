@@ -7,7 +7,7 @@ status: ⚪
 depends: [PC-04, PC-07]
 due: "04/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🧩 RS-01 Bản sao điểm rating và cách gộp (PMS-API-17)
 
@@ -33,6 +33,16 @@ Mở: [P5](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 3. Dùng tối đa 24 giờ; `asOf` cũ hơn không ghi đè bản mới hơn.
 4. Gộp theo P5 §3.4: tổng số, trung bình có trọng số bằng decimal, làm tròn nửa lên 1 chữ số, `missingSources`.
 5. Mở view chỉ đọc cho Listing Search.
+
+## Đã có trên `main` của pms-service (28/12)
+
+PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
+
+- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
+- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
+- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
+- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
+- Topic search và rating không có dead-letter; handler không đổi dữ liệu được dùng `Deduplication.NONE`.
 
 ## Definition of Done
 

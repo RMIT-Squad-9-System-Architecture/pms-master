@@ -4,7 +4,7 @@ tags: [planning, milestone-2, pms, agent-workflow, pps]
 aliases: [PMS Workflow]
 status: Draft
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🔁 Workflow
 
@@ -25,6 +25,8 @@ updated: 2026-12-27
 | H6  | Plan M2 của PP không có task nào cho Booking Relay                                                                                                                                                                                                                                                                              | Thêm BR-01 → BR-10 (phần thanh toán BR-06, BR-08 → BR-10 do Squad 4); thu và hoàn tiền phía chủ phòng của Team 17 là PP9-01, PP9-02                                                                                             |
 
 ## 2. Việc chặn: mở quyền `pms-service` an toàn (PQ-3501)
+
+> Đã chốt ngày 28/12: giữ runner và token deploy, cấp thẳng quyền write. Phần dưới giữ làm lịch sử.
 
 Làm theo đúng thứ tự:
 

@@ -7,7 +7,7 @@ status: ⚪
 depends: [CP10-05, RS-02, RS-03]
 due: "05/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ CP10-06 Hiện rating và review của platform khác
 
@@ -31,6 +31,10 @@ Mở: [P5](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 1. Provider của squad mình: gọi PMS-API-19 rồi gộp với điểm của mình theo P5 §3.4.
 2. Review của platform khác: PMS-API-20, cache tối đa 60 giây, hiện như văn bản thuần.
 3. Nguồn thiếu không bao giờ tính là 0 review.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

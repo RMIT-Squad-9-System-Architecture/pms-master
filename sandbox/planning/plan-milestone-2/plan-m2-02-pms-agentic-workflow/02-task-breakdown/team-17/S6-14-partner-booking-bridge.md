@@ -7,7 +7,7 @@ status: ⚪
 depends: [S6-13, S6-16]
 due: "06/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ S6-14 PMS Integration chuyển booking partner sang Booking
 
@@ -31,6 +31,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 1. Đọc `pms.reservation.quote`, `create`, `cancel`; kiểm `squadCode`; gọi Booking theo D06; trả response đúng `correlationId`.
 2. Trả lời trong 2 giây; không kịp thì `BOOKING_UNAVAILABLE`.
 3. Đưa quyết định lễ tân lên `pms.reservation.outcome` qua outbox.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

@@ -2,12 +2,12 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: PC-09
 team: team-17
-pic: "[CẦN ĐIỀN] (đề xuất: Luong Chi Bach)"
+pic: "Tran Nhat Minh"
 status: ⚪
 depends: [PC-03, PC-04, PC-08]
 due: "30/12"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🔧 PC-09 Đưa PMS có nghiệp vụ lên Máy 5
 
@@ -46,6 +46,10 @@ updated: 2026-12-27
 ## Câu hỏi
 
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
+
+## Ghi chú
+
+- 28/12: PC-03 và PC-04 đã ở `main`, còn chờ PC-08. Biến broker là `PMS_KAFKA_SQUAD9_*`, `PMS_KAFKA_SQUAD10_*`, `PMS_KAFKA_SQUAD4_*` (`BOOTSTRAP_SERVERS`, `USERNAME`, `PASSWORD`, `TRUSTSTORE`); squad để trống bootstrap thì không được nối.
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]

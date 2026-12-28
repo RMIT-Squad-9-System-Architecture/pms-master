@@ -24,6 +24,7 @@ aliases: ["PLAN-PMS-M2-02 End-to-end"]
 
 - Mỗi luồng có một người điều phối ở Team 17 và một PIC của mỗi team tham gia.
 - Mock không được tính điểm PMS: mỗi luồng phải chạy với portal thật của squad kia.
+- 28/12: chưa chạy được card nào, PMS chưa deploy (PC-08, PC-09) và module chưa có handler.
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]

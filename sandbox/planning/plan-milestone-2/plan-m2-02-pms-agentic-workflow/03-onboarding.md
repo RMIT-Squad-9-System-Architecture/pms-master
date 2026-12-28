@@ -4,7 +4,7 @@ tags: [planning, milestone-2, pms, onboarding, pps]
 aliases: [PMS Onboarding]
 status: Draft
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🚪 Onboarding
 
@@ -37,7 +37,7 @@ updated: 2026-12-27
 
 ## 3. Lưu ý riêng
 
-**Team 17.** Hiện một người (Tran Nhat Minh) là PIC phần Provider Portal. Đề xuất chia thêm: Hải làm `booking`, Bách làm `common`. Chờ họp chốt (PQ-3503).
+**Team 17.** Tran Nhat Minh làm toàn bộ phần của Team 17 (PQ-3503).
 
 **Team 18.** Đã viết part 1, 2 và 5 nên bắt đầu được ngay. Đã có quyền vào `pms-service`.
 

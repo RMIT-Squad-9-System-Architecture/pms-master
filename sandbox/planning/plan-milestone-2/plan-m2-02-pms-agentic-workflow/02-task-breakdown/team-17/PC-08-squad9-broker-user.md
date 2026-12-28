@@ -2,12 +2,12 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: PC-08
 team: team-17
-pic: "[CẦN ĐIỀN] (đề xuất: Luong Chi Bach)"
+pic: "Tran Nhat Minh"
 status: ⚪
 depends: []
 due: "29/12"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🔧 PC-08 Cho PMS vào broker của Squad 9
 
@@ -52,6 +52,10 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 ## Câu hỏi
 
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
+
+## Ghi chú
+
+- 28/12, theo code trên `main`: PMS dùng SASL/SCRAM-SHA-512 qua TLS, consumer group `pms`, và tự tạo topic (3 partition) nên user cần quyền tạo, đọc, ghi trên `pms.*`, gồm cả topic `<topic>.dlt` của listing, booking và reservation. Biến: `PMS_KAFKA_SQUAD9_BOOTSTRAP_SERVERS`, `_USERNAME`, `_PASSWORD`, `_TRUSTSTORE` (file CA dạng PEM).
 
 ## 🔗 Liên kết kiến thức
 - [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done|Definition of Done chung]]

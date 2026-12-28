@@ -7,7 +7,7 @@ status: ⚪
 depends: [S5-57]
 due: "05/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ S6-16 Booking nhận quote, create, cancel từ PMS
 
@@ -33,6 +33,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 3. Ghi bản ghi đóng khóa trước khi trả `keyClosed` `true` (D18-14).
 4. Cancel: theo `cancellationPolicy` và `requestedAt`; `createUnresolved` thì nhận không xét; đang tạo thì `BOOKING_IN_PROGRESS`.
 5. Phát `pp.booking.status-changed` khi lễ tân duyệt hay từ chối.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

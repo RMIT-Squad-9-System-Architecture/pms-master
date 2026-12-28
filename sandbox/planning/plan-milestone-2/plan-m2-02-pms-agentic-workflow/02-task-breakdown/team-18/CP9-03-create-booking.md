@@ -7,7 +7,7 @@ status: ⚪
 depends: [CP9-02, BR-02, BR-09]
 due: "04/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ CP9-03 Tạo booking khi khách trả xong
 
@@ -32,6 +32,10 @@ Mở: [P2](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Không gửi create mới sau `expiresAt` + 3 phút.
 3. `OUTCOME_UNKNOWN`: giữ đơn chờ, không hoàn, không báo lỗi.
 4. Áp dụng kết quả cuối đầu tiên đọc được, từ response hoặc `CREATE_RESOLVED`.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

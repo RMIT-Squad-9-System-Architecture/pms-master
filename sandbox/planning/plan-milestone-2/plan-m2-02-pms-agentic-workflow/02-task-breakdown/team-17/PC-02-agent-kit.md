@@ -7,7 +7,7 @@ status: 🟡
 depends: []
 due: "28/12"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🧩 PC-02 AGENTS.md và bộ kit cho agent trong pms-service
 
@@ -31,21 +31,22 @@ updated: 2026-12-27
 
 **Riêng card này**
 
-- [ ] Mở phiên agent mới, hỏi ba câu (module nào của team nào, contract ở đâu, khi nào phải dừng) và trả lời đúng cả ba.
-- [ ] Commit thử một file có địa chỉ IP bị hook chặn.
+- [x] Mở phiên agent mới, hỏi ba câu (module nào của team nào, contract ở đâu, khi nào phải dừng) và trả lời đúng cả ba.
+- [x] Commit thử một file có địa chỉ IP bị hook chặn.
 
 **Chung**
 
-- [ ] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
-- [ ] Chỉ sửa package và migration của module mình.
-- [ ] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
-- [ ] Không secret, IP, em-dash trong diff.
+- [x] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
+- [x] Chỉ sửa package và migration của module mình.
+- [x] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần. (không áp dụng: card tài liệu)
+- [x] Không secret, IP, em-dash trong diff.
 - [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
 
 ## Ghi chú
 
-- Làm chung một PR: [pms-service #4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4). Đã kiểm ngày 27/12: hook chặn commit có địa chỉ IP. Ngày 28/12: phiên agent mới (`claude -p`, chỉ đọc, bản clone sạch) trả lời đúng cả ba câu. Agent khác đã review K1 đến K10, đã sửa RC-01 đến RC-09. Còn: người của Squad 9 approve và merge.
+- Làm chung một PR: [pms-service #4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4). Đã kiểm ngày 27/12: hook chặn commit có địa chỉ IP. Ngày 28/12: phiên agent mới (`claude -p`, chỉ đọc, bản clone sạch) trả lời đúng cả ba câu. Agent khác đã review K1 đến K10, đã sửa RC-01 đến RC-09.
+- 28/12: code đã vào `main` qua pms-service [#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4). Chưa tick: approve của người Squad 9 (đã merge ngày 28/12 khi chưa có approve) và issue trên GitHub Project.
 
 ## Câu hỏi
 

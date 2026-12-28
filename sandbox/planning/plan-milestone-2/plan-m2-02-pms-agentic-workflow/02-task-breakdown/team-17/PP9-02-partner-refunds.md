@@ -7,7 +7,7 @@ status: ⚪
 depends: [PP9-01]
 due: "06/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP9-02 Hoàn tiền và báo trạng thái hoàn
 
@@ -32,6 +32,10 @@ Mở: [P4](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Hoàn đủ sau 5 phút tính từ `max(paid_at, expiresAt)`; đóng khóa cùng transaction ghi `REFUND_PENDING`.
 3. Một refund operation key cho mỗi đơn, dùng làm idempotency ở PayPal; sau lỗi thì tra trước khi gọi lại.
 4. Publish `pms.reservation.payment.outcome` với `version` tăng theo đơn; `REFUND_FAILED` kèm `failureReason`.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

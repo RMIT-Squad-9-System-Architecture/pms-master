@@ -7,7 +7,7 @@ status: ⚪
 depends: [LP-01]
 due: "02/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP10-01 Đăng và gỡ phòng từ Provider Portal
 
@@ -32,6 +32,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Publish lại khi phòng, chi nhánh, hồ sơ, gói đổi; gỡ với đúng `WithdrawalReason`.
 3. Chờ 10 giây, gửi lại sau 2, 4, 8 giây; chỉ áp dụng câu trả lời của request mới nhất.
 4. Chỉ gửi dữ liệu công khai.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

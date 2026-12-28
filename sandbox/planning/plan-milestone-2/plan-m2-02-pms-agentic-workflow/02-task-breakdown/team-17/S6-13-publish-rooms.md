@@ -7,7 +7,7 @@ status: ⚪
 depends: [S5-54, S5-56, S6-15, LP-01]
 due: "04/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ S6-13 Đăng và gỡ phòng lên Shared PMS
 
@@ -32,6 +32,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Publish khi phòng, chi nhánh, hồ sơ hoặc gói đổi; gỡ với `PROVIDER_UNSHARED`, `ROOM_ARCHIVED`, `SUBSCRIPTION_ENDED`.
 3. Chờ 10 giây, gửi lại sau 2, 4, 8 giây; hết 4 lần thì đánh dấu `FAILED` và để scheduler gửi lại.
 4. Chỉ áp dụng câu trả lời của request mới nhất (theo `correlationId`).
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

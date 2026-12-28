@@ -10,6 +10,8 @@ aliases: ["PLAN-PMS-M2-02 Team 19"]
 
 **Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/03-onboarding|Onboarding]]
 
+**PIC của team:** Vinh Le.
+
 ## 📚 Danh sách
 
 | ID | Việc | Cần trước | Hạn |

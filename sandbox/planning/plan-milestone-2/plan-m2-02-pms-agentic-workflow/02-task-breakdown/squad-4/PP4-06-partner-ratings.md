@@ -7,7 +7,7 @@ status: ⚪
 depends: [RS-03]
 due: "06/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP4-06 Xem rating từ platform khác
 
@@ -30,6 +30,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 1. Gọi PMS-API-16 khi mở trang, không lưu bản sao; chờ 5 giây, gửi lại tối đa 2 lần.
 2. Chỉ hiện khi gói còn hạn; thiếu nguồn thì nói thiếu, không hiện 0.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

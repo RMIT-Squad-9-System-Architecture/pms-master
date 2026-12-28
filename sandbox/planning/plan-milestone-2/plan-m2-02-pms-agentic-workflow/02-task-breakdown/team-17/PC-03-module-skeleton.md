@@ -7,7 +7,7 @@ status: 🟡
 depends: [PC-02]
 due: "29/12"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🧩 PC-03 Khung bốn module, database và test ranh giới
 
@@ -33,24 +33,25 @@ updated: 2026-12-27
 
 **Riêng card này**
 
-- [ ] `./mvnw -B -ntp verify` xanh.
-- [ ] Thử thêm một import từ `listing` sang `booking` thì test ranh giới đỏ, rồi gỡ đi.
-- [ ] Booking Relay gọi phần thanh toán qua interface, không gọi thẳng class của `booking.payment`.
-- [ ] App chạy với PostgreSQL local, Flyway tạo đủ 4 schema.
-- [ ] `GET /api/v1/status` vẫn trả 200.
+- [x] `./mvnw -B -ntp verify` xanh.
+- [x] Thử thêm một import từ `listing` sang `booking` thì test ranh giới đỏ, rồi gỡ đi.
+- [x] Booking Relay gọi phần thanh toán qua interface, không gọi thẳng class của `booking.payment`.
+- [x] App chạy với PostgreSQL local, Flyway tạo đủ 4 schema.
+- [x] `GET /api/v1/status` vẫn trả 200.
 
 **Chung**
 
-- [ ] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
-- [ ] Chỉ sửa package và migration của module mình.
-- [ ] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
-- [ ] Không secret, IP, em-dash trong diff.
+- [x] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
+- [x] Chỉ sửa package và migration của module mình.
+- [x] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
+- [x] Không secret, IP, em-dash trong diff.
 - [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
 
 ## Ghi chú
 
-- Làm chung một PR: [pms-service #4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4). Đã kiểm ngày 27/12: build 12 test xanh, ba luật ranh giới đỏ khi cố tình vi phạm, app chạy với PostgreSQL local đủ 4 schema, status 200. Ngày 28/12: sửa theo review K1 đến K10, 17 test xanh. Còn: người của Squad 9 approve và merge.
+- Làm chung một PR: [pms-service #4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4). Đã kiểm ngày 27/12: build 12 test xanh, ba luật ranh giới đỏ khi cố tình vi phạm, app chạy với PostgreSQL local đủ 4 schema, status 200. Ngày 28/12: sửa theo review K1 đến K10, 17 test xanh.
+- 28/12: code đã vào `main` qua pms-service [#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4). Chưa tick: approve của người Squad 9 (đã merge ngày 28/12 khi chưa có approve) và issue trên GitHub Project.
 
 ## Câu hỏi
 

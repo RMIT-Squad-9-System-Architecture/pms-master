@@ -7,7 +7,7 @@ status: ⚪
 depends: [S6-16]
 due: "05/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP9-01 Thu tiền PayPal cho booking partner
 
@@ -32,6 +32,10 @@ Mở: [P4](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Chỉ nhận `successUrl`, `cancelUrl` có origin trong bảng P4 §8.
 3. `replacesOrderId`: đóng hoặc vô hiệu đơn cũ trước khi cấp đơn mới; `PREVIOUS_SESSION_NOT_CLOSED`, `PREVIOUS_ORDER_PAID` đúng P4 §3.
 4. Khi nhận create: tự hỏi PayPal, kiểm đúng phiên, đơn, quote, số tiền, tiền tệ; capture đơn `APPROVED`; xử lý theo bảng P4 §4.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

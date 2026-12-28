@@ -7,7 +7,7 @@ status: ⚪
 depends: [BR-01, BR-08]
 due: "03/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ PP4-02 Trả báo giá kèm link trả tiền
 
@@ -32,6 +32,10 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Tạo phiên thanh toán (Stripe, chỉ coi là đã trả khi `payment_status` `paid` đọc cùng PaymentIntent (P3 §16.1)); trả `paymentUrl`, `paymentSessionId`, `cancellationPolicy`, `expiresAt` 15 phút.
 3. Lưu quote theo (`requestingSquadCode`, `orderId`); cùng request thì cùng quote, khác thì `QUOTE_MISMATCH`.
 4. Chỉ nhận return URL trong bảng P4 §8; làm đúng luật `replacesOrderId` của P4 §3.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

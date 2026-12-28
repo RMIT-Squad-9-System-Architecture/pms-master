@@ -7,7 +7,7 @@ status: ⚪
 depends: [LS-01]
 due: "02/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ CP10-01 Tìm phòng của squad khác trên CP
 
@@ -32,6 +32,10 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Giữ `squadCode` cùng `providerId`, `roomId` để đặt phòng.
 3. Ghi rõ 'Availability is checked when you book'; hiện rating và nói khi thiếu nguồn.
 4. Timeout hay lỗi thì báo tìm lại, không bao giờ hiện danh sách rỗng.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

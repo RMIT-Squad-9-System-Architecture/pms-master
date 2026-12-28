@@ -7,7 +7,7 @@ status: ⚪
 depends: [RS-01]
 due: "05/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🧩 RS-02 Chuyển review giữa hai platform (PMS-API-18, 20)
 
@@ -32,6 +32,17 @@ Mở: [P5](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 2. Chờ tối đa 7 giây, không trả lời thì `RATING_SOURCE_UNAVAILABLE` kèm `details.partnerSquadCode`.
 3. Provider không chia sẻ thì `PROVIDER_NOT_FOUND`; `partnerSquadCode` trùng squad hỏi thì `INVALID_REQUEST`.
 4. Topic response chứa review mà PMS tạo đặt retention 1 giờ.
+
+## Đã có trên `main` của pms-service (28/12)
+
+PC-02 đến PC-07 đã merge ([#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Tách branch từ `main`, đọc `AGENTS.md`.
+
+- Đọc một topic: thêm bean `MessageHandler` trong package `consumer` của module, trả `Reply.ok` hoặc `Reply.error`; `common` lo envelope và topic trả lời. Không tự tạo Kafka producer hay consumer.
+- Gửi message không phải câu trả lời: `PmsOutbox.send(...)`; message hết giá trị sau một lúc thì truyền `sendBefore`.
+- Test từ fixture trong `src/test/resources/contract/`, đọc bằng `ContractFixtures`.
+- Chạy local: `docker compose up -d --wait`, `./mvnw spring-boot:run`, `tools/send.sh`.
+- Topic search và rating không có dead-letter; handler không đổi dữ liệu được dùng `Deduplication.NONE`.
+- Chưa có: `common` chưa đặt retention 1 giờ cho topic response chứa review (bước 4). Cần một PR sửa `common` do Team 17 làm.
 
 ## Definition of Done
 

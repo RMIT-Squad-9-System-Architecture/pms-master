@@ -10,6 +10,8 @@ aliases: ["PLAN-PMS-M2-02 Squad 4"]
 
 **Điều hướng:** ⬆ [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/00-index|Task Breakdown]] · [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/03-onboarding|Onboarding]]
 
+**PIC của team:** Khong Quoc Khanh, Le Nguyen Khuong Duy.
+
 ## 📚 Danh sách
 
 | ID | Việc | Cần trước | Hạn |

@@ -7,7 +7,7 @@ status: ⚪
 depends: [PC-07]
 due: "04/01"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🖥️ CP9-05 Trả lời rating của khách mình (PMS-API-17, 18)
 
@@ -31,6 +31,10 @@ Mở: [P5](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 1. Consumer `pms.rating.summaries.request` (1 đến 100 provider): trả điểm, số review, `asOf`, chỉ review của khách mình; không có thì `reviewCount` 0.
 2. Consumer `pms.rating.reviews.request`: tối đa 10 review, mới nhất trước, không có ID, email, số điện thoại khách; preset feedback gửi bằng nhãn.
 3. Trả lời trong 3 giây.
+
+## PMS local (có từ 28/12)
+
+Clone `pms-service`, chạy `docker compose up -d --wait` rồi `./mvnw spring-boot:run`: broker SQUAD-9 ở `localhost:19092`, SQUAD-10 ở `localhost:29092`, SQUAD-4 ở `localhost:39092`. Gửi thử bằng `tools/send.sh`. PMS chỉ trả lời khi module tương ứng đã viết handler.
 
 ## Definition of Done
 

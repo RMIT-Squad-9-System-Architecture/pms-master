@@ -25,6 +25,17 @@ aliases: [PMS Task Breakdown]
 |---|---|
 | [[sandbox/planning/plan-milestone-2/plan-m2-02-pms-agentic-workflow/02-task-breakdown/01-definition-of-done\|Definition of Done chung]] | Checklist chung theo loại card |
 
+## Trạng thái ngày 28/12
+
+| Card | Trạng thái |
+|---|---|
+| PC-02 đến PC-07 | 🟡 Code đã ở `main` (pms-service [#4](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/4), [#5](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/5)). Chưa Done: còn approve, issue và vài ô riêng ghi trong từng card |
+| PC-01 | ⚫ Không làm, theo quyết định giữ runner và token |
+| PC-08, PC-09 | ⚪ Chưa làm; PMS chưa deploy nên chưa chạy E2E được |
+| Card còn lại | ⚪ Chưa bắt đầu |
+
+PIC của team: Team 17 Tran Nhat Minh, Team 18 Dao Duc Lam, Team 19 Vinh Le, Team 20 Nguyen Phu Minh Quang, Squad 4 Khong Quoc Khanh, Le Nguyen Khuong Duy.
+
 ## Cách đọc một card
 
 Mỗi card có: mục tiêu, mục contract cần đọc, việc cần làm theo thứ tự, DoD riêng và DoD chung, chỗ ghi câu hỏi. Ký hiệu `P1` đến `P5` là part 1 đến 5 của [PMS contract](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/main/technical-documents/pms-contract/00-index.md). Một card là một phiên agent và một PR.
@@ -63,7 +74,7 @@ flowchart LR
 
 | Mốc | Phải có | Nếu không đạt |
 |---|---|---|
-| 29/12 | PC-01 đến PC-08 xong | Module làm trên branch của PC-03, không chờ |
+| 29/12 | PC-01 đến PC-08 xong | Module làm trên `main` của pms-service, không chờ |
 | 31/12 | Mỗi module có PR đầu tiên | Squad 9 làm bản tối thiểu theo PMS plan §4: Team 17 lo Listing Publication, Team 18 lo Rating Sharing |
 | 04/01 | Đăng, tìm, đặt chạy giữa Squad 9 và Squad 10 | Cắt rating, giữ đăng, tìm, đặt |
 | 09/01 | Đóng băng | Squad nào chưa nối thì tắt cấu hình squad đó, không chặn squad khác |

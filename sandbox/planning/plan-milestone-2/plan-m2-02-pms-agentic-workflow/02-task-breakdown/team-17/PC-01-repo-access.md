@@ -2,12 +2,12 @@
 tags: [planning, milestone-2, pms, task-card, pps]
 task: PC-01
 team: team-17
-pic: "[CẦN ĐIỀN] (đề xuất: Luong Chi Bach)"
-status: ⚪
+pic: "Tran Nhat Minh"
+status: ⚫
 depends: []
 due: "28/12"
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # 🔧 PC-01 Mở quyền pms-service an toàn
 
@@ -48,6 +48,7 @@ updated: 2026-12-27
 ## Ghi chú
 
 - Quota phút GitHub dự kiến reset khoảng 01/01. Trước đó reviewer chạy `./mvnw verify` trên máy mình.
+- 28/12: Tran Nhat Minh quyết định giữ runner và token deploy, cấp thẳng quyền write cho PIC của các team. Các bước trên không làm; card đóng, không tính là Done (PQ-3501).
 
 ## Câu hỏi
 
