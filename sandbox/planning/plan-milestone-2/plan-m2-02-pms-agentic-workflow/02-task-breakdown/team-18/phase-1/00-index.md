@@ -15,4 +15,4 @@ Làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong th�
 
 | # | Card | Việc | Cần trước | Trạng thái |
 |---|---|---|---|---|
-| 1 | [LS-01](LS-01-cities.md) | Danh sách thành phố của squad khác (PMS-API-01) | Không | ⚪ Chưa làm |
+| 1 | [LS-01](LS-01-cities.md) | Danh sách thành phố của squad khác (PMS-API-01) | Không | 🟡 Chờ review ([PR #8](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/8)) |
