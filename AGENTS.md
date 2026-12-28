@@ -60,6 +60,8 @@ Mọi thư mục dùng để chứa tài liệu Markdown phải có `00-index.md
 - Khi viết report hoặc tài liệu teamwork có nhắc tới cách các squad phối hợp, đối chiếu và trích dẫn `communications-chanel/`; nếu thực tế khác tài liệu, hỏi người dùng trước khi cập nhật.
 - **Code trong `pms-service`** theo [[technical-documents/codestyles/01-coding-convention|Coding Convention]]. Áp dụng cho người và agent. Branch đặt theo `feature/<team>/<phase>`.
 
+- **Nhắc khi làm việc cho Team 19, Team 20 hoặc Squad 4** (hạn 29/12). Người của team gửi riêng cho Squad 9, không ghi vào repo, PR, issue, card và không dán cho agent: Team 20 và Squad 4 gửi địa chỉ, cổng, user, mật khẩu, CA của broker (user của PMS cần quyền tạo, đọc, ghi trên `pms.*`, gồm `.dlt`, và consumer group `pms`); Team 19 gửi origin của `successUrl` (test, demo, production).
+
 ## 4. Quy trình cập nhật và lưu vết
 
 1. Với yêu cầu/ý định thay đổi kỹ thuật, tạo hoặc cập nhật rationale trong `design-rationales/`; ghi bối cảnh, quyết định/đề xuất, lựa chọn thay thế, trade-offs, tác động quality attributes và trạng thái phê duyệt của từng squad.
