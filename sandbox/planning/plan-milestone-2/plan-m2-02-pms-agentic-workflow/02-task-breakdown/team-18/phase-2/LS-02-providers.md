@@ -7,7 +7,7 @@ status: ⚪
 depends: [LS-01]
 due: "01/01"
 created: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # 🧩 LS-02 Tìm provider và chi tiết provider (PMS-API-02, 03)
 
@@ -33,7 +33,7 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 3. Phân trang keyset, `limit` 1 đến 50, mặc định 20.
 4. Chi tiết provider (`providerId` + `cityCode`) gồm liên hệ công khai và `branches[].roomCount`.
 5. `rating` đọc từ view của RS-01; chưa có thì ghi mọi nguồn vào `missingSources`. Không chờ CP nguồn.
-6. Lỗi: `CITY_REQUIRED`, `UNKNOWN_CITY`, `INVALID_FILTER`, `INVALID_CURSOR`, `PROVIDER_NOT_FOUND`.
+6. Lỗi: `CITY_REQUIRED`, `UNKNOWN_CITY` (chỉ khi tìm, xem câu hỏi 1), `INVALID_FILTER`, `INVALID_CURSOR`, `PROVIDER_NOT_FOUND`.
 
 ## Definition of Done
 
@@ -55,7 +55,17 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 ## Câu hỏi
 
-Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
+Agent ghi chỗ contract không nói rõ vào đây rồi dừng.
+
+Năm câu dưới đây có đề xuất của Team 18 (29/12), đã viết vào P1 §7, §8, §9, §11 và điểm mở 10 của §12. Còn mở tới khi Squad 9 và Squad 10 approve PR sửa P1.
+
+| # | Câu hỏi | Đề xuất của Team 18 | Trạng thái |
+|---|---|---|---|
+| 1 | Xem chi tiết provider khi thành phố không còn phòng nào được chia sẻ thì trả mã nào? P1 §3 ghi `PROVIDER_NOT_FOUND`, §11 ghi `UNKNOWN_CITY` | `PROVIDER_NOT_FOUND`. `UNKNOWN_CITY` chỉ dùng cho PMS-API-02. Danh sách phòng và chi tiết phòng (LS-03) theo cùng quy tắc | 🟡 Mở |
+| 2 | Trong `ANY`, cụm có từ đồng nghĩa như "single bed" tính mấy điểm? | Một điểm | 🟡 Mở |
+| 3 | `ANY` không có `q` và không có bộ lọc thì trả gì? | Mọi provider có phòng chia sẻ trong thành phố, `matchScore` 0 | 🟡 Mở |
+| 4 | Kết quả `ALL` xếp theo thứ tự nào? | Theo tên, rồi `squadCode`, rồi `providerId` | 🟡 Mở |
+| 5 | Provider trong snapshot `ANY` còn phòng chia sẻ nhưng không phòng nào còn khớp thì sao? | Giữ nguyên vị trí, các trường tổng hợp tính trên mọi phòng đang chia sẻ trong thành phố | 🟡 Mở |
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../../01-definition-of-done.md)
