@@ -3,11 +3,11 @@ tags: [planning, milestone-2, pms, task-card, pps]
 task: LS-02
 team: team-18
 pic: "Dao Duc Lam"
-status: ⚪
+status: 🟡
 depends: [LS-01]
 due: "01/01"
 created: 2026-12-27
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # 🧩 LS-02 Tìm provider và chi tiết provider (PMS-API-02, 03)
 
@@ -39,17 +39,17 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 **Riêng card này**
 
-- [ ] Hai ví dụ amenities của P1 §7 cho đúng kết quả.
-- [ ] Đổi rating giữa hai trang `ANY` không lặp hay sót provider.
-- [ ] Gói hết hạn thì provider không còn trong kết quả.
-- [ ] Trả lời trong 1 giây với dữ liệu seed.
+- [x] Hai ví dụ amenities của P1 §7 cho đúng kết quả.
+- [x] Đổi rating giữa hai trang `ANY` không lặp hay sót provider.
+- [x] Gói hết hạn thì provider không còn trong kết quả.
+- [x] Trả lời trong 1 giây với dữ liệu seed.
 
 **Chung**
 
-- [ ] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
-- [ ] Chỉ sửa package và migration của module mình.
-- [ ] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
-- [ ] Không secret, IP, em-dash trong diff.
+- [x] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
+- [x] Chỉ sửa package và migration của module mình.
+- [x] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
+- [x] Không secret, IP, em-dash trong diff.
 - [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
 
@@ -57,15 +57,17 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng.
 
-Năm câu dưới đây có đề xuất của Team 18 (29/12), đã viết vào P1 §7, §8, §9, §11 và điểm mở 10 của §12. Còn mở tới khi Squad 9 và Squad 10 approve PR sửa P1.
+PR: [pms-service #14](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/14), chờ review. Cách làm: [Listing Search: tìm provider](../../../../../../../technical-documents/sdd/01-listing-search-providers.md).
 
-| # | Câu hỏi | Đề xuất của Team 18 | Trạng thái |
+Năm câu dưới đây đã viết vào P1 §7, §8, §9, §11. Squad 9 (`Nekoishere`) và Squad 10 (`Vinhle1710`) đã approve [pms-master #25](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/25), merge ngày 30/12.
+
+| # | Câu hỏi | Câu trả lời | Trạng thái |
 |---|---|---|---|
-| 1 | Xem chi tiết provider khi thành phố không còn phòng nào được chia sẻ thì trả mã nào? P1 §3 ghi `PROVIDER_NOT_FOUND`, §11 ghi `UNKNOWN_CITY` | `PROVIDER_NOT_FOUND`. `UNKNOWN_CITY` chỉ dùng cho PMS-API-02. Danh sách phòng và chi tiết phòng (LS-03) theo cùng quy tắc | 🟡 Mở |
-| 2 | Trong `ANY`, cụm có từ đồng nghĩa như "single bed" tính mấy điểm? | Một điểm | 🟡 Mở |
-| 3 | `ANY` không có `q` và không có bộ lọc thì trả gì? | Mọi provider có phòng chia sẻ trong thành phố, `matchScore` 0 | 🟡 Mở |
-| 4 | Kết quả `ALL` xếp theo thứ tự nào? | Theo tên, rồi `squadCode`, rồi `providerId` | 🟡 Mở |
-| 5 | Provider trong snapshot `ANY` còn phòng chia sẻ nhưng không phòng nào còn khớp thì sao? | Giữ nguyên vị trí, các trường tổng hợp tính trên mọi phòng đang chia sẻ trong thành phố | 🟡 Mở |
+| 1 | Xem chi tiết provider khi thành phố không còn phòng nào được chia sẻ thì trả mã nào? P1 §3 ghi `PROVIDER_NOT_FOUND`, §11 ghi `UNKNOWN_CITY` | `PROVIDER_NOT_FOUND`. `UNKNOWN_CITY` chỉ dùng cho PMS-API-02. Danh sách phòng và chi tiết phòng (LS-03) theo cùng quy tắc | 🟢 Đã trả lời |
+| 2 | Trong `ANY`, cụm có từ đồng nghĩa như "single bed" tính mấy điểm? | Một điểm | 🟢 Đã trả lời |
+| 3 | `ANY` không có `q` và không có bộ lọc thì trả gì? | Mọi provider có phòng chia sẻ trong thành phố, `matchScore` 0 | 🟢 Đã trả lời |
+| 4 | Kết quả `ALL` xếp theo thứ tự nào? | Theo tên, rồi `squadCode`, rồi `providerId` | 🟢 Đã trả lời |
+| 5 | Provider trong snapshot `ANY` còn phòng chia sẻ nhưng không phòng nào còn khớp thì sao? | Giữ nguyên vị trí, các trường tổng hợp tính trên mọi phòng đang chia sẻ trong thành phố | 🟢 Đã trả lời |
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../../01-definition-of-done.md)
