@@ -3,11 +3,11 @@ tags: [planning, milestone-2, pms, task-card, pps]
 task: LS-03
 team: team-18
 pic: "Dao Duc Lam"
-status: ⚪
+status: 🟡
 depends: [LS-01]
 due: "01/01"
 created: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 # 🧩 LS-03 Danh sách phòng và chi tiết phòng (PMS-API-04, 05)
 
@@ -36,22 +36,29 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 **Riêng card này**
 
-- [ ] Phòng đã gỡ và phòng không thuộc `providerId` đều trả `ROOM_NOT_FOUND`.
-- [ ] Link mở thẳng một phòng (không tìm trước) chạy đúng.
-- [ ] Response khớp fixture.
+- [x] Phòng đã gỡ và phòng không thuộc `providerId` đều trả `ROOM_NOT_FOUND`.
+- [x] Link mở thẳng một phòng (không tìm trước) chạy đúng.
+- [x] Response khớp fixture.
 
 **Chung**
 
-- [ ] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
-- [ ] Chỉ sửa package và migration của module mình.
-- [ ] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
-- [ ] Không secret, IP, em-dash trong diff.
+- [x] `./mvnw -B -ntp verify` xanh, kết quả dán vào PR.
+- [x] Chỉ sửa package và migration của module mình.
+- [x] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
+- [x] Không secret, IP, em-dash trong diff.
 - [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
 
 ## Câu hỏi
 
-Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
+Agent ghi chỗ contract không nói rõ vào đây rồi dừng.
+
+PR: [pms-service #15](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/15), chờ review, merge sau [#14](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/14) của LS-02. Cách làm: [Listing Search, mục 6](../../../../../../../technical-documents/sdd/01-listing-search-providers.md).
+
+| # | Câu hỏi | Câu trả lời | Trạng thái |
+|---|---|---|---|
+| 1 | Mở link một phòng khi provider không còn phòng nào được chia sẻ trong thành phố thì trả mã nào? | `ROOM_NOT_FOUND`, theo ví dụ ở P1 §3. [pms-master #25](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/25) đã chọn §3 khi §3 và §11 khác nhau. Danh sách phòng trả `PROVIDER_NOT_FOUND` | 🟢 Đã trả lời |
+| 2 | Danh sách phòng xếp theo thứ tự nào? P1 §9 không ghi | Code xếp theo tên phòng, rồi `roomId`. Cursor chỉ PMS đọc, nên đổi thứ tự không đổi contract | 🟡 Chờ Minh xem trong PR |
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../../01-definition-of-done.md)

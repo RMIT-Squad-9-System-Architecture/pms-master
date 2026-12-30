@@ -5,10 +5,10 @@ status: proposed
 created: 2026-12-30
 updated: 2026-12-30
 ---
-# Listing Search: tìm provider (PMS-API-02, PMS-API-03)
+# Listing Search: tìm provider và phòng (PMS-API-02 đến PMS-API-05)
 
 > [!abstract] Tóm tắt
-> Cách module `search` của `pms-service` tìm provider của squad khác, đọc chi tiết một provider, và giữ thứ tự kết quả `ANY` trong 10 phút. Team 18 viết cùng code của card LS-02. Quy tắc nghiệp vụ nằm trong contract, note này chỉ ghi cách làm.
+> Cách module `search` của `pms-service` tìm provider của squad khác, đọc chi tiết một provider, và giữ thứ tự kết quả `ANY` trong 10 phút. Mục 6 là danh sách phòng và chi tiết phòng. Team 18 viết cùng code của card LS-02 và LS-03. Quy tắc nghiệp vụ nằm trong contract, note này chỉ ghi cách làm.
 
 **Điều hướng:** ⬆ [[technical-documents/sdd/00-index|SDD]] · [[technical-documents/pms-contract/01-search-operations|PMS Contract, phần 1]]
 
@@ -56,6 +56,19 @@ Service hỏi rating qua interface `ProviderRatings`. Bản hiện tại trả `
 | Giữ thứ tự `ANY` trong bộ nhớ | PMS chạy hai bản, trang 2 có thể đến bản kia |
 | Ghi cả danh sách provider vào cursor | Cursor dài theo số kết quả |
 | Bảng full-text có index riêng | Phải đồng bộ với dữ liệu của Listing Publication. Số phòng của một thành phố đủ nhỏ: test với 3.000 phòng trả lời dưới 1 giây |
+
+## 6. Phòng của một provider (PMS-API-04, PMS-API-05)
+
+`RoomListingHandler` nhận `pms.search.rooms.request`. Có `roomId` thì trả một phòng, không có thì trả danh sách. `RoomListingService` và `RoomRepository` đọc cùng view `listing.active_listing`, không có bảng riêng.
+
+| Tình huống | Danh sách phòng | Một phòng |
+|---|---|---|
+| `providerId` thiếu hoặc không phải UUID | `PROVIDER_NOT_FOUND` | `PROVIDER_NOT_FOUND` |
+| Provider không còn phòng nào được chia sẻ trong thành phố | `PROVIDER_NOT_FOUND` | `ROOM_NOT_FOUND` |
+| Phòng đã gỡ, hết hạn gói, của provider khác hoặc của squad hỏi | Không có trong danh sách | `ROOM_NOT_FOUND` |
+| `limit` hoặc `cursor` sai | `INVALID_FILTER`, `INVALID_CURSOR` | Bỏ qua |
+
+Danh sách xếp theo tên phòng, rồi `roomId`. Cursor chứa squad hỏi, thành phố, provider và phòng cuối của trang trước. Nếu các phòng còn lại bị gỡ giữa hai trang, trang sau là danh sách rỗng.
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/pms-contract/01-search-operations|PMS Contract, phần 1]]
