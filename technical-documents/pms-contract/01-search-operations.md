@@ -267,12 +267,15 @@ Errors: `SEARCH_UNAVAILABLE` (section 11).
 - A result is a provider of another squad with at least one shared listing in a branch in `cityCode`. A listing is shared from its publication until it is withdrawn or its provider's PMS subscription ends (PM10, section 3).
 - `ALL` (CP-SEARCH-S01 to CP-SEARCH-S03): a provider matches when `q` is a case-insensitive substring of its name (`sa` matches "Sakura Hotel"), its category is one of `providerCategories`, and at least one of its shared listings in `cityCode` qualifies. A listing qualifies when its `roomType` is one of `roomTypes` and it has every value of `amenities`. A filter that is not sent restricts nothing. Type and amenities are checked on the same listing, so two listings never add up to a match, and the result fields `branches`, `roomTypes`, `amenities`, `availableQuantity` and `lowestPricePerNight` cover the qualifying listings only. Squad 9 proposes the same rule for PP-API-02 in its contract 1.0.0, so that a customer gets the same matches in the cities of every squad.
 - `ANY` (CP-SEARCH-M01): `q` is tokenised and searched with full-text search over provider name, provider category, room names, room types and amenities. Terms and filter values are combined with OR. Results are ordered by the number of matched terms and filters, then by `rating.overallAverage`, then by name. A higher average comes first and a null average last, and `squadCode` and then `providerId` end the order, so that every provider has one place. The order covers the results of the PMS only and asks no Customer Portal to merge them with its own. The synonyms of PP-API-02 apply: "single bed" and "twin bed" mean `SINGLE_TWIN_BED`, "double bed" means `DOUBLE_BED`, "bunk bed" means `BUNK_BED`, "wifi" means `FREE_WIFI`, and "hostel" and "motel" mean `MOTEL_HOSTEL`.
+- Score of `ANY`: a phrase with a synonym counts as one term, so "single bed" adds 1 to `matchScore`, not 2. A request with neither `q` nor a filter matches every provider with a shared listing in the city, each with `matchScore` 0.
+- Order of `ALL`: by provider name, then `squadCode`, then `providerId`, so that every provider has one place.
 - Lazy loading (CP-SEARCH-M02): keyset pagination, as section 3, in `ALL` mode. `ANY` mode pages through an order snapshot (below).
 
 **Order snapshot of `ANY` (PMS-API-02).** A rating can change between two pages, and a provider would then be repeated or skipped. So, on a request without `cursor`, Listing Search stores the ordered list of the matched providers (`squadCode`, `providerId` and `matchScore`), and the `cursor` points to a position in that list.
 
 - Later pages follow the stored order. A change of a rating, a name or a listing does not move a provider, and a provider that starts to match after page 1 appears only in a new search.
 - The other values of an item are read when its page is answered. A provider with no shared listing left in the city, or whose subscription has ended, is left out (section 3), and Listing Search reads on in the snapshot until the page holds `limit` items. A page is therefore short only when the snapshot ends, and then `nextCursor` is null: a page is never empty while a cursor remains. Test case: every provider of the next slice has been withdrawn and a later one is still eligible, and the page returns the later one.
+- A provider that still has a shared listing in the city, but none that matches the search any more, stays in its place. Its `branches`, `roomTypes`, `amenities`, `availableQuantity` and `lowestPricePerNight` then cover all its shared listings in the city.
 - A snapshot lives for 10 minutes after page 1. A cursor of a snapshot that is gone gets `INVALID_CURSOR`, and the requester starts again without `cursor`.
 
 Example with `limit` 1: page 1 returns hotel A, rated 4.6, and hotel B is rated 4.4. The rating of B rises to 4.8 before page 2. Page 2 returns B, from the snapshot. Without the snapshot B would move before A, and page 2 would return A again.
@@ -441,7 +444,7 @@ Example payloads (the envelope is as in section 7)
 }
 ```
 
-Errors: `PROVIDER_NOT_FOUND`, `CITY_REQUIRED`, `UNKNOWN_CITY`, `SEARCH_UNAVAILABLE` (section 11).
+Errors: `PROVIDER_NOT_FOUND`, `CITY_REQUIRED`, `SEARCH_UNAVAILABLE` (section 11).
 
 ## 9. PMS-API-04 and PMS-API-05 Room listings and room details
 
@@ -660,7 +663,7 @@ Example of PMS-API-05, payloads only
 }
 ```
 
-Errors: `PROVIDER_NOT_FOUND`, `ROOM_NOT_FOUND`, `CITY_REQUIRED`, `UNKNOWN_CITY`, `INVALID_FILTER`, `INVALID_CURSOR`, `SEARCH_UNAVAILABLE` (section 11).
+Errors: `PROVIDER_NOT_FOUND`, `ROOM_NOT_FOUND`, `CITY_REQUIRED`, `INVALID_FILTER`, `INVALID_CURSOR`, `SEARCH_UNAVAILABLE` (section 11).
 
 ## 10. Data that Listing Search needs in the PMS copy
 
@@ -687,7 +690,7 @@ Every error is a response with `status` `ERROR`, the `error` object of section 4
 | Code | Retryable | When | Operations |
 |---|---|---|---|
 | `CITY_REQUIRED` | false | `cityCode` is missing | PMS-API-02 to PMS-API-05 |
-| `UNKNOWN_CITY` | false | `cityCode` is not in the PMS-API-01 list for the requesting squad, for example one of its own cities | PMS-API-02 to PMS-API-05 |
+| `UNKNOWN_CITY` | false | `cityCode` is not in the PMS-API-01 list for the requesting squad, for example one of its own cities. A request that names a provider gets `PROVIDER_NOT_FOUND` or `ROOM_NOT_FOUND` instead, because the last shared room of a city takes the city off the list, and the customer must then see that the provider or room is no longer available (section 3) | PMS-API-02 |
 | `INVALID_FILTER` | false | An enumeration value is unknown, `q` is longer than 100 characters, or `limit` is out of range | PMS-API-02, PMS-API-04 |
 | `INVALID_CURSOR` | false | `cursor` was not issued by the PMS, was issued for different criteria, or belongs to an `ANY` order snapshot that is gone (section 7) | PMS-API-02, PMS-API-04 |
 | `PROVIDER_NOT_FOUND` | false | `providerId` is missing from a `pms.search.rooms.request` or is not a UUID, or the provider is unknown, has no shared listing in `cityCode` (for example because its subscription has ended), or belongs to the requesting squad | PMS-API-03, PMS-API-04, PMS-API-05 |
@@ -727,6 +730,7 @@ Example of an error response
 7. The Ratings part decides how an answer shows that Rating Sharing holds no summary for a provider yet, so that a requester can tell it apart from a provider with zero reviews (Group 19, 30 November). **Proposed in [[technical-documents/pms-contract/05-rating-operations|part 5]]** (17 December 2026): `missingSources`, and null values when every source is missing (section 3). The point closes when Team 19 confirms part 5.
 8. Squad 10's Provider Portal publishes only `https://` image and logo URLs, and its storage serves them to any browser without a sign-in, including on Squad 9's pages (section 3). Squad 9 added this point on 30 November, when it drew where its frontend loads the images of Squad 10's rooms. Group 19 then asked whether Group 20 "can publish stable HTTPS URLs that the other squad's browser can load without signing in or needing a short-lived link". **Answer for Group 20** (`Quang6574` on PR #7, 30 November 2026): "ok. this apply for images previews only." Squad 9 asks Group 20 whether "images previews" includes the provider logo (`logoUrl`). Until Group 20 answers, the rule for `logoUrl` stays open.
 9. Squad 10 confirms the order of `ANY` results and its snapshot (section 7): a higher rating first with a null average last, `squadCode` then `providerId` as the last keys, and a snapshot of the order for 10 minutes. Asked after `Vinhle1710`'s reviews of PR #12 (11 and 15 December 2026).
+10. Squad 10 confirms five clarifications that Team 18 proposed on 29 December 2026, while it planned the code of PMS-API-02 and PMS-API-03: `UNKNOWN_CITY` for PMS-API-02 only (section 11, which contradicted the subscription rule of section 3), one point for a phrase with a synonym, an `ANY` search without `q` and filters, the order of `ALL` results, and a provider in an `ANY` snapshot whose listings no longer match (section 7).
 
 On 29 November Group 20 answered points 1, 2, 4 and 5 with "agree", as an initial answer. On 30 November Group 19 confirmed point 3 and the `ALL` rule of point 6, and asked for point 7. Group 19 also wrote that Group 20 and Squad 10's broker owner "still need to verify the publication/city catalogue and actual broker settings", so points 1, 2, 4 and 5 stay open until they have done so. The subscription rule of point 6 and point 7 are open too. On 30 November Group 20 answered point 8 for image previews; the rule for logos stays open until it says whether logos count.
 
