@@ -306,9 +306,9 @@ A create of a paid order whose result stays unknown is settled by part 4, sectio
 
 ## 14. Error of a malformed withdrawal (PMS-API-11)
 
-**Context.** Section 13 of [[technical-documents/pms-contract/03-provider-portal-operations|part 3]] gave `INVALID_LISTING` to PMS-API-10 only. The contract therefore named no code for a withdrawal with a missing or invalid field, or with a message key that is not the `roomId`. Team 20 asked while it built Listing Publication ([pms-service PR #16](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/16), [question on the LP-02 card](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/28)).
+**Context.** Section 13 of [[technical-documents/pms-contract/03-provider-portal-operations|part 3]] gave `INVALID_LISTING` to PMS-API-10 only. The contract therefore named no code for a withdrawal with a missing or invalid field, or with a message key that is not the `roomId`. Listing Publication, as LP-01 and LP-02 build it, also answers `INVALID_LISTING` for a wrong `type`, `source` or `replyTo`, and section 13 did not say that either. Team 20 asked while it built Listing Publication ([pms-service PR #16](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/16), [question on the LP-02 card](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/28)).
 
-**Proposal** (Team 20, agreed by Team 17 on 31 December 2026). PMS-API-11 answers `INVALID_LISTING` with `retryable` false, and `error.message` names the field. Section 13 of part 3 now says so.
+**Proposal** (Team 20, agreed by Team 17 on 31 December 2026). PMS-API-11 answers `INVALID_LISTING` with `retryable` false, and `error.message` names the field. Team 17 added on the same day that section 13 also names the message key and the envelope fields `type`, `source` and `replyTo`, for PMS-API-10 and PMS-API-11, so that it says what Listing Publication does. A message without `type` is not a readable PMS message: the PMS moves it to the dead letter topic and sends no answer. Section 13 of part 3 now says so for the cases that get an answer.
 
 ### Alternatives considered
 
