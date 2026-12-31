@@ -3,7 +3,7 @@ tags: [planning, milestone-2, pms, task-card, pps]
 task: NET-10
 team: team-20
 pic: "Nguyen Phu Minh Quang"
-status: ⚪
+status: 🟡
 depends: []
 due: "30/12"
 created: 2026-12-27
