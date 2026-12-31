@@ -304,6 +304,34 @@ A create of a paid order whose result stays unknown is settled by part 4, sectio
 5. **Answered.** Squad 4 sends `details.keyClosed` `true` on its answer to a cancellation that arrives before the create, with the guarantee for running and late creates (PM17). Its answers of 10 December 2026 said it had no closed record then; its later answers agree to the flag.
 6. Squad 4's listings and quotes carry prices in USD, in the types of the PMS contract. It answered on 10 December 2026 that it can send prices in USD.
 
+## 14. Error of a malformed withdrawal (PMS-API-11)
+
+**Context.** Section 13 of [[technical-documents/pms-contract/03-provider-portal-operations|part 3]] gave `INVALID_LISTING` to PMS-API-10 only. The contract therefore named no code for a withdrawal with a missing or invalid field, or with a message key that is not the `roomId`. Listing Publication, as LP-01 and LP-02 build it, also answers `INVALID_LISTING` for a wrong `type`, `source` or `replyTo`, and section 13 did not say that either. Team 20 asked while it built Listing Publication ([pms-service PR #16](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/16), [question on the LP-02 card](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/28)).
+
+**Proposal** (Team 20, agreed by Team 17 on 31 December 2026). PMS-API-11 answers `INVALID_LISTING` with `retryable` false, and `error.message` names the field. Team 17 added on the same day that section 13 also names the message key and the envelope fields `type`, `source` and `replyTo`, for PMS-API-10 and PMS-API-11, so that it says what Listing Publication does. A message without `type` is not a readable PMS message: the PMS moves it to the dead letter topic and sends no answer. Section 13 of part 3 now says so for the cases that get an answer.
+
+### Alternatives considered
+
+| Rejected option | Why |
+|---|---|
+| A new code, such as `INVALID_WITHDRAWAL` | A Provider Portal handles both refusals the same way: a defect to fix, not a message to resend. A second code adds nothing |
+| `INVALID_REQUEST` | Section 13 gives it to the quote, create, cancellation and rating operations. Listing Publication already answers `INVALID_LISTING` on its other operation |
+| No answer, only the dead letter topic | The requester would wait out its timeouts and resend a message that can never succeed |
+
+### Quality impact
+
+- **Interoperability:** every Provider Portal handles one code for a bad listing request, publish or withdraw.
+- **Reliability:** `retryable` false stops resends that cannot succeed.
+- **Trade-off:** the name says "listing" although a withdrawal carries no listing record. `error.message` names the field that is wrong.
+
+### Approval
+
+| Squad | Status |
+|---|---|
+| Squad 9 | Team 17 agreed on 31 December 2026. Team 18 has not been asked |
+| Squad 10 | Team 20 proposed it. The squad has not confirmed it |
+| Squad 4 | Not confirmed |
+
 ## 🔗 Liên kết kiến thức
 - [[assignment-requirements/pms-requirements/01-pms-requirements|PMS Requirements]]
 - [[design-rationales/00-index|Design Rationales]]
