@@ -7,7 +7,7 @@ status: ⚪
 depends: [BR-01]
 due: "01/01"
 created: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-31
 ---
 # 🧩 BR-02 Chuyển tạo booking (PMS-API-07, 13)
 
@@ -57,7 +57,10 @@ Mở: [P2](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 ## Câu hỏi
 
-Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
+Agent ghi chỗ contract không nói rõ vào đây rồi dừng.
+
+1. **PMS tự từ chối create của một đơn đã có quote** (`quoteId` khác, phòng của squad khác, thiếu field): đó có phải kết quả cuối của đơn không? P2 §7 nói mọi create kết thúc bằng một `CREATE_RESOLVED`, kể cả khi Booking Relay từ chối; P4 §4 (phía chủ phòng) nói request không khớp đơn thì không đóng gì. BR-02 chỉ trả lỗi cho request đó, không lưu (Tran Nhat Minh giữ nguyên, 31/12). **Chốt trước khi làm BR-03**, vì BR-03 chỉ gửi được outcome cho create đã lưu. Liên quan: create mang `quoteId` khác mà cả bốn attempt đều đến trễ thì đơn bị ghi `DEADLINE_EXPIRED`, còn đọc đúng giờ thì chỉ `QUOTE_NOT_FOUND` và không lưu.
+2. **Chủ phòng không còn kết nối ở attempt 4** (attempt vẫn trong 10 s): BR-02 ghi `FAILED` / `DEADLINE_EXPIRED`, vì không còn attempt nào để chuyển. P2 §7 chỉ nói mã này cho attempt 4 đã quá cửa sổ.
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../../01-definition-of-done.md)
