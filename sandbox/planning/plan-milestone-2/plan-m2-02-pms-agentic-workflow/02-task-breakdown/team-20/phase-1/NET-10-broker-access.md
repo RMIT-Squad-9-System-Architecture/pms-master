@@ -47,6 +47,13 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 - [ ] Tên biến mới ghi vào registry DevOps.
 - [ ] Cập nhật trạng thái card và issue.
 
+## Kiểm thử
+
+- [x] Broker Kafka 4.1.1 lab xác thực qua TLS/SCRAM, tạo topic `pms.*` và `.dlt`, cho group `pms` đọc ghi và từ chối topic ngoài phạm vi cùng group khác.
+- [ ] Xác nhận cấu hình broker, đường kết nối từ Máy 5 và NTP trên các máy chạy thật.
+
+Xem [[technical-documents/devops/01-net-10-squad-10-broker|quy trình cấp và kiểm tra quyền NET-10]].
+
 ## Ghi chú
 
 - Squad 10 tự chốt team nào giữ broker.

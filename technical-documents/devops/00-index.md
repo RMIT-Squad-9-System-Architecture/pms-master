@@ -11,10 +11,11 @@ aliases: [DevOps and Deployment Configuration]
 
 ## 📚 Danh sách
 
-Chưa có quy trình hoặc deploy variables nào được xác nhận.
+Các biến dưới đây đã được xác nhận trong cấu hình `pms-service`. Việc cấp quyền trên broker thật được kiểm tra riêng theo NET-10.
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
+| NET-10 | [[technical-documents/devops/01-net-10-squad-10-broker|Squad 10 broker access for PMS]] | Cấp quyền, bàn giao cấu hình và kiểm tra từ Máy 5. |
 
 ## 📋 Deploy variable registry
 
@@ -22,6 +23,10 @@ Trước lần deploy đầu tiên, khai báo từng biến bằng các trườn
 
 | Variable | Purpose | Environment/scope | Required | Source/owner | Value constraints/default | Secret? | Change impact |
 |---|---|---|---|---|---|---|---|
+| `PMS_KAFKA_SQUAD10_BOOTSTRAP_SERVERS` | Broker endpoints for the Squad 10 PMS connection | Shared PMS, Machine 5 | When Squad 10 is enabled | Squad 10 broker owner → Squad 9 deployment owner | Comma-separated `host:port`, matches the TLS certificate names. An empty value disables the connection. | Private configuration | Changes the destination broker. |
+| `PMS_KAFKA_SQUAD10_USERNAME` | Dedicated PMS SCRAM principal | Shared PMS, Squad 10 connection | When enabled | Squad 10 broker owner | Matches the principal granted `pms.` topic access and group `pms`. | Private configuration | Changes the authenticated identity. |
+| `PMS_KAFKA_SQUAD10_PASSWORD` | SCRAM-SHA-512 credential for the PMS principal | Shared PMS, Squad 10 connection | When enabled | Squad 10 broker owner and deployment secret manager | Inject at runtime through the approved secret store. | Yes | Rotate on the broker and update deployment together. |
+| `PMS_KAFKA_SQUAD10_TRUSTSTORE` | PEM CA bundle for hostname-verified TLS | Shared PMS, Squad 10 connection | For the Squad 10 private CA | Squad 10 broker owner → Squad 9 deployment owner | Mounted file path inside PMS. | Private configuration | Update the mounted trust bundle when the CA changes. |
 
 Không thêm dòng nếu biến chưa được xác nhận từ thiết kế hoặc cấu hình thực tế.
 
