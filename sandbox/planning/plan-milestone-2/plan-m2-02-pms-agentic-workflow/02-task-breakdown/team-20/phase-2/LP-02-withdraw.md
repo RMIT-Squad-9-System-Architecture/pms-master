@@ -52,7 +52,9 @@ Mở: [P3](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 
 ## Câu hỏi
 
-Agent ghi chỗ contract không nói rõ vào đây rồi dừng. Chưa có.
+PMS-API-11 nên trả mã lỗi nào khi envelope hợp lệ nhưng yêu cầu gỡ thiếu trường bắt buộc, có giá trị sai, hoặc Kafka key không khớp `roomId`? P3 §13 hiện chỉ liệt kê `INVALID_LISTING` cho PMS-API-10.
+
+Đề xuất dùng `INVALID_LISTING` với `retryable: false` và nêu tên trường sai. [PR triển khai LP-02](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/16) đang dùng cách này. Cần các đội xác nhận trước khi cập nhật bảng lỗi của contract.
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../../01-definition-of-done.md)
