@@ -3,7 +3,7 @@ tags: [technical-documents, sdd, pms, search]
 aliases: [Listing Search, Tìm provider qua PMS]
 status: proposed
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Listing Search: tìm provider (PMS-API-02, PMS-API-03)
 
@@ -34,7 +34,11 @@ Module chỉ đọc bằng `JdbcClient` và không đặt `@Transactional`. Khi 
 
 Full-text dùng cấu hình `simple`, vì tên có nhiều ngôn ngữ. Hệ quả: từ phải khớp nguyên từ, `lago` không ra "Lagoon".
 
-Cursor chứa mã băm của tiêu chí tìm. Đổi thành phố, `q`, bộ lọc, `matchMode` hoặc squad hỏi thì cursor cũ nhận `INVALID_CURSOR`. Đổi `limit` thì cursor vẫn dùng được.
+Chữ Thái, Lào, Khmer, Miến, Trung, Nhật và Hàn thường viết liền, PostgreSQL không biết từ kết thúc ở đâu. Từ có các chữ này được tìm thêm như một chuỗi con của tên provider và tên phòng: `สยาม` ra "โรงแรมสยาม".
+
+Tên và `q` được so ở dạng Unicode NFC, nên chữ có dấu gõ kiểu nào cũng khớp. `ANY` chỉ đọc 1.000 ký tự đầu của mỗi tên, vì PostgreSQL từ chối một text full-text lớn hơn 1 MB và một tên như vậy sẽ làm hỏng mọi lần tìm trong thành phố.
+
+Cursor chứa mã băm của tiêu chí tìm. Đổi thành phố, `q`, bộ lọc, `matchMode` hoặc squad hỏi thì cursor cũ nhận `INVALID_CURSOR`. Đổi `limit` thì cursor vẫn dùng được. Cursor có chữ ký HMAC-SHA256, nên cursor bị sửa cũng nhận `INVALID_CURSOR`.
 
 ## 3. Bảng trong schema `search`
 
@@ -42,8 +46,9 @@ Cursor chứa mã băm của tiêu chí tìm. Đổi thành phố, `q`, bộ l�
 |---|---|
 | `provider_order` | Một dòng cho một lần tìm `ANY`: mã băm của tiêu chí, giờ hết hạn (10 phút) |
 | `provider_order_item` | Vị trí, `squadCode`, `providerId`, `matchScore` của từng provider |
+| `cursor_key` | Một dòng: khóa ký cursor. Migration tự sinh khóa ngẫu nhiên, hai bản PMS đọc chung |
 
-Hai bảng không có dữ liệu khách. Không có job dọn: mỗi lần tìm `ANY` mới xóa tối đa 20 thứ tự đã hết hạn hơn một phút.
+Các bảng không có dữ liệu khách. Không có job dọn: mỗi lần tìm `ANY` mới xóa tối đa 20 thứ tự đã hết hạn hơn một phút.
 
 ## 4. Rating
 
@@ -56,6 +61,7 @@ Service hỏi rating qua interface `ProviderRatings`. Bản hiện tại trả `
 | Giữ thứ tự `ANY` trong bộ nhớ | PMS chạy hai bản, trang 2 có thể đến bản kia |
 | Ghi cả danh sách provider vào cursor | Cursor dài theo số kết quả |
 | Bảng full-text có index riêng | Phải đồng bộ với dữ liệu của Listing Publication. Số phòng của một thành phố đủ nhỏ: test với 3.000 phòng trả lời dưới 1 giây |
+| Khóa ký cursor trong biến môi trường | Thêm một secret phải giao và giữ giống nhau ở hai bản |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/pms-contract/01-search-operations|PMS Contract, phần 1]]
