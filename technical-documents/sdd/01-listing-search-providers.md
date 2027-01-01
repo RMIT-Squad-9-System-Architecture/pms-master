@@ -36,7 +36,9 @@ Full-text dùng cấu hình `simple`, vì tên có nhiều ngôn ngữ. Hệ qu�
 
 Chữ Thái, Lào, Khmer, Miến, Trung, Nhật và Hàn thường viết liền, PostgreSQL không biết từ kết thúc ở đâu. Từ có các chữ này được tìm thêm như một chuỗi con của tên provider và tên phòng: `สยาม` ra "โรงแรมสยาม".
 
-Tên và `q` được so ở dạng Unicode NFC, nên chữ có dấu gõ kiểu nào cũng khớp. `ANY` chỉ đọc 1.000 ký tự đầu của mỗi tên, vì PostgreSQL từ chối một text full-text lớn hơn 1 MB và một tên như vậy sẽ làm hỏng mọi lần tìm trong thành phố.
+Tên và `q` được so ở dạng Unicode NFC, nên chữ có dấu gõ kiểu nào cũng khớp. Chỉ 300 ký tự đầu của mỗi tên được tìm, được xếp thứ tự và được ghi vào cursor. PostgreSQL từ chối một text full-text lớn hơn 1 MB và chuẩn hóa rất chậm một chữ có nhiều dấu, nên vài tên quá dài sẽ làm hỏng mọi lần tìm trong thành phố. Cùng lý do đó, mỗi phòng chỉ được đọc 50 tiện nghi đầu (contract có 7 mã).
+
+Sau vài lần gọi, PostgreSQL có thể dùng lại một kế hoạch chung (generic plan) không biết số dòng thật. Vì vậy câu tìm đọc các phòng của thành phố một lượt bằng window function, không so từng provider với từng phòng. Test ép `plan_cache_mode = force_generic_plan` với 1.500 provider và 7.500 phòng.
 
 Cursor chứa mã băm của tiêu chí tìm. Đổi thành phố, `q`, bộ lọc, `matchMode` hoặc squad hỏi thì cursor cũ nhận `INVALID_CURSOR`. Đổi `limit` thì cursor vẫn dùng được. Cursor có chữ ký HMAC-SHA256, nên cursor bị sửa cũng nhận `INVALID_CURSOR`.
 
