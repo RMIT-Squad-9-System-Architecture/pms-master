@@ -47,7 +47,7 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 - [x] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
 - [x] Không secret, IP, em-dash trong diff.
 - [x] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
-- [ ] Cập nhật trạng thái card và issue.
+- [x] Cập nhật trạng thái card và issue.
 
 ## Câu hỏi
 
