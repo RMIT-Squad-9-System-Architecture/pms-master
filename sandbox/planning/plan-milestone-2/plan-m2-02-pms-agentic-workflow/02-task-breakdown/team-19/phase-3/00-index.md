@@ -14,3 +14,9 @@ aliases: ["PLAN-PMS-M2-02 Team 19"]
 Không có card mới.
 
 Ghép với portal, chạy thử từ đầu đến cuối, sửa lỗi, rồi đóng băng.
+
+## Tài liệu
+
+| Tài liệu | Phạm vi |
+|---|---|
+| [Nghiệm thu Rating Sharing liên portal](01-ratings-acceptance.md) | Điều kiện, case matrix, liên kết PR/bằng chứng source và bàn giao Team 18; chưa phải nghiệm thu liên portal. |
