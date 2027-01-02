@@ -16,4 +16,4 @@ Làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong th�
 | # | Card | Việc | Cần trước | Trạng thái |
 |---|---|---|---|---|
 | 1 | [LP-02](LP-02-withdraw.md) | Gỡ phòng, kể cả khi lệnh gỡ đến trước (PMS-API-11) | [LP-01](../phase-1/LP-01-publish.md) | ⚪ Chưa làm |
-| 2 | [LP-03](LP-03-subscription-end.md) | Gỡ phòng khi gói hết hạn và đăng lại khi gia hạn | [LP-01](../phase-1/LP-01-publish.md) | ⚪ Chưa làm |
+| 2 | [LP-03](LP-03-subscription-end.md) | Gỡ phòng khi gói hết hạn và đăng lại khi gia hạn | [LP-01](../phase-1/LP-01-publish.md) | 🟡 Chờ review ([PR #20](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/20)) |

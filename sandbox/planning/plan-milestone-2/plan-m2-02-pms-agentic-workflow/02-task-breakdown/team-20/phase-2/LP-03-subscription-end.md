@@ -3,7 +3,7 @@ tags: [planning, milestone-2, pms, task-card, pps]
 task: LP-03
 team: team-20
 pic: "Nguyen Phu Minh Quang"
-status: ⚪
+status: 🟡
 depends: [LP-01]
 due: "01/01"
 created: 2026-12-27
@@ -47,6 +47,11 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 - [ ] Không secret, IP, em-dash trong diff.
 - [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
+
+## Kiểm thử
+
+- Chờ review. [PR LP-03](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/20) · [GitHub CI](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/actions/runs/52950873884) đã qua 348 test Maven.
+- Đã kiểm tra mốc Tokyo và Seoul, chạy job lặp lại, gia hạn trước và sau khi hết hạn và giữ `pmsListingId`.
 
 ## Câu hỏi
 

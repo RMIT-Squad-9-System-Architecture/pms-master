@@ -15,5 +15,5 @@ Làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong th�
 
 | # | Card | Việc | Cần trước | Trạng thái |
 |---|---|---|---|---|
-| 1 | [NET-10](NET-10-broker-access.md) | Cho PMS vào broker của Squad 10 | Không | ⚪ Chưa làm |
+| 1 | [NET-10](NET-10-broker-access.md) | Cho PMS vào broker của Squad 10 | Không | 🟡 Lab đã qua, chờ kiểm tra từ Máy 5 |
 | 2 | [LP-01](LP-01-publish.md) | Nhận đăng và cập nhật phòng (PMS-API-10) | Không | ⚪ Chưa làm |
