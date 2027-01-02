@@ -19,10 +19,10 @@ updated: 2027-01-02
 | 1 | `ProviderSearchHandler` | Nhận `pms.search.providers.request`. Có `providerId` thì là PMS-API-03, không có thì là PMS-API-02 |
 | 2 | `SearchPayload` | Đọc và kiểm từng field, trả mã lỗi của contract mục 11 |
 | 3 | `ProviderSearchService` | Kiểm thành phố và cursor, xếp thứ tự, tính các giá trị tổng hợp |
-| 4 | `ProviderRepository` | Đọc phòng từ view `listing.active_listing`, một câu SQL cho một trang |
+| 4 | `ProviderRepository` | Đọc phòng từ view `listing.active_listing`. Provider và phòng của một trang nằm trong một câu SQL. Trang `ANY` đầu tiên có thêm một câu chạy trước để xếp hạng mọi provider khớp |
 | 5 | `ProviderOrderRepository` | Lưu và đọc thứ tự của `ANY` |
 
-Module chỉ đọc bằng `JdbcClient` và không đặt `@Transactional`. Khi câu đọc lỗi, `common` quay về savepoint rồi vẫn gửi được `SEARCH_UNAVAILABLE`.
+Module chỉ đọc bằng `JdbcClient`. `ProviderSearchService` và `RoomListingService` không đặt `@Transactional`. Khi câu đọc lỗi, `common` quay về savepoint rồi vẫn gửi được `SEARCH_UNAVAILABLE`. Riêng `CityListService` (PMS-API-01) đọc trong transaction riêng, chỉ đọc (`REQUIRES_NEW`).
 
 ## 2. `ALL` và `ANY`
 
@@ -36,7 +36,7 @@ Full-text dùng cấu hình `simple`, vì tên có nhiều ngôn ngữ. Hệ qu�
 
 Chữ Thái, Lào, Khmer, Miến, Trung, Nhật và Hàn thường viết liền, PostgreSQL không biết từ kết thúc ở đâu. Từ có các chữ này được tìm thêm như một chuỗi con của tên provider và tên phòng: `สยาม` ra "โรงแรมสยาม".
 
-Tên và `q` được so ở dạng Unicode NFC, nên chữ có dấu gõ kiểu nào cũng khớp. Chỉ 300 ký tự đầu của mỗi tên được tìm, được xếp thứ tự và được ghi vào cursor. PostgreSQL từ chối một text full-text lớn hơn 1 MB và chuẩn hóa rất chậm một chữ có nhiều dấu, nên vài tên quá dài sẽ làm hỏng mọi lần tìm trong thành phố. Cùng lý do đó, mỗi phòng chỉ được đọc 50 tiện nghi đầu (contract có 7 mã).
+Tên và `q` được so ở dạng Unicode NFC, nên chữ có dấu gõ kiểu nào cũng khớp. Chỉ 300 ký tự đầu của tên provider và tên phòng được tìm. Thứ tự của các provider và cursor cũng chỉ dùng 300 ký tự đầu của tên provider. Phòng trên một trang và các bản sao tên của một provider được xếp theo cùng cách. PostgreSQL từ chối một text full-text lớn hơn 1 MB và chuẩn hóa rất chậm một chữ có nhiều dấu, nên vài tên quá dài sẽ làm hỏng mọi lần tìm trong thành phố. Cùng lý do đó, phần so khớp của `ANY` và danh sách tiện nghi trả về chỉ lấy 50 mục đầu của mỗi phòng (contract có 7 mã). Bộ lọc tiện nghi của `ALL` so với cả danh sách.
 
 Sau vài lần gọi, PostgreSQL có thể dùng lại một kế hoạch chung (generic plan) không biết số dòng thật. Vì vậy câu tìm đọc các phòng của thành phố một lượt bằng window function, không so từng provider với từng phòng. Phòng của các provider trên một trang cũng được lấy ra một lượt trước khi ghép. Test ép `plan_cache_mode = force_generic_plan` với 1.500 provider và 7.500 phòng.
 
@@ -76,7 +76,7 @@ Service hỏi rating qua interface `ProviderRatings`. Bản hiện tại trả `
 | Phòng đã gỡ, hết hạn gói, của provider khác hoặc của squad hỏi | Không có trong danh sách | `ROOM_NOT_FOUND` |
 | `limit` hoặc `cursor` sai | `INVALID_FILTER`, `INVALID_CURSOR` | Bỏ qua |
 
-Danh sách xếp theo 300 ký tự đầu của tên phòng, rồi `roomId`. Cursor chứa squad hỏi, thành phố, provider và phòng cuối của trang trước, với tên cũng cắt còn 300 ký tự. Cursor được ký bằng cùng khóa với cursor tìm provider, và bắt đầu bằng `rooms` để hai loại không lẫn nhau. Tiện nghi của phòng được lấy như ở mục 2: 50 mục đầu, mỗi mã một lần. Nếu các phòng còn lại bị gỡ giữa hai trang, trang sau là danh sách rỗng.
+Danh sách xếp theo 300 ký tự đầu của tên phòng, rồi `roomId`. Cursor chứa squad hỏi, thành phố, provider và phòng cuối của trang trước, với tên cũng cắt còn 300 ký tự. Cursor được ký bằng cùng khóa với cursor tìm provider, và bắt đầu bằng `rooms` để hai loại không lẫn nhau. Tiện nghi của phòng được lấy như ở mục 2: 50 mục đầu, mỗi mã một lần. Nếu các phòng còn lại bị gỡ giữa hai trang, trang sau là danh sách rỗng khi provider vẫn chia sẻ ít nhất một phòng trong thành phố. Nếu provider không còn phòng nào ở đó, câu trả lời là `PROVIDER_NOT_FOUND`.
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/pms-contract/01-search-operations|PMS Contract, phần 1]]

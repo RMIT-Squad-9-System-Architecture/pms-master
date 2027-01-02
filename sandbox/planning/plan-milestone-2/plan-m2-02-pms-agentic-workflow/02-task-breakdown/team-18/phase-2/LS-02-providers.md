@@ -3,11 +3,11 @@ tags: [planning, milestone-2, pms, task-card, pps]
 task: LS-02
 team: team-18
 pic: "Dao Duc Lam"
-status: 🟡
+status: 🟢
 depends: [LS-01]
 due: "01/01"
 created: 2026-12-27
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 # 🧩 LS-02 Tìm provider và chi tiết provider (PMS-API-02, 03)
 
@@ -42,7 +42,7 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 - [x] Hai ví dụ amenities của P1 §7 cho đúng kết quả.
 - [x] Đổi rating giữa hai trang `ANY` không lặp hay sót provider.
 - [x] Gói hết hạn thì provider không còn trong kết quả.
-- [x] Trả lời trong 1 giây với dữ liệu seed.
+- [ ] Trả lời trong 1 giây với dữ liệu seed. Chưa có bộ dữ liệu seed. Test với 1.500 provider và 7.500 phòng có lần quá 1 giây trên `main`, [pms-service #15](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/15) sửa câu truy vấn.
 
 **Chung**
 
@@ -50,14 +50,14 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 - [x] Chỉ sửa package và migration của module mình.
 - [x] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
 - [x] Không secret, IP, em-dash trong diff.
-- [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
+- [x] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
 
 ## Câu hỏi
 
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng.
 
-PR: [pms-service #14](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/14), chờ review. Cách làm: [Listing Search: tìm provider](../../../../../../../technical-documents/sdd/01-listing-search-providers.md).
+PR: [pms-service #14](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/14), `Nekoishere` approve và merge ngày 02/01 (`ed8d916`). Cách làm: [Listing Search: tìm provider](../../../../../../../technical-documents/sdd/01-listing-search-providers.md).
 
 Năm câu dưới đây đã viết vào P1 §7, §8, §9, §11. Squad 9 (`Nekoishere`) và Squad 10 (`Vinhle1710`) đã approve [pms-master #25](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/pull/25), merge ngày 30/12.
 

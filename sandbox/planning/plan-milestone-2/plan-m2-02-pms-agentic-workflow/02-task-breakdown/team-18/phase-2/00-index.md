@@ -15,5 +15,5 @@ Làm theo số thứ tự. ⏳ là phải chờ team khác: nếu chưa xong th�
 
 | # | Card | Việc | Cần trước | Trạng thái |
 |---|---|---|---|---|
-| 1 | [LS-02](LS-02-providers.md) | Tìm provider và chi tiết provider (PMS-API-02, 03) | [LS-01](../phase-1/LS-01-cities.md) | 🟡 Chờ review ([PR #14](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/14)) |
+| 1 | [LS-02](LS-02-providers.md) | Tìm provider và chi tiết provider (PMS-API-02, 03) | [LS-01](../phase-1/LS-01-cities.md) | 🟢 Xong ([PR #14](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/14)) |
 | 2 | [LS-03](LS-03-rooms.md) | Danh sách phòng và chi tiết phòng (PMS-API-04, 05) | [LS-01](../phase-1/LS-01-cities.md) | 🟡 Chờ review ([PR #15](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/15)) |
