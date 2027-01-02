@@ -13,7 +13,7 @@ aliases: [Software Design Description]
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
-| 01 | [[technical-documents/sdd/01-listing-search-providers\|Listing Search: tìm provider]] | Cách module `search` trả lời PMS-API-02 và PMS-API-03 (đề xuất, Team 18) |
+| 01 | [[technical-documents/sdd/01-listing-search-providers\|Listing Search: tìm provider và phòng]] | Cách module `search` trả lời PMS-API-02 đến PMS-API-05 (đề xuất, Team 18) |
 
 ## 🔗 Liên kết kiến thức
 - [[technical-documents/c4/00-index|C4 Architecture]]
