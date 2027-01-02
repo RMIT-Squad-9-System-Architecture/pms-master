@@ -26,6 +26,7 @@ Mỗi phase một thư mục và một hạn: xong hết card của phase rồi 
 ## Lưu ý
 
 - Handler `partner-reviews` trả `Deduplication.NONE` để PMS không lưu nội dung review.
+- [Theo dõi PR và bằng chứng theo phase](phase-3/01-ratings-acceptance.md); giữ card mở đến khi hoàn thành review và nghiệm thu liên portal.
 
 ## 🔗 Liên kết kiến thức
 - [AGENTS.md của pms-service](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/blob/main/AGENTS.md)

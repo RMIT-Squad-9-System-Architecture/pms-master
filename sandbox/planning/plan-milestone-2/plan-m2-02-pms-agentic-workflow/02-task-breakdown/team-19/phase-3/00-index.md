@@ -19,4 +19,4 @@ Ghép với portal, chạy thử từ đầu đến cuối, sửa lỗi, rồi �
 
 | Tài liệu | Phạm vi |
 |---|---|
-| [Nghiệm thu Rating Sharing liên portal](01-ratings-acceptance.md) | Điều kiện, case matrix và bàn giao Team 18; chưa phải bằng chứng chạy thật. |
+| [Nghiệm thu Rating Sharing liên portal](01-ratings-acceptance.md) | Điều kiện, case matrix, liên kết PR/bằng chứng source và bàn giao Team 18; chưa phải nghiệm thu liên portal. |
