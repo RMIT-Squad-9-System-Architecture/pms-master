@@ -3,11 +3,11 @@ tags: [planning, milestone-2, pms, task-card, pps]
 task: LS-01
 team: team-18
 pic: "Dao Duc Lam"
-status: 🟡
+status: 🟢
 depends: []
 due: "30/12"
 created: 2026-12-27
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # 🧩 LS-01 Danh sách thành phố của squad khác (PMS-API-01)
 
@@ -46,19 +46,19 @@ Mở: [P1](https://github.com/RMIT-Squad-9-System-Architecture/pms-master/blob/m
 - [x] Chỉ sửa package và migration của module mình.
 - [x] Mỗi hành vi ở trên có test viết từ fixture; message trùng được xử lý một lần.
 - [x] Không secret, IP, em-dash trong diff.
-- [ ] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
+- [x] Một phiên agent khác review theo K1 đến K10, người của Squad 9 approve và merge.
 - [ ] Cập nhật trạng thái card và issue.
 
 ## Câu hỏi
 
 Agent ghi chỗ contract không nói rõ vào đây rồi dừng.
 
-PR: [pms-service #8](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/8), chờ review.
+PR: [pms-service #8](https://github.com/RMIT-Squad-9-System-Architecture/pms-service/pull/8), merge ngày 30/12. Hai câu dưới đây Squad 9 (`Nekoishere`) đã trả lời trong PR.
 
 | # | Câu hỏi | Đang làm trong PR | Trạng thái |
 |---|---|---|---|
-| 1 | Một squad gửi cùng `cityCode` với hai tên khác nhau (ví dụ "Da Nang" và "Đà Nẵng") thì danh sách hiện tên nào? P1 §6 không nói | Một dòng, lấy tên đứng trước theo thứ tự chữ cái (đề xuất của Team 18) | 🟡 Mở |
-| 2 | Khi cả database của PMS sập, `common` không gửi được `SEARCH_UNAVAILABLE`, vì câu trả lời phải lưu vào chính database đó trước khi gửi. P1 §11 ghi mã này cho mọi lúc PMS không đọc được database. Có cần sửa `common` không? | Trả `SEARCH_UNAVAILABLE` khi câu đọc lỗi hoặc quá 1 giây. Database sập hẳn thì bên hỏi hết giờ chờ | 🟡 Mở |
+| 1 | Một squad gửi cùng `cityCode` với hai tên khác nhau (ví dụ "Da Nang" và "Đà Nẵng") thì danh sách hiện tên nào? P1 §6 không nói | Một dòng, lấy tên đứng trước theo thứ tự chữ cái (đã đồng ý) | 🟢 Đã trả lời |
+| 2 | Khi cả database của PMS sập, `common` không gửi được `SEARCH_UNAVAILABLE`, vì câu trả lời phải lưu vào chính database đó trước khi gửi. P1 §11 ghi mã này cho mọi lúc PMS không đọc được database. Có cần sửa `common` không? | Trả `SEARCH_UNAVAILABLE` khi câu đọc lỗi hoặc quá 1 giây. Database sập hẳn thì bên hỏi hết giờ chờ (đã chấp nhận, không sửa `common`) | 🟢 Đã trả lời |
 
 ## 🔗 Liên kết kiến thức
 - [Definition of Done chung](../../01-definition-of-done.md)
