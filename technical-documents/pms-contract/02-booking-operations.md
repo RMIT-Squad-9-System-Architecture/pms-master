@@ -354,7 +354,21 @@ Errors: `ROOM_NOT_FOUND`, `INVALID_DATE_RANGE`, `INVALID_QUANTITY`, `NOT_ENOUGH_
 | `pmsBookingId` | string | Section 3, identifiers |
 | `booking` | PmsBooking or null | The booking, with `status` `PENDING_APPROVAL`, when `result` is `CREATED`; null when `result` is `OUTCOME_UNKNOWN` |
 
-A rejection is an error response (section 11), as in PP-API-07. Its `error.details` carries `orderId` and `pmsBookingId`.
+A rejection is an error response (section 11), as in PP-API-07, with a null `payload`. Its `error.details` carries `orderId` and `pmsBookingId`. When the owning Provider Portal refused the create, it also carries what the owner said about the payment. `reason`, `keyClosed` and `refunded` are null when the owner sent null:
+
+| Field of `error.details` | Type | Rule |
+|---|---|---|
+| `reason` | string, optional | Only `UNUSED_PAYMENT_RECOVERED`, with `QUOTE_EXPIRED`: the unused payment was already refunded (part 4, section 4). Booking Relay leaves out any other value |
+| `keyClosed` | boolean, optional | The flag of the owner, unchanged. `true` when it has closed the key for good, so no booking can follow (part 4, section 4). A failed binding carries no flag |
+| `refunded` | boolean, optional | The flag of the owner, unchanged. `true` only when it verified, before it answered, that the refund succeeded. The requester decides from `funds.status`, not from this flag |
+| `funds` | object, optional | The `refund` of the owner (part 4, section 6) in the shape of section 8, with `version` inside: `movement` `OWNER_REFUND` and `status` `PENDING`, `SUCCEEDED` or `FAILED`. When the owner sent `refund` null, `movement` is `NONE` and `status` is `NOT_APPLICABLE`, without `version`. As in section 9, that does not mean that nothing was paid: a refund may still follow in `FUNDS_UPDATED` |
+
+- **`funds` left out.** Booking Relay leaves `funds` out when the owner sent no `refund`, or one without a valid `status`, `version` or `amount`. The refund is then not known, which is not the same as none. If a refund exists, the requester takes its state from `FUNDS_UPDATED`. No `FUNDS_UPDATED` follows when nothing is refunded, for example after a failed binding or when the customer never paid.
+- **`funds.failureReason`** is set only with `FAILED`, and only to a code of part 4, section 6. Otherwise it is null.
+- **A later state.** A resend gets the same stored answer. A later refund state comes in `FUNDS_UPDATED`, and the requester keeps the state with the highest `version`.
+- **A refusal by Booking Relay itself** carries none of these four fields, because the owner has not answered about the payment, and no `pmsBookingId` when the order has no routing record (section 10). When the refusal is the result of the create and the customer has paid, the owner refunds the unused payment (part 4, section 5), and the state comes in `FUNDS_UPDATED`. A mismatch on a create that is already recorded refuses that request only: the create stands, whether it is booked, running or unknown, and nothing is refunded because of that request (part 4, section 4).
+
+Squad 4 proposed `error.details.funds`, and Team 17 accepted it for Booking Relay (`Nekoishere` on PR #21 of `pms-service`, 2 January 2027). The other teams have not confirmed it yet.
 
 **A booking whose result is unknown (Team 18 K81 to K84, PMS plan section 5).** The owning Provider Portal may create the booking just before the deadline while its answer is lost, or the PMS may restart before the answer arrives. A timeout is never a failure and never a cancellation.
 
@@ -808,7 +822,10 @@ Example of an error response: the last room went while the customer paid. The ow
     "retryable": false,
     "details": {
       "orderId": "5d2a8f1c-7b3e-4c9d-a6f2-8e1b4c7d0a93",
-      "pmsBookingId": "6f8b2d4a-9c1e-4b7f-a3d5-0e2c8a6f1b94"
+      "pmsBookingId": "6f8b2d4a-9c1e-4b7f-a3d5-0e2c8a6f1b94",
+      "keyClosed": true,
+      "refunded": false,
+      "funds": { "movement": "OWNER_REFUND", "status": "PENDING", "amount": { "currency": "USD", "value": "360.00" }, "reference": null, "failureReason": null, "version": 1 }
     }
   },
   "payload": null
